@@ -37,6 +37,7 @@
       </div>
 
       <div class="topbar-right">
+        <div id="liveSessionBadge" class="session-pill">세션 확인 중</div>
         <div id="liveClock" class="clock-pill">--:--:-- KST</div>
         <label class="checkbox-label small" style="gap:5px; cursor:pointer; user-select:none;" title="현재 보고 있는 화면을 설정된 주기로 자동 갱신합니다">
           <input id="globalAutoRefreshToggle" type="checkbox" checked />
@@ -82,7 +83,12 @@
           <button class="nav-item" data-tab="morning">
             <span class="nav-icon">🌅</span>
             <span>아침 강세 · 테마 감시</span>
-            <span id="navMorningBadge" class="nav-badge">LIVE</span>
+            <span id="navMorningBadge" class="nav-badge">08:00~</span>
+          </button>
+          <button class="nav-item" data-tab="aftermarket">
+            <span class="nav-icon">🌙</span>
+            <span>애프터마켓 5%↑ 급등주</span>
+            <span id="navAfterMarketCount" class="nav-badge">15:30~20시</span>
           </button>
           <button class="nav-item" data-tab="pullback">
             <span class="nav-icon">📉</span>
@@ -166,6 +172,23 @@
 
           <!-- Domestic 4 Indices -->
           <div id="domesticIndicesGrid" class="kpi-grid-4"></div>
+
+          <!-- NXT Live Pre-Market (08:00~08:50) / After-Market (15:30~20:00) Live Banner -->
+          <div id="overviewNxtLiveBanner" class="card nxt-live-banner hidden"></div>
+
+          <!-- After-Market (15:30~20:00) +5% Surge Summary Card -->
+          <div id="overviewAfterMarketCard" class="card">
+            <div class="card-header">
+              <div>
+                <h2>🌙 애프터마켓(15:30~20:00) +5% 이상 급등주 · 원인 분석 <span id="overviewAfterMarketPill" class="pill pill-forecast">NXT 전수 스캔</span></h2>
+                <p id="overviewAfterMarketMeta" class="muted small">장마감(15:30) 이후 20:00까지 5% 이상 급등한 종목을 전수 추출하고 장후 공시·뉴스 원인을 자동 분석합니다.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" data-go="aftermarket">애프터마켓 5%↑ 상세 분석 →</button>
+            </div>
+            <div id="overviewAfterMarketBody" class="stack-sm">
+              <div class="muted small">15:30~20:00 애프터마켓 5% 이상 급등주 스캔 중...</div>
+            </div>
+          </div>
 
           <!-- Samsung / SK Hynix + Index Long/Short Quick Summary Card -->
           <div id="overviewSemiLongShortCard" class="card">
@@ -365,6 +388,74 @@
 
           <!-- Full Constituents Drawer when clicking ANY Strong Theme -->
           <div id="morningThemeAllStocksPanel" class="card hidden" style="margin-top:18px;"></div>
+        </section>
+
+        <!-- TAB 2.15: AFTER-MARKET (15:30~20:00) +5% SURGE & CAUSE ANALYZER -->
+        <section id="tab-aftermarket" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>🌙 애프터마켓(15:30~20:00) +5% 이상 급등주 · 원인 심층 분석</h1>
+              <p id="afterMarketTimestamp" class="muted">정규장 마감(15:30) 이후 20:00까지 넥스트레이드(NXT) 전 종목 분봉을 스캔해 5% 이상 급등 종목과 장후 공시·뉴스 원인을 정리합니다.</p>
+            </div>
+            <div class="header-actions">
+              <div class="filter-bar" id="afterMarketMinRateBar" style="gap:4px;">
+                <button class="chip active" data-am-minrate="5">+5% 이상</button>
+                <button class="chip" data-am-minrate="3">+3% 이상</button>
+              </div>
+              <button id="afterMarketRefreshBtn" class="btn btn-primary btn-sm">↻ 애프터마켓 재스캔</button>
+            </div>
+          </div>
+
+          <div id="afterMarketKpiStrip" class="kpi-grid-4"></div>
+
+          <div id="afterMarketInsightsBox" class="card" style="padding:14px 16px;">
+            <div class="muted small">애프터마켓 15:30~20:00 핵심 요약 로딩 중...</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="filter-bar" id="afterMarketFilterBar">
+                <button class="chip active" data-am-filter="ALL">전체 5%↑ 종목</button>
+                <button class="chip" data-am-filter="REAL">💰 실질 유동성 (스파이크 제외)</button>
+                <button class="chip" data-am-filter="CLOSED">🔥 종가 +5%↑ 유지</button>
+                <button class="chip" data-am-filter="TOUCH">⚡ 장중 +5%↑ 터치</button>
+                <button class="chip" data-am-filter="CAUSE">✅ 장후 공시·뉴스 원인 확인</button>
+              </div>
+              <span id="afterMarketCountLabel" class="muted small"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>등급 · 구분</th>
+                    <th>종목명 (시장 · 업종)</th>
+                    <th class="num">15:30 종가</th>
+                    <th class="num">애프터 고가 (시각)</th>
+                    <th class="num">20:00 마감 (등락)</th>
+                    <th class="num">애프터 거래대금 · 유동성</th>
+                    <th>급등 원인 (장후 공시·뉴스 분석)</th>
+                    <th class="num">현재/익일 흐름</th>
+                    <th>심층</th>
+                  </tr>
+                </thead>
+                <tbody id="afterMarketTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Selected After-Market Stock Detailed Cause & 15:30~20:00 Chart Drawer -->
+          <div id="afterMarketDetailCard" class="card hidden"></div>
+
+          <!-- Near-Miss Reference (+2% ~ +4.99%) -->
+          <div id="afterMarketNearMissCard" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h2>📌 참고 · 애프터마켓 +2% ~ +4.99% 강세 종목 (유동성 1억↑)</h2>
+                <p class="muted small">5% 기준 바로 아래에서 강세 마감한 주요 종목 참고 목록입니다.</p>
+              </div>
+            </div>
+            <div id="afterMarketNearMissBody" class="global-mini-grid"></div>
+          </div>
         </section>
 
         <!-- TAB 2.2: 20+ DAY UPPER-LIMIT (상한가) WATCHLIST & PULLBACK (눌림목) MONITOR -->

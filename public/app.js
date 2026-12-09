@@ -49,6 +49,11 @@ const state = {
   selectedMorningThemeName: null,
   morningThemeStocks: null,
   morningThemeFilterStrongOnly: false,
+  // After-Market (15:30~20:00) +5% Surge Analyzer
+  aftermarketData: null,
+  aftermarketFilter: 'ALL',
+  aftermarketMinRate: 5,
+  selectedAfterMarketCode: null,
   // Interactive Multi-Timeframe Chart & Custom Indicators
   chartTf: 'day',
   chartVisibleCount: 100,
@@ -157,11 +162,39 @@ async function apiPost(url, body = {}) {
   return data;
 }
 
-// ---------- Clock ----------
+// ---------- Clock & Live Market Session Badge (08:00~20:00 KRX + NXT) ----------
 function startClock() {
   const tick = () => {
     const now = new Date();
-    $('#liveClock').textContent = now.toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false }) + ' KST';
+    const kstDateTime = now.toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }); // YYYY-MM-DD HH:mm:ss
+    const [datePart, timePart] = kstDateTime.split(' ');
+    $('#liveClock').textContent = `${timePart} KST`;
+
+    const badge = $('#liveSessionBadge');
+    if (badge) {
+      const [y, m, d] = datePart.split('-').map(Number);
+      const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      const [hh, mm] = timePart.split(':').map(Number);
+      const hhmm = hh * 100 + mm;
+      badge.className = 'session-pill';
+      if (dow === 0 || dow === 6) {
+        badge.textContent = '⏸ 주말 휴장';
+      } else if (hhmm >= 800 && hhmm < 850) {
+        badge.classList.add('premarket');
+        badge.textContent = '🌅 NXT 프리마켓 (08:00~08:50)';
+      } else if (hhmm >= 850 && hhmm < 900) {
+        badge.classList.add('premarket');
+        badge.textContent = '🌅 KRX 동시호가 (08:50~09:00)';
+      } else if (hhmm >= 900 && hhmm < 1530) {
+        badge.classList.add('regular');
+        badge.textContent = '📈 정규장 개장 (09:00~15:30)';
+      } else if (hhmm >= 1530 && hhmm <= 2000) {
+        badge.classList.add('aftermarket');
+        badge.textContent = '🌙 NXT 애프터마켓 (15:30~20:00)';
+      } else {
+        badge.textContent = '⏸ 장 마감';
+      }
+    }
   };
   tick();
   setInterval(tick, 1000);
@@ -172,6 +205,7 @@ const TAB_LABELS = {
   overview: '통합 대시보드',
   global: '글로벌 · 원자재 · 국채금리',
   morning: '아침 강세 · 테마 감시',
+  aftermarket: '애프터마켓 5%↑ 급등주',
   pullback: '20일+ 상한가 눌림목',
   options: '외국인 선물·파생 포지션',
   'semi-longshort': '삼성·하이닉스 · 지수 롱/숏',
@@ -307,6 +341,10 @@ function switchTab(tab, opts = {}) {
   if (tab === 'morning') {
     if (!state.morningData) loadMorningWatch(false);
     else if (isTabStale('morning', 25_000)) loadMorningWatch(true);
+  }
+  if (tab === 'aftermarket') {
+    if (!state.aftermarketData) loadAfterMarketSurge(false);
+    else if (isTabStale('aftermarket', 30_000)) loadAfterMarketSurge(true);
   }
   if (tab === 'pullback') {
     if (!state.pullbackData) loadPullbackWatch(false);
@@ -530,13 +568,14 @@ async function loadGlobal(silent = false) {
 }
 
 function renderOverviewGlobal(data) {
-  $('#overviewTimestamp').textContent = `기준 시각(KST): ${fmtTime(data.asOf)} · 네이버 증권 · 다음 금융 · Yahoo Finance · KRX 한국거래소 실시간 연동`;
+  const sessionInfo = data.marketSession?.label ? ` · ${data.marketSession.label}` : '';
+  $('#overviewTimestamp').textContent = `기준 시각(KST): ${fmtTime(data.asOf)}${sessionInfo} · 네이버 증권(KRX·NXT) · 다음 금융 · Yahoo Finance · KRX 한국거래소 실시간 연동`;
 
   $('#domesticIndicesGrid').innerHTML = data.domesticIndices.map((idx) => `
     <div class="kpi-card">
       <div class="kpi-label">
         <span>${esc(idx.name)}</span>
-        <span class="pill">${esc(idx.marketStatus === 'OPEN' ? '장중' : idx.marketStatus === 'CLOSE' ? '장마감' : idx.marketStatus)}</span>
+        <span class="pill">${esc(idx.marketStatus === 'OPEN' ? '장중' : idx.marketStatus === 'CLOSE' ? '장마감' : idx.marketStatus === 'PREOPEN' && data.marketSession?.isPreMarket ? 'KRX 장전(NXT 개장)' : idx.marketStatus)}</span>
       </div>
       <div class="kpi-value ${dirClass(idx.changeRate)}">${esc(idx.priceText)}</div>
       <div class="kpi-sub">
@@ -545,6 +584,46 @@ function renderOverviewGlobal(data) {
       </div>
     </div>
   `).join('');
+
+  // Render Live NXT Pre-Market (08:00~08:50) / After-Market (15:30~20:00) Banner on Overview!
+  const nxtBanner = $('#overviewNxtLiveBanner');
+  if (nxtBanner) {
+    const nxt = data.nxtLiveSummary;
+    if (nxt?.active && nxt.topMovers?.length) {
+      const isAfter = nxt.session === 'AFTER_MARKET';
+      nxtBanner.classList.remove('hidden');
+      nxtBanner.classList.toggle('after', isAfter);
+      nxtBanner.innerHTML = `
+        <div class="card-header" style="margin-bottom:6px;">
+          <div>
+            <h2>${isAfter ? '🌙' : '🌅'} ${esc(nxt.label)} <span class="pill pill-up">실시간 반영 중</span></h2>
+            <p class="muted small">대체거래소 넥스트레이드(NXT) 실시간 체결 상위 강세 종목 — 클릭 시 심층 분석(NXT 실시간가 반영)으로 이동합니다.</p>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" data-go="morning">아침 강세 감시창 →</button>
+            ${isAfter ? `<button class="btn btn-primary btn-sm" data-go="aftermarket">애프터 5%↑ 분석 →</button>` : ''}
+          </div>
+        </div>
+        <div class="nxt-movers-strip">
+          ${nxt.topMovers.slice(0, 8).map((s) => `
+            <div class="nxt-mover-chip" onclick="window.__openStock('${esc(s.code)}')">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(s.name)}</strong>
+                <span class="nxt-chip-badge ${isAfter ? 'after' : ''}">${isAfter ? 'NXT 애프터' : 'NXT 프리'}</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:5px;">
+                <span class="mono" style="font-weight:700;">${esc(s.priceText)}원</span>
+                <span class="mono ${dirClass(s.changeRate)}" style="font-weight:800;">${fmtPct(s.changeRate)}</span>
+              </div>
+              <div class="small muted mono" style="margin-top:2px;">${esc(s.market)} · 거래대금 ${esc(s.tradingValueText)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      nxtBanner.classList.add('hidden');
+    }
+  }
 
   renderOverviewKrxPortal(data.krxPortal);
 
@@ -1531,11 +1610,14 @@ function renderDeepStock(d) {
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span class="grade-badge grade-${esc(c.grade)}">${esc(c.grade)}등급</span>
             <h2 style="margin:0; font-size:22px;">${esc(m.name)}</h2>
+            ${m.isOverMarketApplied ? `<span class="nxt-chip-badge ${m.overMarketSession === 'AFTER_MARKET' ? 'after' : ''}">${m.overMarketSession === 'AFTER_MARKET' ? '🌙 NXT 애프터마켓 실시간' : '🌅 NXT 프리마켓 실시간'}</span>` : ''}
             <span class="mono muted">${esc(m.code)} · ${esc(m.market)} · ${esc(m.sector)}</span>
           </div>
           <div class="small muted" style="margin-top:6px;">
             기준 시각: ${esc(m.timestamp || '-')} (${esc(m.delayTimeName)}) · 시총 ${esc(m.marketCapText)} · 거래대금 ${esc(m.tradingValueText)}
-            ${m.overMarket?.overPrice ? ` · 시간외 ${esc(m.overMarket.overPrice)}원 (${esc(m.overMarket.fluctuationsRatio)}%)` : ''}
+            ${m.isOverMarketApplied
+              ? ` · KRX 기준가 ${esc(m.regularPriceText)}원 (${fmtPct(m.regularChangeRate)})`
+              : (m.overMarket?.overPrice ? ` · 시간외 ${esc(m.overMarket.overPrice)}원 (${esc(m.overMarket.fluctuationsRatio)}%)` : '')}
           </div>
         </div>
         <div style="text-align:right;">
@@ -3392,7 +3474,10 @@ function renderMorningStocksTable() {
         ${s.rankDelta > 0 ? `<div class="small up">▲${s.rankDelta}</div>` : s.isNewEntry ? `<div class="small" style="color:var(--forecast);">NEW</div>` : ''}
       </td>
       <td>
-        <div class="stock-link">${esc(s.name)}</div>
+        <div class="stock-link">
+          ${esc(s.name)}
+          ${s.exchangeBadge ? `<span class="nxt-chip-badge ${s.tradingSessionType === 'AFTER_MARKET' ? 'after' : ''}" style="margin-left:4px;">${esc(s.exchangeBadge)}</span>` : ''}
+        </div>
         <div class="small muted mono">
           ${esc(s.code)} · ${esc(s.market)}
           <span class="strength-bar-wrap"><span class="strength-bar-fill" style="width:${s.strengthScore}%"></span></span>
@@ -3411,6 +3496,445 @@ function renderMorningStocksTable() {
     </tr>
   `).join('');
 }
+
+// =========================================================================
+// NEW MODULE A2: AFTER-MARKET (15:30~20:00) +5% SURGE & CAUSE ANALYZER
+// =========================================================================
+async function loadAfterMarketSurge(silent = false, forceRefresh = false) {
+  const tbody = $('#afterMarketTableBody');
+  const overviewBody = $('#overviewAfterMarketBody');
+  if (!silent && tbody) {
+    tbody.innerHTML = `<tr><td colspan="9"><div class="loading-box"><div class="spinner"></div>15:30~20:00 넥스트레이드(NXT) 전 종목 스캔 및 장후 공시·뉴스 원인 분석 중...</div></td></tr>`;
+  }
+  if (!silent && overviewBody && !state.aftermarketData) {
+    overviewBody.innerHTML = `<div class="muted small">15:30~20:00 애프터마켓 5% 이상 급등주 스캔 중...</div>`;
+  }
+  try {
+    const qs = new URLSearchParams({ minRate: String(state.aftermarketMinRate || 5) });
+    if (forceRefresh) qs.set('refresh', '1');
+    const data = await apiGet(`/api/aftermarket-surge?${qs.toString()}`);
+    state.aftermarketData = data;
+    state.lastLoadedAt.aftermarket = Date.now();
+    renderOverviewAfterMarketSummary(data);
+    renderAfterMarketTab(data);
+  } catch (e) {
+    if (!silent && tbody) {
+      tbody.innerHTML = `<tr><td colspan="9" class="up">애프터마켓 분석 조회 실패: ${esc(e.message)}</td></tr>`;
+    }
+    if (overviewBody && !state.aftermarketData) {
+      overviewBody.innerHTML = `<div class="up small">애프터마켓 데이터 조회 실패: ${esc(e.message)}</div>`;
+    }
+  }
+}
+
+function renderOverviewAfterMarketSummary(data) {
+  const body = $('#overviewAfterMarketBody');
+  const meta = $('#overviewAfterMarketMeta');
+  const pill = $('#overviewAfterMarketPill');
+  const navBadge = $('#navAfterMarketCount');
+  if (!data) return;
+
+  const s = data.summary || {};
+  if (navBadge) {
+    navBadge.textContent = `${s.realMoverCount ?? 0}건 (${s.totalSurgeCount ?? 0})`;
+  }
+  if (pill) {
+    pill.textContent = data.isLive ? 'LIVE 15:30~20:00' : `${data.targetDateIso} 마감 분석`;
+    pill.className = `pill ${data.isLive ? 'pill-up' : 'pill-forecast'}`;
+  }
+  if (meta) {
+    meta.textContent = `${data.sessionWindowLabel} · NXT ${s.activeAfterMarketCount || 0}종목 전수 스캔 · 종가 +${data.minRate}%↑ ${s.closedSurgeCount || 0}종목 · 장중 터치 ${s.intradayTouchCount || 0}종목`;
+  }
+  if (!body) return;
+
+  const realMovers = (data.stocks || []).filter((x) => !x.isThinLiquiditySpike);
+  const topList = realMovers.length ? realMovers.slice(0, 3) : (data.stocks || []).slice(0, 3);
+
+  if (!topList.length) {
+    body.innerHTML = `<div class="muted small">${esc(data.targetDateIso)} 애프터마켓(15:30~20:00)에서 +${data.minRate}% 이상 급등 종목이 없습니다.</div>`;
+    return;
+  }
+
+  body.innerHTML = `
+    <div class="am-overview-grid">
+      ${topList.map((st) => `
+        <div class="nxt-mover-chip" onclick="window.__openAfterMarketStock('${esc(st.code)}')">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <div style="display:flex; align-items:center; gap:5px; min-width:0;">
+              <span class="grade-badge grade-${esc(st.grade)}" style="font-size:10px; padding:1px 6px;">${esc(st.grade)}</span>
+              <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(st.name)}</strong>
+            </div>
+            <span class="mono up" style="font-weight:800; flex-shrink:0;">
+              ${st.status === 'CLOSED_SURGE' ? fmtPct(st.afterCloseRate) : `고가 ${fmtPct(st.afterHighRate)}`}
+            </span>
+          </div>
+          <div class="small muted mono" style="margin-top:4px;">
+            15:30 ${esc(st.regCloseText)} → 20:00 ${esc(st.afterCloseText)}원 (${fmtPct(st.afterCloseRate)}) · 거래대금 ${esc(st.afterTradingValueText)}
+          </div>
+          <div class="small" style="margin-top:5px; color:var(--text); line-height:1.4;">
+            <strong>${esc(st.catalystTag)}:</strong> ${esc(st.primaryReason.slice(0, 68))}${st.primaryReason.length > 68 ? '...' : ''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    ${data.sessionInsights?.length ? `<div class="small muted" style="margin-top:4px;">${esc(data.sessionInsights[0])}</div>` : ''}
+  `;
+}
+
+function renderAfterMarketTab(data) {
+  if (!data) return;
+  const s = data.summary || {};
+
+  if ($('#afterMarketTimestamp')) {
+    $('#afterMarketTimestamp').textContent = `${data.sessionWindowLabel} · 스캔 기준: ${data.asOfKst} (NXT ${s.scannedOkCount || 0}/${s.nxtUniverseCount || 0}종목 전수 완료)`;
+  }
+
+  if ($('#afterMarketKpiStrip')) {
+    $('#afterMarketKpiStrip').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label"><span>대상 세션 · +${data.minRate}%↑ 포착</span><span class="pill ${data.isLive ? 'pill-up' : 'pill-forecast'}">${data.isLive ? 'LIVE' : esc(data.targetDateIso)}</span></div>
+        <div class="kpi-value up">${s.totalSurgeCount || 0}종목</div>
+        <div class="kpi-sub"><span class="muted">실질 급등 ${s.realMoverCount || 0} · 단발 스파이크 ${s.spikeCount || 0}</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>종가 +${data.minRate}%↑ 유지 확정</span><span class="pill pill-up">STRONG</span></div>
+        <div class="kpi-value up">${s.closedSurgeCount || 0}종목</div>
+        <div class="kpi-sub"><span class="muted">20:00 마감까지 강세 유지</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>장중 +${data.minRate}%↑ 터치</span><span class="pill pill-analysis">INTRADAY</span></div>
+        <div class="kpi-value">${s.intradayTouchCount || 0}종목</div>
+        <div class="kpi-sub"><span class="muted">15:30~20:00 고가 기준 돌파</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>장후 공시·뉴스 원인 확인</span><span class="pill pill-fact">A·B등급</span></div>
+        <div class="kpi-value" style="color:var(--ok);">${s.confirmedCauseCount || 0}종목</div>
+        <div class="kpi-sub"><span class="muted">A:${s.gradeCounts?.A || 0} · B:${s.gradeCounts?.B || 0} · C:${s.gradeCounts?.C || 0} · D:${s.gradeCounts?.D || 0}</span></div>
+      </div>
+    `;
+  }
+
+  if ($('#afterMarketInsightsBox')) {
+    $('#afterMarketInsightsBox').innerHTML = `
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+        <span class="pill pill-analysis">15:30~20:00 애프터마켓 핵심 요약</span>
+        <span class="small muted">정규장 종가(15:30) 대비 애프터마켓(15:30~20:00) 상승률 기준</span>
+      </div>
+      <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px; font-size:13px;">
+        ${(data.sessionInsights || []).map((line) => `<li>${esc(line)}</li>`).join('')}
+      </ul>
+    `;
+  }
+
+  renderAfterMarketTable();
+
+  // Auto-open top real mover detail if nothing selected yet
+  if (data.stocks?.length) {
+    const keep = state.selectedAfterMarketCode && data.stocks.some((x) => x.code === state.selectedAfterMarketCode);
+    const targetCode = keep ? state.selectedAfterMarketCode : data.stocks[0].code;
+    showAfterMarketDetail(targetCode, false);
+  } else {
+    $('#afterMarketDetailCard')?.classList.add('hidden');
+  }
+
+  // Near-miss reference (+2% ~ +4.99%)
+  const nmCard = $('#afterMarketNearMissCard');
+  const nmBody = $('#afterMarketNearMissBody');
+  if (nmCard && nmBody) {
+    const nm = data.nearMissTop || [];
+    if (nm.length) {
+      nmCard.classList.remove('hidden');
+      nmBody.innerHTML = nm.map((st) => `
+        <div class="global-mini-card" style="cursor:pointer;" onclick="window.__openStock('${esc(st.code)}')">
+          <div class="name">${esc(st.name)} <span class="mono muted">${esc(st.code)}</span></div>
+          <div class="val">${fmtNum(st.afterClose)}원</div>
+          <div class="chg up">${fmtPct(st.afterCloseRate)} <span class="small muted">(고가 ${fmtPct(st.afterHighRate)})</span></div>
+          <div class="small muted" style="margin-top:4px;">15:30 ${fmtNum(st.regClose)}원 · 거래대금 ${esc(st.afterTradingValueText)}</div>
+        </div>
+      `).join('');
+    } else {
+      nmCard.classList.add('hidden');
+    }
+  }
+}
+
+function renderAfterMarketTable() {
+  const data = state.aftermarketData;
+  const tbody = $('#afterMarketTableBody');
+  if (!data || !tbody) return;
+
+  let rows = data.stocks || [];
+  const f = state.aftermarketFilter;
+  if (f === 'REAL') rows = rows.filter((x) => !x.isThinLiquiditySpike);
+  else if (f === 'CLOSED') rows = rows.filter((x) => x.status === 'CLOSED_SURGE');
+  else if (f === 'TOUCH') rows = rows.filter((x) => x.status === 'INTRADAY_TOUCH');
+  else if (f === 'CAUSE') rows = rows.filter((x) => x.isPostCloseCatalyst || x.grade === 'A' || x.grade === 'B');
+
+  if ($('#afterMarketCountLabel')) {
+    $('#afterMarketCountLabel').textContent = `표시: ${rows.length} / 전체 ${data.stocks.length}종목`;
+  }
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="empty-state">선택한 필터 조건에 해당하는 애프터마켓 급등 종목이 없습니다.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((st) => {
+    const isSel = state.selectedAfterMarketCode === st.code;
+    const ns = st.nextSession;
+    return `
+      <tr class="am-row ${isSel ? 'active' : ''} ${st.isThinLiquiditySpike ? 'spike-row' : ''}" data-am-code="${esc(st.code)}" style="cursor:pointer;">
+        <td>
+          <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start;">
+            <span class="grade-badge grade-${esc(st.grade)}">${esc(st.grade)}등급</span>
+            <span class="pill ${st.status === 'CLOSED_SURGE' ? 'pill-up' : 'pill-analysis'}" style="font-size:10.5px;">${esc(st.statusLabel)}</span>
+          </div>
+        </td>
+        <td>
+          <div class="stock-link">${esc(st.name)}</div>
+          <div class="small muted mono">${esc(st.code)} · ${esc(st.market)} · ${esc(st.sector)}</div>
+        </td>
+        <td class="num mono">${esc(st.regCloseText)}원</td>
+        <td class="num mono">
+          <div class="up" style="font-weight:800;">${esc(st.afterHighText)}원 (${fmtPct(st.afterHighRate)})</div>
+          <div class="small muted">${esc(st.afterHighTime)} (${fmtNum(st.highBarVolume)}주)</div>
+        </td>
+        <td class="num mono">
+          <div class="${dirClass(st.afterCloseRate)}" style="font-weight:800;">${esc(st.afterCloseText)}원 (${fmtPct(st.afterCloseRate)})</div>
+          <div class="small muted">${esc(st.afterLastTime)} 기준</div>
+        </td>
+        <td class="num">
+          <div class="mono" style="font-weight:700;">${esc(st.afterTradingValueText)}</div>
+          <div class="small muted mono">${esc(st.afterVolumeText)}주</div>
+          <div style="margin-top:3px;"><span class="liquidity-pill ${esc(st.liquidityTier)}">${esc(st.liquidityBadge)}</span></div>
+        </td>
+        <td style="max-width:340px;">
+          <div style="font-weight:700; font-size:12.5px; color:${st.isPostCloseCatalyst ? '#6ee7b7' : st.isThinLiquiditySpike ? '#fcd34d' : 'var(--text)'};">
+            ${st.isPostCloseCatalyst ? '✅ ' : ''}${esc(st.catalystTag)}
+          </div>
+          <div class="small" style="margin-top:2px; line-height:1.45;">
+            ${st.reasonUrl
+              ? `<a href="${esc(st.reasonUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation();">${esc(st.primaryReason)} ↗</a>`
+              : esc(st.primaryReason)}
+          </div>
+          <div class="small muted mono" style="margin-top:2px;">시각: ${esc(st.reasonTime)}</div>
+        </td>
+        <td class="num mono">
+          ${ns ? `
+            <div style="font-weight:700;">${esc(ns.priceText)}원</div>
+            <div class="small ${dirClass(ns.gapFromAfterClosePct)}">애프터比 ${fmtPct(ns.gapFromAfterClosePct)}</div>
+            <div class="small muted">${esc(ns.sessionLabel)}</div>
+          ` : `<span class="muted small">-</span>`}
+        </td>
+        <td>
+          <button type="button" class="btn btn-outline btn-sm am-open-deep" data-code="${esc(st.code)}">심층 →</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function showAfterMarketDetail(code, shouldScroll = true) {
+  const data = state.aftermarketData;
+  const card = $('#afterMarketDetailCard');
+  if (!data || !card) return;
+  const st = (data.stocks || []).find((x) => x.code === code);
+  if (!st) return;
+
+  state.selectedAfterMarketCode = code;
+  $$('#afterMarketTableBody .am-row').forEach((tr) => tr.classList.toggle('active', tr.dataset.amCode === code));
+
+  card.classList.remove('hidden');
+  card.innerHTML = `
+    <div class="card-header">
+      <div>
+        <h2>
+          <span class="grade-badge grade-${esc(st.grade)}">${esc(st.grade)}등급</span>
+          ${esc(st.name)} <span class="mono muted small">${esc(st.code)} · ${esc(st.market)} · ${esc(st.sector)}</span>
+          <span class="liquidity-pill ${esc(st.liquidityTier)}" style="margin-left:6px;">${esc(st.liquidityBadge)}</span>
+        </h2>
+        <p class="muted small">15:30 정규장 종가 ${esc(st.regCloseText)}원 → 애프터 고가 ${esc(st.afterHighText)}원(${fmtPct(st.afterHighRate)}, ${esc(st.afterHighTime)}) → 20:00 마감 ${esc(st.afterCloseText)}원(${fmtPct(st.afterCloseRate)})</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.__openStock('${esc(st.code)}')">종목 심층 분석·차트 열기 →</button>
+        <a href="${esc(st.links.naver)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">네이버 증권 ↗</a>
+      </div>
+    </div>
+
+    <div class="outlook-block" style="margin-bottom:14px; border-color:${st.isPostCloseCatalyst ? 'rgba(16,185,129,0.5)' : st.isThinLiquiditySpike ? 'rgba(245,158,11,0.55)' : 'var(--border-light)'};">
+      <h4 style="margin-bottom:6px;">🔎 종합 원인 분석 (${esc(data.targetDateIso)} 15:30~20:00)</h4>
+      <p style="margin:0; font-size:13.5px; line-height:1.6;">${esc(st.analysisSummary)}</p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div>
+        <h3 style="margin:0 0 8px 0; font-size:14px;">📈 15:30 ~ 20:00 애프터마켓 주가 추이 (기준선: 15:30 종가 ${esc(st.regCloseText)}원)</h3>
+        <div class="chart-canvas-wrap" style="height:220px;">
+          <canvas id="afterMarketMiniChart"></canvas>
+        </div>
+      </div>
+      <div class="stack-sm">
+        <div class="outlook-block">
+          <h4 class="up">▲ 상승 · 지속 모멘텀 근거</h4>
+          <ul>${(st.upsideFactors || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>
+        <div class="outlook-block">
+          <h4 class="down">▼ 리스크 · 주의 사항</h4>
+          <ul>${(st.riskFactors || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="outlook-block">
+        <h4>📄 확인된 공시 (장마감 후 공시 우선)</h4>
+        ${(st.postCloseDisclosures?.length ? st.postCloseDisclosures : st.recentDisclosures || []).length
+          ? `<ul>${(st.postCloseDisclosures?.length ? st.postCloseDisclosures : st.recentDisclosures).map((d) => `
+              <li>
+                <span class="mono small muted">[${esc(d._label || d.datetime || '-')}]</span>
+                <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title)} ↗</a>
+              </li>
+            `).join('')}</ul>`
+          : `<div class="muted small">최근 10일 이내 확인된 주요 공시 없음</div>`}
+      </div>
+      <div class="outlook-block">
+        <h4>📰 관련 뉴스 (장마감 후 보도 우선)</h4>
+        ${(st.postCloseNews?.length ? st.postCloseNews : st.recentNews || []).length
+          ? `<ul>${(st.postCloseNews?.length ? st.postCloseNews : st.recentNews).map((n) => `
+              <li>
+                <span class="mono small muted">[${esc(n._label || n.datetime || '-')}]</span>
+                <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)} ↗</a>
+              </li>
+            `).join('')}</ul>`
+          : `<div class="muted small">최근 10일 이내 관련 뉴스 없음</div>`}
+      </div>
+    </div>
+  `;
+
+  setTimeout(() => drawAfterMarketMiniCanvas($('#afterMarketMiniChart'), st), 20);
+  if (shouldScroll) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function drawAfterMarketMiniCanvas(canvas, st) {
+  if (!canvas || !st?.chartSeries?.length) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(280, rect.width || 460);
+  const h = Math.max(180, rect.height || 220);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const pts = [{ t: '15:30', p: st.regClose, h: st.regClose, v: 0 }, ...st.chartSeries];
+  const vals = pts.flatMap((x) => [x.p, x.h]).filter((v) => v > 0);
+  const minP = Math.min(...vals, st.regClose) * 0.996;
+  const maxP = Math.max(...vals, st.regClose) * 1.004;
+  const range = Math.max(1, maxP - minP);
+
+  const padL = 58;
+  const padR = 16;
+  const padT = 18;
+  const padB = 26;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const xAt = (idx) => padL + (pts.length > 1 ? (idx / (pts.length - 1)) * plotW : plotW / 2);
+  const yAt = (price) => padT + ((maxP - price) / range) * plotH;
+
+  // Grid + 15:30 base line
+  ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+  ctx.lineWidth = 1;
+  for (let g = 0; g <= 3; g++) {
+    const gy = padT + (plotH * g) / 3;
+    ctx.beginPath();
+    ctx.moveTo(padL, gy);
+    ctx.lineTo(w - padR, gy);
+    ctx.stroke();
+    const gp = maxP - (range * g) / 3;
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10.5px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(gp).toLocaleString(), padL - 6, gy + 3);
+  }
+
+  const baseY = yAt(st.regClose);
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+  ctx.beginPath();
+  ctx.moveTo(padL, baseY);
+  ctx.lineTo(w - padR, baseY);
+  ctx.stroke();
+  ctx.restore();
+
+  // +5% threshold line if inside chart range
+  const p5 = st.regClose * 1.05;
+  if (p5 <= maxP && p5 >= minP) {
+    const y5 = yAt(p5);
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(240, 68, 82, 0.65)';
+    ctx.beginPath();
+    ctx.moveTo(padL, y5);
+    ctx.lineTo(w - padR, y5);
+    ctx.stroke();
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('+5%', padL + 4, y5 - 3);
+    ctx.restore();
+  }
+
+  // Price line + fill
+  ctx.beginPath();
+  pts.forEach((pt, idx) => {
+    const x = xAt(idx);
+    const y = yAt(pt.p);
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = '#c084fc';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // Peak marker
+  const peakIdx = pts.findIndex((x) => x.t === st.afterHighTime);
+  if (peakIdx >= 0) {
+    const px = xAt(peakIdx);
+    const py = yAt(st.afterHigh);
+    ctx.fillStyle = '#f04452';
+    ctx.beginPath();
+    ctx.arc(px, py, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+    ctx.textAlign = px > w * 0.72 ? 'right' : 'left';
+    ctx.fillText(`고가 ${st.afterHighTime} (+${st.afterHighRate}%)`, px + (px > w * 0.72 ? -6 : 6), Math.max(13, py - 5));
+  }
+
+  // X-axis time labels
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10.5px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  const labelIdxs = [0, Math.floor(pts.length / 3), Math.floor((pts.length * 2) / 3), pts.length - 1];
+  for (const li of [...new Set(labelIdxs)]) {
+    if (pts[li]) ctx.fillText(pts[li].t, xAt(li), h - 8);
+  }
+}
+
+window.__openAfterMarketStock = (code) => {
+  switchTab('aftermarket');
+  if (state.aftermarketData) {
+    showAfterMarketDetail(code, true);
+  } else {
+    state.selectedAfterMarketCode = code;
+    loadAfterMarketSurge(false);
+  }
+};
 
 // =========================================================================
 // NEW MODULE B: 20+ DAY UPPER-LIMIT (상한가) WATCHLIST & PULLBACK MONITOR
@@ -5600,6 +6124,41 @@ function bindEvents() {
     btn.addEventListener('click', () => loadDeepStock(btn.dataset.stock));
   });
 
+  // After-Market (15:30~20:00) +5% Surge tab controls
+  $('#afterMarketFilterBar')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-am-filter]');
+    if (!btn) return;
+    $$('#afterMarketFilterBar [data-am-filter]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.aftermarketFilter = btn.dataset.amFilter;
+    renderAfterMarketTable();
+  });
+
+  $('#afterMarketMinRateBar')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-am-minrate]');
+    if (!btn) return;
+    $$('#afterMarketMinRateBar [data-am-minrate]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.aftermarketMinRate = Number(btn.dataset.amMinrate) || 5;
+    loadAfterMarketSurge(false, false);
+  });
+
+  $('#afterMarketRefreshBtn')?.addEventListener('click', async () => {
+    await apiPost('/api/refresh').catch(() => {});
+    loadAfterMarketSurge(false, true);
+  });
+
+  $('#afterMarketTableBody')?.addEventListener('click', (e) => {
+    const deepBtn = e.target.closest('.am-open-deep[data-code]');
+    if (deepBtn) {
+      e.stopPropagation();
+      openStockAnalyzer(deepBtn.dataset.code);
+      return;
+    }
+    const row = e.target.closest('.am-row[data-am-code]');
+    if (row) showAfterMarketDetail(row.dataset.amCode, true);
+  });
+
   // Samsung & SK Hynix + Index Long/Short tab controls
   $('#semiMatrixWindowBar')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-semi-win]');
@@ -5736,6 +6295,8 @@ async function refreshActiveTab(silent = true) {
       if (!silent || isTabStale('pullback', 60_000)) await loadPullbackWatch(silent);
     } else if (tab === 'morning') {
       await loadMorningWatch(silent);
+    } else if (tab === 'aftermarket') {
+      await loadAfterMarketSurge(silent);
     } else if (tab === 'options') {
       await loadOptionsPosition(silent);
     } else if (tab === 'semi-longshort') {
@@ -5796,8 +6357,9 @@ async function boot() {
   initSearch();
   bindEvents();
   startBackgroundMonitors();
-  // Initial load: Global + PreMarket + Surge20 first, plus Export/Growth, Foreign-Buy & Options baseline in background
+  // Initial load: Global + PreMarket + Surge20 first, plus After-Market 5%+, Export/Growth, Foreign-Buy & Options baseline in background
   await Promise.all([loadGlobal(), loadPreMarket(), loadSurge20()]);
+  loadAfterMarketSurge(true);
   loadExportGrowth();
   loadForeignBuy();
   loadOptionsPosition(true);

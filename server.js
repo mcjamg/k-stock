@@ -13,6 +13,7 @@ import {
   fetchKrxMainPortalData,
   fetchStockChartByTimeframe,
   fetchThemeStocks,
+  getKstMarketSession,
   loadConfig,
   saveConfig,
   searchStocks,
@@ -39,6 +40,7 @@ import {
   removePullbackWatchStock
 } from './lib/marketTools.js';
 import { runSemiLongShortEngine } from './lib/semiFlowAnalyzer.js';
+import { runAfterMarketSurgeEngine } from './lib/afterMarketAnalyzer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -124,11 +126,13 @@ function listReportArchives() {
   }
 }
 
-// ---------- Scheduled Automatic Report Runner (07:30 / 12:00 / 16:10 KST) ----------
+// ---------- Scheduled Automatic Report Runner (07:30 / 08:10 / 12:00 / 16:10 / 20:05 KST) ----------
 const SCHEDULE_SLOTS = [
   { key: '07:30', label: '07:30 장전 글로벌·급등후보 보고서' },
+  { key: '08:10', label: '08:10 NXT 프리마켓 개장 강세주 보고서' },
   { key: '12:00', label: '12:00 장중 주도주·거래대금 보고서' },
-  { key: '16:10', label: '16:10 장마감 20% 급등주·익일 후보 보고서' }
+  { key: '16:10', label: '16:10 장마감 20% 급등주·익일 후보 보고서' },
+  { key: '20:05', label: '20:05 애프터마켓(15:30~20:00) 5%↑ 급등주 마감 분석' }
 ];
 const triggeredToday = new Set();
 
@@ -172,6 +176,7 @@ const server = http.createServer(async (req, res) => {
           ok: true,
           serverTime: new Date().toISOString(),
           kstTime: new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
+          marketSession: getKstMarketSession(),
           sources: sourceHealth,
           schedules: SCHEDULE_SLOTS
         });
@@ -233,6 +238,14 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/api/morning-watch') {
         const data = await getMorningWatch();
+        return sendJson(res, 200, data);
+      }
+
+      if (pathname === '/api/aftermarket-surge') {
+        const minRate = Number(urlObj.searchParams.get('minRate')) || 5.0;
+        const date = urlObj.searchParams.get('date') || null;
+        const forceRefresh = urlObj.searchParams.get('refresh') === '1';
+        const data = await runAfterMarketSurgeEngine({ minRate, date, forceRefresh });
         return sendJson(res, 200, data);
       }
 
