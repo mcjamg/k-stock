@@ -1,0 +1,5120 @@
+{
+  "id": "report_1796007611926",
+  "slotLabel": "12:00 장중 주도주·거래대금 보고서",
+  "generatedAt": "2026-11-30T03:00:11.926Z",
+  "generatedAtKst": "2026. 11. 30. 오후 12:00:11",
+  "sources": [
+    {
+      "name": "네이버 증권 (stock.naver.com)",
+      "url": "https://stock.naver.com/",
+      "status": "connected",
+      "lastOk": "2026-11-30T03:00:11.620Z",
+      "lastError": null,
+      "latencyMs": 51
+    },
+    {
+      "name": "다음 금융 (finance.daum.net)",
+      "url": "https://finance.daum.net/",
+      "status": "connected",
+      "lastOk": "2026-11-30T03:00:11.925Z",
+      "lastError": null,
+      "latencyMs": 357
+    },
+    {
+      "name": "Yahoo Finance (해외·선물·원자재)",
+      "url": "https://finance.yahoo.com/",
+      "status": "connected",
+      "lastOk": "2026-11-30T03:00:09.841Z",
+      "lastError": null,
+      "latencyMs": 506
+    },
+    {
+      "name": "한국거래소 KRX (www.krx.co.kr)",
+      "url": "https://www.krx.co.kr/main/main.jsp",
+      "status": "connected",
+      "lastOk": "2026-11-30T03:00:10.648Z",
+      "lastError": null,
+      "latencyMs": 1312
+    },
+    {
+      "name": "KRX KIND (기업공시채널)",
+      "url": "https://kind.krx.co.kr/",
+      "status": "connected",
+      "lastOk": "2026-11-30T03:00:09.635Z",
+      "lastError": null,
+      "latencyMs": 296
+    },
+    {
+      "name": "KOSIS 국가통계포털 (수출·무역·경기)",
+      "url": "https://kosis.kr/index/index.do",
+      "status": "connected",
+      "lastOk": "2026-11-30T01:49:46.734Z",
+      "lastError": null,
+      "latencyMs": 833
+    },
+    {
+      "name": "국가데이터처 MODS (산업활동·보도자료)",
+      "url": "https://mods.go.kr/index.es?sid=a1",
+      "status": "connected",
+      "lastOk": "2026-11-30T01:49:47.832Z",
+      "lastError": null,
+      "latencyMs": 1948
+    },
+    {
+      "name": "금융감독원 OpenDART",
+      "url": "https://opendart.fss.or.kr/",
+      "status": "standby",
+      "lastOk": null,
+      "lastError": "API 키 미설정 (선택사항)",
+      "latencyMs": null
+    }
+  ],
+  "section1_global": [
+    {
+      "id": "DJI",
+      "yahoo": "^DJI",
+      "naver": ".DJI",
+      "category": "us_index",
+      "name": "미국 다우존스",
+      "unit": "pt",
+      "sectors": [
+        "대형가치주",
+        "금융",
+        "산업재"
+      ],
+      "price": 50774.94,
+      "change": 591.99,
+      "changeRate": 1.18,
+      "timestamp": "2026-11-27T13:38:45-05:00",
+      "exchange": "뉴욕 거래소",
+      "source": "네이버 증권 (해외지수)",
+      "sourceUrl": "https://m.stock.naver.com/worldstock/index/.DJI/total",
+      "impact": "대형가치주·금융·산업재 업종에 상승 영향"
+    },
+    {
+      "id": "SP500",
+      "yahoo": "^GSPC",
+      "naver": ".INX",
+      "category": "us_index",
+      "name": "S&P 500",
+      "unit": "pt",
+      "sectors": [
+        "코스피 대형주",
+        "글로벌 경기민감"
+      ],
+      "price": 7297.49,
+      "change": 114.71,
+      "changeRate": 1.6,
+      "timestamp": "2026-11-27T13:38:39-05:00",
+      "exchange": "뉴욕 거래소",
+      "source": "네이버 증권 (해외지수)",
+      "sourceUrl": "https://m.stock.naver.com/worldstock/index/.INX/total",
+      "impact": "코스피 대형주·글로벌 경기민감 업종에 상승 영향"
+    },
+    {
+      "id": "NASDAQ",
+      "yahoo": "^IXIC",
+      "naver": ".IXIC",
+      "category": "us_index",
+      "name": "미국 나스닥",
+      "unit": "pt",
+      "sectors": [
+        "AI",
+        "소프트웨어",
+        "코스닥 성장주",
+        "바이오"
+      ],
+      "price": 24129.5,
+      "change": 543.7,
+      "changeRate": 2.31,
+      "timestamp": "2026-11-27T14:15:59-05:00",
+      "exchange": "나스닥 증권거래소",
+      "source": "네이버 증권 (해외지수)",
+      "sourceUrl": "https://m.stock.naver.com/worldstock/index/.IXIC/total",
+      "impact": "코스닥·AI·성장주 투자심리 개선 우호적"
+    },
+    {
+      "id": "SOX",
+      "yahoo": "^SOX",
+      "naver": ".SOX",
+      "category": "us_index",
+      "name": "필라델피아 반도체 (SOX)",
+      "unit": "pt",
+      "sectors": [
+        "반도체·HBM",
+        "소부장",
+        "데이터센터"
+      ],
+      "price": 9186.71,
+      "change": 411.84,
+      "changeRate": 4.69,
+      "timestamp": "2026-11-27T14:15:59-05:00",
+      "exchange": "나스닥 증권거래소",
+      "source": "네이버 증권 (해외지수)",
+      "sourceUrl": "https://m.stock.naver.com/worldstock/index/.SOX/total",
+      "impact": "국내 반도체·HBM·소부장 대형주 강세 우호적"
+    },
+    {
+      "id": "NQ_F",
+      "yahoo": "NQ=F",
+      "category": "futures",
+      "name": "나스닥100 선물",
+      "unit": "pt",
+      "sectors": [
+        "국내 장전 갭상승/하락",
+        "AI·반도체"
+      ],
+      "price": 26950.75,
+      "prevClose": 26808,
+      "change": 142.75,
+      "changeRate": 0.53,
+      "timestamp": "2026-11-30T02:50:02.000Z",
+      "exchange": "CME",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/NQ%3DF",
+      "impact": "기술주 방향성 탐색 (상승)"
+    },
+    {
+      "id": "ES_F",
+      "yahoo": "ES=F",
+      "category": "futures",
+      "name": "S&P500 선물",
+      "unit": "pt",
+      "sectors": [
+        "코스피 시가 방향성"
+      ],
+      "price": 7347.75,
+      "prevClose": 7254.5,
+      "change": 93.25,
+      "changeRate": 1.29,
+      "timestamp": "2026-11-30T02:50:07.000Z",
+      "exchange": "CME",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/ES%3DF",
+      "impact": "코스피 시가 방향성 업종에 상승 영향"
+    },
+    {
+      "id": "KOSPI200_FUT",
+      "category": "futures",
+      "name": "코스피200 선물/야간선물",
+      "unit": "pt",
+      "sectors": [
+        "코스피 시가 갭",
+        "외국인 선물 수급",
+        "대형주"
+      ],
+      "price": 788.25,
+      "change": 31.1,
+      "changeRate": 4.11,
+      "timestamp": "2026-11-30T11:39:59+09:00",
+      "exchange": "KRX",
+      "source": "네이버 증권 (KRX 선물)",
+      "sourceUrl": "https://m.stock.naver.com/domestic/index/FUT/total",
+      "impact": "코스피 갭 상승 개장 가능성 (+4.11%)"
+    },
+    {
+      "id": "DXY",
+      "yahoo": "DX-Y.NYB",
+      "category": "macro",
+      "name": "달러인덱스 (DXY)",
+      "unit": "pt",
+      "sectors": [
+        "외국인 수급",
+        "신흥국 자금흐름"
+      ],
+      "price": 104.17,
+      "prevClose": 104.32,
+      "change": -0.15,
+      "changeRate": -0.15,
+      "timestamp": "2026-11-30T02:49:58.000Z",
+      "exchange": "ICE Futures",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/DX-Y.NYB",
+      "impact": "환율 안정권 (수급 중립)"
+    },
+    {
+      "id": "USDKRW",
+      "yahoo": "KRW=X",
+      "naverFx": "FX_USDKRW",
+      "category": "macro",
+      "name": "원/달러 환율",
+      "unit": "원",
+      "sectors": [
+        "자동차·조선 수출주",
+        "외국인 수급",
+        "항공·유틸리티"
+      ],
+      "price": 1334.7,
+      "change": -2.8,
+      "changeRate": -0.21,
+      "timestamp": "2026-11-30T11:56:12+09:00",
+      "exchange": "하나은행",
+      "source": "네이버 증권 (시장지표)",
+      "sourceUrl": "https://m.stock.naver.com/marketindex/exchange/FX_USDKRW",
+      "impact": "환율 안정권 (수급 중립)"
+    },
+    {
+      "id": "N225",
+      "yahoo": "^N225",
+      "naver": ".N225",
+      "category": "asia",
+      "name": "일본 닛케이 225",
+      "unit": "pt",
+      "sectors": [
+        "아시아 증시 동조화",
+        "반도체·자동차"
+      ],
+      "price": 59465.29,
+      "change": 754.18,
+      "changeRate": 1.28,
+      "timestamp": "2026-11-30T11:45:09+09:00",
+      "exchange": "도쿄 거래소",
+      "source": "네이버 증권 (해외지수)",
+      "sourceUrl": "https://m.stock.naver.com/worldstock/index/.N225/total",
+      "impact": "일본 증시 강세 → 아시아 위험선호 동조화"
+    },
+    {
+      "id": "SSEC",
+      "yahoo": "000001.SS",
+      "naver": ".SSEC",
+      "category": "asia",
+      "name": "중국 상해종합",
+      "unit": "pt",
+      "sectors": [
+        "중국 소비·화장품·면세",
+        "철강·화학",
+        "2차전지"
+      ],
+      "price": 3612.76,
+      "change": 6.27,
+      "changeRate": 0.17,
+      "timestamp": "2026-11-30T10:45:09+08:00",
+      "exchange": "상해(후강퉁) 증권거래소",
+      "source": "네이버 증권 (해외지수)",
+      "sourceUrl": "https://m.stock.naver.com/worldstock/index/.SSEC/total",
+      "impact": "중국 증시 보합권"
+    },
+    {
+      "id": "US10Y",
+      "yahoo": "^TNX",
+      "naverBond": "IRR_TBOND10Y",
+      "category": "bond",
+      "name": "미국 10년물 국채금리",
+      "unit": "%",
+      "sectors": [
+        "성장주 밸류에이션",
+        "바이오",
+        "금융·은행"
+      ],
+      "price": 4.94,
+      "prevClose": 4.91,
+      "change": 0.02,
+      "changeRate": 0.49,
+      "timestamp": "2026-11-27T19:59:54.000Z",
+      "exchange": "Cboe Indices",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/%5ETNX",
+      "impact": "미 10년 금리 변동 제한적 (중립)"
+    },
+    {
+      "id": "US30Y",
+      "yahoo": "^TYX",
+      "category": "bond",
+      "name": "미국 30년물 국채금리",
+      "unit": "%",
+      "sectors": [
+        "장기 금리·인플레 기대",
+        "보험·금융",
+        "성장주"
+      ],
+      "price": 5.33,
+      "prevClose": 5.3,
+      "change": 0.02,
+      "changeRate": 0.41,
+      "timestamp": "2026-11-27T19:59:54.000Z",
+      "exchange": "Cboe Indices",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/%5ETYX",
+      "impact": "미 30년 장기금리 안정 흐름"
+    },
+    {
+      "id": "US5Y",
+      "yahoo": "^FVX",
+      "category": "bond",
+      "name": "미국 5년물 국채금리",
+      "unit": "%",
+      "sectors": [
+        "중기 통화정책 기대",
+        "기술주·성장주"
+      ],
+      "price": 4.75,
+      "prevClose": 4.7,
+      "change": 0.05,
+      "changeRate": 0.96,
+      "timestamp": "2026-11-27T19:59:54.000Z",
+      "exchange": "Cboe Indices",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/%5EFVX",
+      "impact": "단·중기 금리 안정권"
+    },
+    {
+      "id": "US3M",
+      "yahoo": "^IRX",
+      "category": "bond",
+      "name": "미국 3개월 국채금리",
+      "unit": "%",
+      "sectors": [
+        "연준 기준금리 민감",
+        "단기 자금시장"
+      ],
+      "price": 4.15,
+      "prevClose": 4.12,
+      "change": 0.03,
+      "changeRate": 0.75,
+      "timestamp": "2026-11-27T19:59:54.000Z",
+      "exchange": "Cboe Indices",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/%5EIRX",
+      "impact": "단·중기 금리 안정권"
+    },
+    {
+      "id": "KR3Y",
+      "yahoo": null,
+      "naverBond": "IRR_GOVT03Y",
+      "category": "bond",
+      "name": "한국 국고채 3년물 금리",
+      "unit": "%",
+      "sectors": [
+        "한은 기준금리 기대",
+        "은행·증권·건설"
+      ],
+      "price": null,
+      "change": null,
+      "changeRate": null,
+      "timestamp": null,
+      "source": "조회 실패",
+      "sourceUrl": "https://finance.naver.com/marketindex/interestDetail.naver?marketindexCd=IRR_GOVT03Y",
+      "error": "Naver bond parse failed",
+      "impact": "데이터 조회 불가 — 원문 사이트 직접 확인 필요"
+    },
+    {
+      "id": "KR10Y",
+      "yahoo": null,
+      "naverBond": "IRR_GOVT10Y",
+      "category": "bond",
+      "name": "한국 국고채 10년물 금리",
+      "unit": "%",
+      "sectors": [
+        "국내 장기 금리",
+        "바이오·성장주",
+        "보험·금융"
+      ],
+      "price": null,
+      "change": null,
+      "changeRate": null,
+      "timestamp": null,
+      "source": "조회 실패",
+      "sourceUrl": "https://finance.naver.com/marketindex/interestDetail.naver?marketindexCd=IRR_GOVT10Y",
+      "error": "Naver bond parse failed",
+      "impact": "데이터 조회 불가 — 원문 사이트 직접 확인 필요"
+    },
+    {
+      "id": "GOLD",
+      "yahoo": "GC=F",
+      "category": "commodity",
+      "name": "국제 금 (COMEX)",
+      "unit": "USD/oz",
+      "sectors": [
+        "금·귀금속",
+        "안전자산 선호"
+      ],
+      "price": 3689.7,
+      "prevClose": 3651.4,
+      "change": 38.3,
+      "changeRate": 1.05,
+      "timestamp": "2026-11-30T02:49:59.000Z",
+      "exchange": "COMEX",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/GC%3DF",
+      "impact": "귀금속 보합 흐름"
+    },
+    {
+      "id": "SILVER",
+      "yahoo": "SI=F",
+      "category": "commodity",
+      "name": "국제 은 (COMEX)",
+      "unit": "USD/oz",
+      "sectors": [
+        "귀금속",
+        "태양광·산업소재"
+      ],
+      "price": 44.22,
+      "prevClose": 43.15,
+      "change": 1.07,
+      "changeRate": 2.49,
+      "timestamp": "2026-11-30T02:50:08.000Z",
+      "exchange": "COMEX",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/SI%3DF",
+      "impact": "귀금속 강세 → 안전자산 선호 및 금·자원 관련주 주목"
+    },
+    {
+      "id": "WTI",
+      "yahoo": "CL=F",
+      "category": "commodity",
+      "name": "WTI 원유",
+      "unit": "USD/bbl",
+      "sectors": [
+        "정유·에너지",
+        "조선·해양플랜트",
+        "항공·운송"
+      ],
+      "price": 83.5,
+      "prevClose": 80.17,
+      "change": 3.33,
+      "changeRate": 4.15,
+      "timestamp": "2026-11-30T02:49:50.000Z",
+      "exchange": "NY Mercantile",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/CL%3DF",
+      "impact": "국제유가 급등 → 정유·에너지·조선 강세 요인, 항공·인플레 부담"
+    },
+    {
+      "id": "BRENT",
+      "yahoo": "BZ=F",
+      "category": "commodity",
+      "name": "브렌트유",
+      "unit": "USD/bbl",
+      "sectors": [
+        "정유·에너지",
+        "인플레이션 압력"
+      ],
+      "price": 91.1,
+      "prevClose": 89.37,
+      "change": 1.73,
+      "changeRate": 1.94,
+      "timestamp": "2026-11-30T02:47:39.000Z",
+      "exchange": "NY Mercantile",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/BZ%3DF",
+      "impact": "유가 안정 흐름"
+    },
+    {
+      "id": "COPPER",
+      "yahoo": "HG=F",
+      "category": "commodity",
+      "name": "국제 구리",
+      "unit": "USD/lb",
+      "sectors": [
+        "전력기기·전선",
+        "경기선행지표",
+        "비철금속"
+      ],
+      "price": 5.6,
+      "prevClose": 5.63,
+      "change": -0.03,
+      "changeRate": -0.49,
+      "timestamp": "2026-11-30T02:50:02.000Z",
+      "exchange": "COMEX",
+      "source": "Yahoo Finance",
+      "sourceUrl": "https://finance.yahoo.com/quote/HG%3DF",
+      "impact": "산업금속 보합권"
+    }
+  ],
+  "domesticIndices": [
+    {
+      "code": "KOSPI",
+      "name": "코스피",
+      "price": 5108.73,
+      "priceText": "5,108.73",
+      "change": 193.05,
+      "changeText": "193.05",
+      "changeRate": 3.93,
+      "direction": "RISING",
+      "marketStatus": "OPEN",
+      "delayTimeName": "실시간",
+      "timestamp": "2026-11-30T11:59:00+09:00",
+      "source": "네이버 증권 (KRX)",
+      "sourceUrl": "https://m.stock.naver.com/domestic/index/KOSPI/total"
+    },
+    {
+      "code": "KOSDAQ",
+      "name": "코스닥",
+      "price": 733.88,
+      "priceText": "733.88",
+      "change": 24.89,
+      "changeText": "24.89",
+      "changeRate": 3.51,
+      "direction": "RISING",
+      "marketStatus": "OPEN",
+      "delayTimeName": "실시간",
+      "timestamp": "2026-11-30T11:59:00+09:00",
+      "source": "네이버 증권 (KRX)",
+      "sourceUrl": "https://m.stock.naver.com/domestic/index/KOSDAQ/total"
+    },
+    {
+      "code": "KPI200",
+      "name": "코스피 200",
+      "price": 790.95,
+      "priceText": "790.95",
+      "change": 32.44,
+      "changeText": "32.44",
+      "changeRate": 4.28,
+      "direction": "RISING",
+      "marketStatus": "OPEN",
+      "delayTimeName": "실시간",
+      "timestamp": "2026-11-30T12:00:00+09:00",
+      "source": "네이버 증권 (KRX)",
+      "sourceUrl": "https://m.stock.naver.com/domestic/index/KPI200/total"
+    },
+    {
+      "code": "FUT",
+      "name": "코스피 200 선물",
+      "price": 788.25,
+      "priceText": "788.25",
+      "change": 31.1,
+      "changeText": "31.10",
+      "changeRate": 4.11,
+      "direction": "RISING",
+      "marketStatus": "OPEN",
+      "delayTimeName": "20분 지연",
+      "timestamp": "2026-11-30T11:39:59+09:00",
+      "source": "네이버 증권 (KRX)",
+      "sourceUrl": "https://m.stock.naver.com/domestic/index/FUT/total"
+    }
+  ],
+  "krxPortal": {
+    "ok": true,
+    "asOf": "2026-11-30T03:00:10.648Z",
+    "source": "한국거래소 (KRX)",
+    "sourceUrl": "https://www.krx.co.kr/main/main.jsp",
+    "indices": [
+      {
+        "name": "Korea Value-up",
+        "price": 2479.35,
+        "priceText": "2,479.35",
+        "change": 92.58,
+        "changeRate": 3.88,
+        "changeRaw": "▲ 92.58 (3.88)",
+        "direction": "RISING",
+        "source": "한국거래소 (KRX)",
+        "sourceUrl": "https://www.krx.co.kr/main/main.jsp"
+      },
+      {
+        "name": "KOSPI",
+        "price": 5110.85,
+        "priceText": "5,110.85",
+        "change": 195.17,
+        "changeRate": 3.97,
+        "changeRaw": "▲ 195.17 (3.97)",
+        "direction": "RISING",
+        "source": "한국거래소 (KRX)",
+        "sourceUrl": "https://www.krx.co.kr/main/main.jsp"
+      },
+      {
+        "name": "KOSPI 200",
+        "price": 790.8,
+        "priceText": "790.80",
+        "change": 32.29,
+        "changeRate": 4.26,
+        "changeRaw": "▲ 32.29 (4.26)",
+        "direction": "RISING",
+        "source": "한국거래소 (KRX)",
+        "sourceUrl": "https://www.krx.co.kr/main/main.jsp"
+      },
+      {
+        "name": "KOSDAQ",
+        "price": 733.97,
+        "priceText": "733.97",
+        "change": 24.98,
+        "changeRate": 3.52,
+        "changeRaw": "▲ 24.98 (3.52)",
+        "direction": "RISING",
+        "source": "한국거래소 (KRX)",
+        "sourceUrl": "https://www.krx.co.kr/main/main.jsp"
+      },
+      {
+        "name": "KOSDAQ 150",
+        "price": 1240.31,
+        "priceText": "1,240.31",
+        "change": 42.06,
+        "changeRate": 3.51,
+        "changeRaw": "▲ 42.06 (3.51)",
+        "direction": "RISING",
+        "source": "한국거래소 (KRX)",
+        "sourceUrl": "https://www.krx.co.kr/main/main.jsp"
+      },
+      {
+        "name": "KRX 300",
+        "price": 3459.8,
+        "priceText": "3,459.80",
+        "change": 140.38,
+        "changeRate": 4.23,
+        "changeRaw": "▲ 140.38 (4.23)",
+        "direction": "RISING",
+        "source": "한국거래소 (KRX)",
+        "sourceUrl": "https://www.krx.co.kr/main/main.jsp"
+      }
+    ],
+    "investorFlow": {
+      "baseDate": "2026-11-30",
+      "markets": {
+        "STK": {
+          "code": "STK",
+          "name": "KOSPI (유가증권)",
+          "unit": "억원",
+          "rows": [
+            {
+              "investor": "기관",
+              "bid": 42355,
+              "ask": 40165,
+              "net": 2190
+            },
+            {
+              "investor": "외국인",
+              "bid": 50397,
+              "ask": 38722,
+              "net": 11675
+            },
+            {
+              "investor": "개인",
+              "bid": 36956,
+              "ask": 54871,
+              "net": -17915
+            }
+          ]
+        },
+        "KSQ": {
+          "code": "KSQ",
+          "name": "KOSDAQ (코스닥)",
+          "unit": "억원",
+          "rows": [
+            {
+              "investor": "기관",
+              "bid": 12145,
+              "ask": 6250,
+              "net": 5895
+            },
+            {
+              "investor": "외국인",
+              "bid": 19438,
+              "ask": 16438,
+              "net": 3000
+            },
+            {
+              "investor": "개인",
+              "bid": 35697,
+              "ask": 44525,
+              "net": -8828
+            }
+          ]
+        },
+        "KNX": {
+          "code": "KNX",
+          "name": "KONEX (코넥스)",
+          "unit": "억원",
+          "rows": [
+            {
+              "investor": "기관",
+              "bid": 0,
+              "ask": 0,
+              "net": 0
+            },
+            {
+              "investor": "외국인",
+              "bid": 0,
+              "ask": 0,
+              "net": 0
+            },
+            {
+              "investor": "개인",
+              "bid": 3,
+              "ask": 3,
+              "net": 0
+            }
+          ]
+        },
+        "FU": {
+          "code": "FU",
+          "name": "파생상품 (선물)",
+          "unit": "억원",
+          "rows": [
+            {
+              "investor": "기관",
+              "bid": 36778,
+              "ask": 24736,
+              "net": 12042
+            },
+            {
+              "investor": "외국인",
+              "bid": 152604,
+              "ask": 163586,
+              "net": -10982
+            },
+            {
+              "investor": "개인",
+              "bid": 32565,
+              "ask": 33709,
+              "net": -1143
+            }
+          ]
+        }
+      }
+    },
+    "listing": {
+      "companyCounts": {
+        "total": 2771,
+        "kospi": 828,
+        "kosdaq": 1835,
+        "konex": 108
+      },
+      "marketCapTrillion": {
+        "total": 4616,
+        "kospi": 4193,
+        "kosdaq": 420,
+        "konex": 3
+      },
+      "latestListing": {
+        "title": "(주)유캐스트 상장기념식",
+        "date": "2026/11/30",
+        "url": "https://listing.krx.co.kr/contents/LST/01/01020000/LST01020000.jsp#view=3481"
+      },
+      "disclosures": [
+        {
+          "company": "(주)휴니드테크놀러...",
+          "title": "자기주식취득 신탁계약 체결 결...",
+          "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000389",
+          "source": "KRX 상장공시"
+        },
+        {
+          "company": "(주)슈피겐코리아",
+          "title": "주주명부폐쇄기간 또는 기준일 ...",
+          "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000387",
+          "source": "KRX 상장공시"
+        },
+        {
+          "company": "(주)세보엠이씨",
+          "title": "[정정]단일판매ㆍ공급계약체결(...",
+          "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000378",
+          "source": "KRX 상장공시"
+        },
+        {
+          "company": "(주)세보엠이씨",
+          "title": "신탁계약해지결과보고서",
+          "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000386",
+          "source": "KRX 상장공시"
+        },
+        {
+          "company": "(주)노브랜드",
+          "title": "임원ㆍ주요주주특정증권등소유상황...",
+          "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000385",
+          "source": "KRX 상장공시"
+        }
+      ]
+    },
+    "marketNotices": [
+      {
+        "date": "2026/11/30",
+        "title": "SK스퀘어 주식선물 2단계 가격제한폭 확대요건 ...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000397",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "피에스케이홀딩스 주식선물 2단계 가격제한폭 확대...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000360",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "한진칼 주식선물 2단계 가격제한폭 확대요건 도달...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000337",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "산일전기 주식선물 2단계 가격제한폭 확대요건 도...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000328",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "SK 주식선물 2단계 가격제한폭 확대요건 도달(...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000319",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "코미코 주식선물 2단계 가격제한폭 확대요건 도달...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000316",
+        "source": "한국거래소 (KRX)"
+      }
+    ],
+    "pressReleases": [
+      {
+        "date": "2026/11/30",
+        "title": "한국거래소, 상장폐지 관련 규정 개정안 예고",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116057",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/27",
+        "title": "한국거래소, 부산 여성가장 지원 키트제작 봉...",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116056",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/27",
+        "title": "IBK, 미래에셋, 한국투자신탁운용 ETF ...",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/27",
+        "title": "코스닥시장 매수사이드카(프로그램매매 매수호가...",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116054",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/26",
+        "title": "유캐스트 코스닥시장 신규상장",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116053",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/26",
+        "title": "상장기업 사내·사외이사 대상 기업 밸류업 설...",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=2&view=59",
+        "source": "한국거래소 (KRX)"
+      }
+    ],
+    "regulationNotices": [
+      {
+        "date": "2026/11/30",
+        "title": "코스닥시장 상장규정 개정 예고",
+        "category": "규정예고",
+        "url": "https://rule.krx.co.kr/out/index.do?param1=F",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "유가증권시장 상장규정 개정 예고",
+        "category": "규정예고",
+        "url": "https://rule.krx.co.kr/out/index.do?param1=F",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/24",
+        "title": "유가증권시장 업무규정 시행세칙 개정 예고",
+        "category": "규정예고",
+        "url": "https://rule.krx.co.kr/out/index.do?param1=F",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/18",
+        "title": "파생상품시장 업무규정 시행세칙 개정 예고",
+        "category": "규정예고",
+        "url": "https://rule.krx.co.kr/out/index.do?param1=F",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/11",
+        "title": "KRX금시장 운영규정 시행세칙 개정 예고",
+        "category": "규정예고",
+        "url": "https://rule.krx.co.kr/out/index.do?param1=F",
+        "source": "한국거래소 (KRX)"
+      }
+    ],
+    "briefs": [
+      {
+        "ord": "1",
+        "title": "KRX 증시 Brief(2026.11.27)",
+        "bbsSeq": "2026112741",
+        "bbsId": "",
+        "url": "https://data.krx.co.kr/contents/MDC/MGZN/publication/MDCMGZN001.cmd?menuId=MDCMGZN004",
+        "source": "KRX 간행물"
+      },
+      {
+        "ord": "2",
+        "title": "KRX ETF ETN Monthly 2026년 11월호(제185호)",
+        "bbsSeq": "291",
+        "bbsId": "MKD01060100",
+        "url": "https://data.krx.co.kr/contents/MDC/MGZN/publication/MDCMGZN001.cmd?menuId=MDCMGZN004",
+        "source": "KRX 간행물"
+      },
+      {
+        "ord": "3",
+        "title": "KOSDAQ Market MONTHLY (21-2호)",
+        "bbsSeq": "82",
+        "bbsId": "OPN04010000T4",
+        "url": "https://data.krx.co.kr/contents/MDC/MGZN/publication/MDCMGZN001.cmd?menuId=MDCMGZN004",
+        "source": "KRX 간행물"
+      },
+      {
+        "ord": "4",
+        "title": "KONEX 2026년 10월 Market Brief",
+        "bbsSeq": "1680",
+        "bbsId": "OPN03010000T4",
+        "url": "https://data.krx.co.kr/contents/MDC/MGZN/publication/MDCMGZN001.cmd?menuId=MDCMGZN004",
+        "source": "KRX 간행물"
+      },
+      {
+        "ord": "5",
+        "title": "공매도 데일리 브리프('26.11.27)",
+        "bbsSeq": "202611273S",
+        "bbsId": "",
+        "url": "https://data.krx.co.kr/contents/MDC/MGZN/publication/MDCMGZN001.cmd?menuId=MDCMGZN004",
+        "source": "KRX 간행물"
+      }
+    ]
+  },
+  "section2_outlook": {
+    "positives": [
+      "필라델피아 반도체 (SOX) +4.69% (반도체 투자심리 우호)",
+      "미국 나스닥 +2.31% (미 기술주 강세)",
+      "나스닥100 선물 +0.53% (나스닥 선물 강세)",
+      "코스피200 선물/야간선물 +4.11% (코스피 야간/선물 강세)",
+      "WTI 원유 +4.15% (국제유가 상승)",
+      "KRX 공식(2026-11-30 기준) 코스피 외국인 +11,675억·기관 +2,190억 동반 순매수"
+    ],
+    "negatives": [
+      "KRX 공식 알림(2026/11/27): 코스닥시장 매수사이드카(프로그램매매 매수호가..."
+    ],
+    "bullishSectors": [
+      "반도체 · HBM",
+      "AI 소부장",
+      "AI · 소프트웨어",
+      "코스닥 성장주",
+      "IT·AI",
+      "코스피 대형주",
+      "정유·에너지",
+      "조선"
+    ],
+    "cautiousSectors": [
+      "단기 급등 과열 및 거래량 급감 종목"
+    ],
+    "keyNews": [
+      {
+        "id": "016_0002730366",
+        "title": "시총 낮아도 흑자기업은 상폐 면한다",
+        "summary": "한국거래소가 흑자기업을 구제하는 등 시가총액 미달 상장폐지 요건을 대폭 완화하기로 공식화하면서 퇴출 위기로 내몰렸던 코스닥·벤처업계에서 크게 환영하고 있다.(본지 8월 4일자 1면, ‘흑자 내는 기업은 코스닥 상폐 ",
+        "office": "헤럴드경제",
+        "datetime": "2026-11-30 11:40",
+        "rawDatetime": "20261130114008",
+        "url": "https://n.news.naver.com/mnews/article/016/0002730366",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "016_0002730365",
+        "title": "덩치 키우는 증안펀드…“반등 동력보단 심리적 안전판” [증안펀드 자금납입 개시]",
+        "summary": "금융당국이 증권시장안정펀드(증안펀드) 규모 확대를 추진하면서 증안펀드의 증시 안정 효과에 관심이 쏠린다. 30일에도 코스피가 장중 3% 이상 상승하며 5000선을 회복하는 등 일단 시장에선 긍정적 평가가 나온다. 최 ",
+        "office": "헤럴드경제",
+        "datetime": "2026-11-30 11:38",
+        "rawDatetime": "20261130113811",
+        "url": "https://n.news.naver.com/mnews/article/016/0002730365",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "016_0002730361",
+        "title": "스타벅스서 5.7호주달러 결제했더니 0.35달러 바로 할인",
+        "summary": "해외여행 중 원화 스테이블코인으로 커피값을 내고 결제액의 3%를 돌려받는다면 어떨까. 평소 쓰던 신용카드나 트래블카드 대신 원화코인을 충전해볼 만한 혜택이다. 국내에서도 원화 스테이블코인 결제에 캐시백이나 포인트를 ",
+        "office": "헤럴드경제",
+        "datetime": "2026-11-30 11:35",
+        "rawDatetime": "20261130113508",
+        "url": "https://n.news.naver.com/mnews/article/016/0002730361",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "011_0004687598",
+        "title": "고수들, 삼성전자 보통주 팔고 우선주 샀다 [주식 초고수는 지금]",
+        "summary": "미래에셋증권에서 거래하는 고수익 투자자들이 30일 오전 가장 많이 순매수한 종목은 삼성전자우(005935)로 집계됐다. 순매도 1위에는 삼성전자(005930) 보통주가 올랐다. 셀트리온(068270)과 HLB(028 ",
+        "office": "서울경제",
+        "datetime": "2026-11-30 11:29",
+        "rawDatetime": "20261130112908",
+        "url": "https://n.news.naver.com/mnews/article/011/0004687598",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "016_0002730332",
+        "title": "삼성 휴머노이드 예고편에 코스닥 ‘들썩’",
+        "summary": "삼성전자의 휴머노이드 공개를 앞두고 로봇주가 강세를 보이고 있다. 내년 1월 CES 2027에서 삼성전자가 자체 개발한 휴머노이드를 처음 선보일 것으로 알려지면서다. 완성 로봇 기업에 집중됐던 관심도 힌지와 로봇 핸 ",
+        "office": "헤럴드경제",
+        "datetime": "2026-11-30 11:26",
+        "rawDatetime": "20261130112616",
+        "url": "https://n.news.naver.com/mnews/article/016/0002730332",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "008_0005448220",
+        "title": "증안펀드 들어오면 거래량 늘어날까…기대감 타고 달리는 증권주",
+        "summary": "증권주가 증권시장안정펀드(증안펀드) 가동 기대에 코스피 업종 가운데 가장 큰 폭으로 오르고 있다. 펀드 투입으로 증시 수급이 안정되면 급락장을 거치며 위축된 주식 거래도 살아날 수 있다는 기대에서다. 지난 27일 코 ",
+        "office": "머니투데이",
+        "datetime": "2026-11-30 11:15",
+        "rawDatetime": "20261130111543",
+        "url": "https://n.news.naver.com/mnews/article/008/0005448220",
+        "source": "네이버 증권 주요뉴스"
+      }
+    ]
+  },
+  "section3_preMarketTop10": [
+    {
+      "rank": 1,
+      "code": "060720",
+      "name": "KH바텍",
+      "market": "KOSDAQ",
+      "stockEndType": "stock",
+      "stockEndUrl": null,
+      "price": 16790,
+      "priceText": "16,790",
+      "change": 2950,
+      "changeRate": 21.32,
+      "direction": "RISING",
+      "isUpperLimit": false,
+      "volume": 7293153,
+      "volumeText": "7,293,153",
+      "tradingValueMillion": 120125,
+      "tradingValueText": "1,201억원",
+      "marketCapText": "3,975억원",
+      "marketCapBillion": 3975,
+      "marketStatus": "OPEN",
+      "tradeStop": false,
+      "tradeStopText": "운영.Trading",
+      "timestamp": "2026-11-30T12:00:04+09:00",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/060720/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/060720/total",
+        "daum": "https://finance.daum.net/quotes/A060720",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      },
+      "sector": "핸드셋",
+      "grade": "B",
+      "catalystTag": "글로벌 협력/투자 유치",
+      "keyIssue": "[뉴스] '젠슨 황 귀환'에 코스피 5천 탈환…나스닥 6.5%↑, 엔비디아 30%대 폭...",
+      "issueTime": "2026-11-24 11:37",
+      "issueUrl": "https://n.news.naver.com/mnews/article/374/0000545512",
+      "basis": "글로벌 협력/투자 유치 확인 · 외국인 순매수(+15,937주) · 거래량 20일 평균 대비 7.28배",
+      "scenarioHint": "1차 저항 17,600원 (+4.8%) / 2차 19,008원 (+13.2%)",
+      "riskSummary": "당일 +21.32% 단기 급등 (추격매수 주의) / RSI 80.99 과매수 구간",
+      "supportPrice": 16538,
+      "resistancePrice": 17600,
+      "stopLossPrice": 15089,
+      "alignment": "완전 정배열 (상승 추세)",
+      "rsi14": 80.99,
+      "volRatio": 7.28,
+      "flow": {
+        "foreign1d": 15937,
+        "inst1d": -18255
+      },
+      "afterHours": null,
+      "score": 75
+    },
+    {
+      "rank": 2,
+      "code": "263860",
+      "name": "지니언스",
+      "market": "KOSDAQ",
+      "stockEndType": "stock",
+      "stockEndUrl": null,
+      "price": 48150,
+      "priceText": "48,150",
+      "change": 7200,
+      "changeRate": 17.58,
+      "direction": "RISING",
+      "isUpperLimit": false,
+      "volume": 3502033,
+      "volumeText": "3,502,033",
+      "tradingValueMillion": 159681,
+      "tradingValueText": "1,597억원",
+      "marketCapText": "4,372억원",
+      "marketCapBillion": 4372,
+      "marketStatus": "OPEN",
+      "tradeStop": false,
+      "tradeStopText": "운영.Trading",
+      "timestamp": "2026-11-30T12:00:03+09:00",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/263860/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/263860/total",
+        "daum": "https://finance.daum.net/quotes/A263860",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      },
+      "sector": "소프트웨어",
+      "grade": "B",
+      "catalystTag": "실적 서프라이즈/어닝",
+      "keyIssue": "[뉴스] 폭락장서 역주행한 보안株…해킹 테마 넘어 실적주 될까",
+      "issueTime": "2026-11-29 11:17",
+      "issueUrl": "https://n.news.naver.com/mnews/article/018/0006417023",
+      "basis": "실적 서프라이즈/어닝 확인 · 외국인 순매수(+26,424주) · 기관 순매수(+49,021주)",
+      "scenarioHint": "1차 저항 48,600원 (+0.9%) / 2차 52,488원 (+9%)",
+      "riskSummary": "당일 +17.58% 단기 급등 (추격매수 주의) / RSI 75.1 과매수 구간",
+      "supportPrice": 41070,
+      "resistancePrice": 48600,
+      "stopLossPrice": 40607,
+      "alignment": "완전 정배열 (상승 추세)",
+      "rsi14": 75.1,
+      "volRatio": 1,
+      "flow": {
+        "foreign1d": 26424,
+        "inst1d": 49021
+      },
+      "afterHours": null,
+      "score": 71
+    },
+    {
+      "rank": 3,
+      "code": "005930",
+      "name": "삼성전자",
+      "market": "KOSPI",
+      "stockEndType": "stock",
+      "stockEndUrl": null,
+      "price": 186000,
+      "priceText": "186,000",
+      "change": 6900,
+      "changeRate": 3.85,
+      "direction": "RISING",
+      "isUpperLimit": false,
+      "volume": 8060305,
+      "volumeText": "8,060,305",
+      "tradingValueMillion": 1487103,
+      "tradingValueText": "1조 4,871억원",
+      "marketCapText": "1,087조 4,078억원",
+      "marketCapBillion": 10874078,
+      "marketStatus": "OPEN",
+      "tradeStop": false,
+      "tradeStopText": "운영.Trading",
+      "timestamp": "2026-11-30T12:00:00+09:00",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/005930/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/005930/total",
+        "daum": "https://finance.daum.net/quotes/A005930",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      },
+      "sector": "반도체와반도체장비",
+      "grade": "B",
+      "catalystTag": "신사업/신기술/임상·특허",
+      "keyIssue": "[뉴스] 메타 AI안경, 국내 출시 두 달 만에 리콜",
+      "issueTime": "2026-11-30 11:55",
+      "issueUrl": "https://n.news.naver.com/mnews/article/374/0000546634",
+      "basis": "신사업/신기술/임상·특허 확인 · 외국인 순매수(+2,554,942주) · 기관 순매수(+495,416주) · 시간외 3.74%",
+      "scenarioHint": "1차 저항 193,650원 (+4.1%) / 2차 211,188원 (+13.5%)",
+      "riskSummary": "지지선(183,170원) 이탈 시 단기 조정 위험",
+      "supportPrice": 183170,
+      "resistancePrice": 193650,
+      "stopLossPrice": 177320,
+      "alignment": "완전 역배열 (하락 추세)",
+      "rsi14": 43,
+      "volRatio": 0.44,
+      "flow": {
+        "foreign1d": 2554942,
+        "inst1d": 495416
+      },
+      "afterHours": {
+        "price": "185,800",
+        "changeRate": "3.74",
+        "session": "REGULAR_MARKET"
+      },
+      "score": 68.75999999999999
+    },
+    {
+      "rank": 4,
+      "code": "437730",
+      "name": "삼현",
+      "market": "KOSDAQ",
+      "stockEndType": "stock",
+      "stockEndUrl": null,
+      "price": 71600,
+      "priceText": "71,600",
+      "change": 11100,
+      "changeRate": 18.35,
+      "direction": "RISING",
+      "isUpperLimit": false,
+      "volume": 1784837,
+      "volumeText": "1,784,837",
+      "tradingValueMillion": 126394,
+      "tradingValueText": "1,264억원",
+      "marketCapText": "2조 3,147억원",
+      "marketCapBillion": 23147,
+      "marketStatus": "OPEN",
+      "tradeStop": false,
+      "tradeStopText": "운영.Trading",
+      "timestamp": "2026-11-30T12:00:04+09:00",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/437730/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/437730/total",
+        "daum": "https://finance.daum.net/quotes/A437730",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      },
+      "sector": "자동차부품",
+      "grade": "A",
+      "catalystTag": "대규모 수주/공급계약",
+      "keyIssue": "[공시] (주)삼현 (정정)단일판매ㆍ공급계약체결(자율공시)",
+      "issueTime": "2026-11-18 15:18:24",
+      "issueUrl": "https://m.stock.naver.com/domestic/stock/437730/disclosure",
+      "basis": "대규모 수주/공급계약 확인 · 거래량 20일 평균 대비 2.73배 · 시간외 18.51%",
+      "scenarioHint": "1차 저항 74,800원 (+4.5%) / 2차 80,784원 (+12.8%)",
+      "riskSummary": "당일 +18.35% 단기 급등 (추격매수 주의) / RSI 75.62 과매수 구간 / 공시/뉴스 위험 키워드 감지: \"CB\" ((주)삼현 추가상장(국내사모 CB전환))",
+      "supportPrice": 62480,
+      "resistancePrice": 74800,
+      "stopLossPrice": 62629,
+      "alignment": "완전 정배열 (상승 추세)",
+      "rsi14": 75.62,
+      "volRatio": 2.73,
+      "flow": {
+        "foreign1d": -75939,
+        "inst1d": -35459
+      },
+      "afterHours": {
+        "price": "71,700",
+        "changeRate": "18.51",
+        "session": "REGULAR_MARKET"
+      },
+      "score": 65.92
+    },
+    {
+      "rank": 5,
+      "code": "042510",
+      "name": "라온시큐어",
+      "market": "KOSDAQ",
+      "stockEndType": "stock",
+      "stockEndUrl": null,
+      "price": 21600,
+      "priceText": "21,600",
+      "change": 2730,
+      "changeRate": 14.47,
+      "direction": "RISING",
+      "isUpperLimit": false,
+      "volume": 3025983,
+      "volumeText": "3,025,983",
+      "tradingValueMillion": 62010,
+      "tradingValueText": "620억원",
+      "marketCapText": "2,399억원",
+      "marketCapBillion": 2399,
+      "marketStatus": "OPEN",
+      "tradeStop": false,
+      "tradeStopText": "운영.Trading",
+      "timestamp": "2026-11-30T12:00:04+09:00",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/042510/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/042510/total",
+        "daum": "https://finance.daum.net/quotes/A042510",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      },
+      "sector": "소프트웨어",
+      "grade": "B",
+      "catalystTag": "실적 서프라이즈/어닝",
+      "keyIssue": "[뉴스] 폭락장서 역주행한 보안株…해킹 테마 넘어 실적주 될까",
+      "issueTime": "2026-11-29 11:17",
+      "issueUrl": "https://n.news.naver.com/mnews/article/018/0006417023",
+      "basis": "실적 서프라이즈/어닝 확인 · 외국인 순매수(+288,324주) · 기관 순매수(+22,463주) · 거래량 20일 평균 대비 1.59배",
+      "scenarioHint": "1차 저항 22,450원 (+3.9%) / 2차 24,246원 (+12.3%)",
+      "riskSummary": "지지선(18,920원) 이탈 시 단기 조정 위험",
+      "supportPrice": 18920,
+      "resistancePrice": 22450,
+      "stopLossPrice": 18293,
+      "alignment": "완전 정배열 (상승 추세)",
+      "rsi14": 68.17,
+      "volRatio": 1.59,
+      "flow": {
+        "foreign1d": 288324,
+        "inst1d": 22463
+      },
+      "afterHours": null,
+      "score": 64.36
+    },
+    {
+      "rank": 6,
+      "code": "277810",
+      "name": "레인보우로보틱스",
+      "market": "KOSDAQ",
+      "stockEndType": "stock",
+      "stockEndUrl": null,
+      "price": 579000,
+      "priceText": "579,000",
+      "change": 48000,
+      "changeRate": 9.04,
+      "direction": "RISING",
+      "isUpperLimit": false,
+      "volume": 212635,
+      "volumeText": "212,635",
+      "tradingValueMillion": 120913,
+      "tradingValueText": "1,209억원",
+      "marketCapText": "11조 2,325억원",
+      "marketCapBillion": 112325,
+      "marketStatus": "OPEN",
+      "tradeStop": false,
+      "tradeStopText": "운영.Trading",
+      "timestamp": "2026-11-30T12:00:08+09:00",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/277810/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/277810/total",
+        "daum": "https://finance.daum.net/quotes/A277810",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      },
+      "sector": "기계",
+      "grade": "C",
+      "catalystTag": "테마/수급 이슈",
+      "keyIssue": "[뉴스] '증안펀드 증액' 코스피 3.4% 급등…외국인 8800억 '사자'[장중시황]",
+      "issueTime": "2026-11-30 11:52",
+      "issueUrl": "https://n.news.naver.com/mnews/article/421/0009317568",
+      "basis": "테마/수급 이슈 확인 · 외국인 순매수(+10,552주) · 기관 순매수(+66,420주) · 시간외 8.85%",
+      "scenarioHint": "1차 저항 583,000원 (+0.7%) / 2차 629,640원 (+8.7%)",
+      "riskSummary": "RSI 75.72 과매수 구간",
+      "supportPrice": 499700,
+      "resistancePrice": 583000,
+      "stopLossPrice": 524058,
+      "alignment": "단기 반등 (5일선 > 20일선)",
+      "rsi14": 75.72,
+      "volRatio": 1.39,
+      "flow": {
+        "foreign1d": 10552,
+        "inst1d": 66420
+      },
+      "afterHours": {
+        "price": "578,000",
+        "changeRate": "8.85",
+        "session": "REGULAR_MARKET"
+      },
+      "score": 59.56
+    },
+    {
+      "rank": 7,
+      "code": "036930",
+      "name": "주성엔지니어링",
+      "market": "KOSDAQ",
+      "stockEndType": "stock",
+      "stockEndUrl": null,
+      "price": 164800,
+      "priceText": "164,800",
+      "change": 7900,
+      "changeRate": 5.04,
+      "direction": "RISING",
+      "isUpperLimit": false,
+      "volume": 1302154,
+      "volumeText": "1,302,154",
+      "tradingValueMillion": 214712,
+      "tradingValueText": "2,147억원",
+      "marketCapText": "7조 6,601억원",
+      "marketCapBillion": 76601,
+      "marketStatus": "OPEN",
+      "tradeStop": false,
+      "tradeStopText": "운영.Trading",
+      "timestamp": "2026-11-30T12:00:03+09:00",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/036930/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/036930/total",
+        "daum": "https://finance.daum.net/quotes/A036930",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      },
+      "sector": "반도체와반도체장비",
+      "grade": "C",
+      "catalystTag": "테마/수급 이슈",
+      "keyIssue": "[뉴스] '증안펀드 증액' 코스피 3.4% 급등…외국인 8800억 '사자'[장중시황]",
+      "issueTime": "2026-11-30 11:52",
+      "issueUrl": "https://n.news.naver.com/mnews/article/421/0009317568",
+      "basis": "테마/수급 이슈 확인 · 외국인 순매수(+321,359주) · 기관 순매수(+137,274주)",
+      "scenarioHint": "1차 저항 180,129원 (+9.3%) / 2차 189,328원 (+14.9%)",
+      "riskSummary": "지지선(153,150원) 이탈 시 단기 조정 위험",
+      "supportPrice": 153150,
+      "resistancePrice": 180129,
+      "stopLossPrice": 148240,
+      "alignment": "단기·중기 역배열",
+      "rsi14": 50.87,
+      "volRatio": 0.83,
+      "flow": {
+        "foreign1d": 321359,
+        "inst1d": 137274
+      },
+      "afterHours": null,
+      "score": 57.32
+    },
+    {
+      "rank": 8,
+      "code": "009150",
+      "name": "삼성전기",
+      "market": "KOSPI",
+      "stockEndType": "stock",
+      "stockEndUrl": null,
+      "price": 887000,
+      "priceText": "887,000",
+      "change": 66000,
+      "changeRate": 8.04,
+      "direction": "RISING",
+      "isUpperLimit": false,
+      "volume": 528633,
+      "volumeText": "528,633",
+      "tradingValueMillion": 459556,
+      "tradingValueText": "4,596억원",
+      "marketCapText": "66조 2,533억원",
+      "marketCapBillion": 662533,
+      "marketStatus": "OPEN",
+      "tradeStop": false,
+      "tradeStopText": "운영.Trading",
+      "timestamp": "2026-11-30T12:00:00+09:00",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/009150/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/009150/total",
+        "daum": "https://finance.daum.net/quotes/A009150",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      },
+      "sector": "전자장비와기기",
+      "grade": "C",
+      "catalystTag": "테마/수급 이슈",
+      "keyIssue": "[뉴스] '증안펀드 증액' 코스피 3.4% 급등…외국인 8800억 '사자'[장중시황]",
+      "issueTime": "2026-11-30 11:52",
+      "issueUrl": "https://n.news.naver.com/mnews/article/421/0009317568",
+      "basis": "테마/수급 이슈 확인 · 외국인 순매수(+50,146주) · 기관 순매수(+19,253주) · 시간외 8.04%",
+      "scenarioHint": "1차 저항 1,071,294원 (+20.8%) / 2차 1,197,767원 (+35%)",
+      "riskSummary": "지지선(865,600원) 이탈 시 단기 조정 위험",
+      "supportPrice": 865600,
+      "resistancePrice": 1071294,
+      "stopLossPrice": 812600,
+      "alignment": "조정/횡보 혼조",
+      "rsi14": 46.25,
+      "volRatio": 0.57,
+      "flow": {
+        "foreign1d": 50146,
+        "inst1d": 19253
+      },
+      "afterHours": {
+        "price": "887,000",
+        "changeRate": "8.04",
+        "session": "REGULAR_MARKET"
+      },
+      "score": 56.28
+    },
+    {
+      "rank": 9,
+      "code": "158430",
+      "name": "아톤",
+      "market": "KOSDAQ",
+      "stockEndType": "stock",
+      "stockEndUrl": null,
+      "price": 6630,
+      "priceText": "6,630",
+      "change": 1420,
+      "changeRate": 27.26,
+      "direction": "RISING",
+      "isUpperLimit": false,
+      "volume": 7816528,
+      "volumeText": "7,816,528",
+      "tradingValueMillion": 49089,
+      "tradingValueText": "491억원",
+      "marketCapText": "1,623억원",
+      "marketCapBillion": 1623,
+      "marketStatus": "OPEN",
+      "tradeStop": false,
+      "tradeStopText": "운영.Trading",
+      "timestamp": "2026-11-30T12:00:00+09:00",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/158430/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/158430/total",
+        "daum": "https://finance.daum.net/quotes/A158430",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      },
+      "sector": "소프트웨어",
+      "grade": "B",
+      "catalystTag": "정부 정책/국책사업",
+      "keyIssue": "[뉴스] 투자정책 없는 아톤, 투자손실 22억…책임은 '더 위'",
+      "issueTime": "2026-11-26 06:30",
+      "issueUrl": "https://n.news.naver.com/mnews/article/417/0001165679",
+      "basis": "정부 정책/국책사업 확인 · 기관 순매수(+2,721주) · 거래량 20일 평균 대비 8.82배",
+      "scenarioHint": "1차 저항 6,811원 (+2.7%) / 2차 7,240원 (+9.2%)",
+      "riskSummary": "당일 +27.26% 단기 급등 (추격매수 주의) / RSI 72.45 과매수 구간",
+      "supportPrice": 6381,
+      "resistancePrice": 6811,
+      "stopLossPrice": 5952,
+      "alignment": "단기 반등 (5일선 > 20일선)",
+      "rsi14": 72.45,
+      "volRatio": 8.82,
+      "flow": {
+        "foreign1d": -41597,
+        "inst1d": 2721
+      },
+      "afterHours": null,
+      "score": 56
+    },
+    {
+      "rank": 10,
+      "code": "356680",
+      "name": "엑스게이트",
+      "market": "KOSDAQ",
+      "stockEndType": "stock",
+      "stockEndUrl": null,
+      "price": 17460,
+      "priceText": "17,460",
+      "change": 3190,
+      "changeRate": 22.35,
+      "direction": "RISING",
+      "isUpperLimit": false,
+      "volume": 7738567,
+      "volumeText": "7,738,567",
+      "tradingValueMillion": 132426,
+      "tradingValueText": "1,324억원",
+      "marketCapText": "4,984억원",
+      "marketCapBillion": 4984,
+      "marketStatus": "OPEN",
+      "tradeStop": false,
+      "tradeStopText": "운영.Trading",
+      "timestamp": "2026-11-30T12:00:09+09:00",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/356680/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/356680/total",
+        "daum": "https://finance.daum.net/quotes/A356680",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      },
+      "sector": "소프트웨어",
+      "grade": "C",
+      "catalystTag": "테마/수급 이슈",
+      "keyIssue": "[뉴스] 끊이지 않는 해킹 소식…보안주 강세",
+      "issueTime": "2026-11-27 09:45",
+      "issueUrl": "https://n.news.naver.com/mnews/article/008/0005447275",
+      "basis": "테마/수급 이슈 확인 · 외국인 순매수(+176,561주) · 거래량 20일 평균 대비 6.18배",
+      "scenarioHint": "1차 저항 17,924원 (+2.7%) / 2차 19,383원 (+11%)",
+      "riskSummary": "당일 +22.35% 단기 급등 (추격매수 주의)",
+      "supportPrice": 16465,
+      "resistancePrice": 17924,
+      "stopLossPrice": 15127,
+      "alignment": "단기 반등 (5일선 > 20일선)",
+      "rsi14": 64.09,
+      "volRatio": 6.18,
+      "flow": {
+        "foreign1d": 176561,
+        "inst1d": -460
+      },
+      "afterHours": null,
+      "score": 52
+    }
+  ],
+  "section3_note": "ETF·ETN 제외 · 거래대금·공시/뉴스·수급·위험 필터를 통과한 상위 10개 개별 종목입니다.",
+  "section4_surge20": {
+    "asOf": "2026-11-30T03:00:10.079Z",
+    "summary": {
+      "totalCount": 26,
+      "analyzedCount": 25,
+      "upperLimitCount": 19,
+      "gradeCounts": {
+        "A": 0,
+        "B": 2,
+        "C": 8,
+        "D": 15
+      }
+    },
+    "stocks": [
+      {
+        "code": "158430",
+        "name": "아톤",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 6630,
+        "priceText": "6,630",
+        "change": 1420,
+        "changeRate": 27.26,
+        "direction": "RISING",
+        "isUpperLimit": false,
+        "volume": 7816528,
+        "volumeText": "7,816,528",
+        "tradingValueMillion": 49089,
+        "tradingValueText": "491억원",
+        "marketCapText": "1,623억원",
+        "marketCapBillion": 1623,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T12:00:00+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/158430/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/158430/total",
+          "daum": "https://finance.daum.net/quotes/A158430",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "소프트웨어",
+        "grade": "B",
+        "gradeDesc": "B등급 — 구체적 사업·신기술·정책·글로벌 협력 이슈 확인",
+        "catalystTag": "정부 정책/국책사업",
+        "cause": "[뉴스] 투자정책 없는 아톤, 투자손실 22억…책임은 '더 위'",
+        "newsTime": "2026-11-26 06:30",
+        "causeUrl": "https://n.news.naver.com/mnews/article/417/0001165679",
+        "recentDisclosures": [
+          {
+            "id": "201670843",
+            "title": "주식회사 아톤 자기주식 처분 결정",
+            "author": "KOSCOM",
+            "datetime": "2026-11-25 16:49:49",
+            "url": "https://m.stock.naver.com/domestic/stock/158430/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "0920002447352",
+            "title": "우길수 아톤 대표 \"AI 해킹·양자 위협 시대, 금융보안 해법은 검증\"",
+            "office": "지디넷코리아",
+            "datetime": "2026-11-28 21:03",
+            "rawDatetime": "202611282103",
+            "url": "https://n.news.naver.com/mnews/article/092/0002447352",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "1190003160243",
+            "title": "우길수 아톤 대표 \"AI·양자 시대, 금융보안 과제…공격 대비 필요\"",
+            "office": "데일리안",
+            "datetime": "2026-11-27 11:28",
+            "rawDatetime": "202611271128",
+            "url": "https://n.news.naver.com/mnews/article/119/0003160243",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0150005358466",
+            "title": "아톤, 양자내성암호 제품군 ‘퀀텀 세이프’로 2026 한경 핀테크 대상...",
+            "office": "한국경제",
+            "datetime": "2026-11-26 10:01",
+            "rawDatetime": "202611261001",
+            "url": "https://n.news.naver.com/mnews/article/015/0005358466",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "4170001165679",
+            "title": "투자정책 없는 아톤, 투자손실 22억…책임은 '더 위'",
+            "office": "동행미디어 시대",
+            "datetime": "2026-11-26 06:30",
+            "rawDatetime": "202611260630",
+            "url": "https://n.news.naver.com/mnews/article/417/0001165679",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0150005355423",
+            "title": "아톤, 금융 양자내성암호 보안 구현",
+            "office": "한국경제",
+            "datetime": "2026-11-18 17:27",
+            "rawDatetime": "202611181727",
+            "url": "https://n.news.naver.com/mnews/article/015/0005355423",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": -41597,
+          "inst1d": 2721,
+          "indiv1d": 41957,
+          "foreign5d": -13128,
+          "inst5d": 2719,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 138
+        },
+        "upperLimitNote": "상한가 미도달",
+        "sustainability": "중간 (이슈 지속성 추적 필요)",
+        "upsideFactors": [
+          "검증된 재료(정부 정책/국책사업) 기반 추가 관심 가능",
+          "기관 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +27.26% 급등에 따른 익일 시초가 차익실현 매물 출회 위험"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "034940",
+        "name": "조아제약",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 1879,
+        "priceText": "1,879",
+        "change": 433,
+        "changeRate": 29.94,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 163250,
+        "volumeText": "163,250",
+        "tradingValueMillion": 300,
+        "tradingValueText": "3억원",
+        "marketCapText": "116억원",
+        "marketCapBillion": 116,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:59:56+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/034940/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/034940/total",
+          "daum": "https://finance.daum.net/quotes/A034940",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "제약",
+        "grade": "B",
+        "gradeDesc": "B등급 — 구체적 사업·신기술·정책·글로벌 협력 이슈 확인",
+        "catalystTag": "실적 서프라이즈/어닝",
+        "cause": "[뉴스] 조아제약, 3분기 별도 기준 영업이익 흑자 전환…\"실적 개선 가시화\"",
+        "newsTime": "2026-11-17 15:51",
+        "causeUrl": "https://n.news.naver.com/mnews/article/008/0005442394",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0150005359787",
+            "title": "상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝'",
+            "office": "한국경제",
+            "datetime": "2026-11-30 10:22",
+            "rawDatetime": "202611301022",
+            "url": "https://n.news.naver.com/mnews/article/015/0005359787",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "3740000544883",
+            "title": "[이 시각 시황] AI주 하락 여파에 코스피 5천선 붕괴…반도체주 급락",
+            "office": "SBS Biz",
+            "datetime": "2026-11-20 09:38",
+            "rawDatetime": "202611200938",
+            "url": "https://n.news.naver.com/mnews/article/374/0000544883",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0080005442394",
+            "title": "조아제약, 3분기 별도 기준 영업이익 흑자 전환…\"실적 개선 가시화\"",
+            "office": "머니투데이",
+            "datetime": "2026-11-17 15:51",
+            "rawDatetime": "202611171551",
+            "url": "https://n.news.naver.com/mnews/article/008/0005442394",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": 1909,
+          "inst1d": 0,
+          "indiv1d": -1909,
+          "foreign5d": 7827,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 3670
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "중간 (이슈 지속성 추적 필요)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "검증된 재료(실적 서프라이즈/어닝) 기반 추가 관심 가능",
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.94% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "거래대금 3억원 (저유동성 급등락 주의)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "356680",
+        "name": "엑스게이트",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 17460,
+        "priceText": "17,460",
+        "change": 3190,
+        "changeRate": 22.35,
+        "direction": "RISING",
+        "isUpperLimit": false,
+        "volume": 7738567,
+        "volumeText": "7,738,567",
+        "tradingValueMillion": 132426,
+        "tradingValueText": "1,324억원",
+        "marketCapText": "4,984억원",
+        "marketCapBillion": 4984,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T12:00:09+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/356680/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/356680/total",
+          "daum": "https://finance.daum.net/quotes/A356680",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "소프트웨어",
+        "grade": "C",
+        "gradeDesc": "C등급 — 테마·언론 보도·수급 중심 (실적 연결성 추가 검증 필요)",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] 끊이지 않는 해킹 소식…보안주 강세",
+        "newsTime": "2026-11-27 09:45",
+        "causeUrl": "https://n.news.naver.com/mnews/article/008/0005447275",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0150005359757",
+            "title": "EU 양자내성암호 의무화 추진에…아이씨티케이 '上' [종목+]",
+            "office": "한국경제",
+            "datetime": "2026-11-30 09:38",
+            "rawDatetime": "202611300938",
+            "url": "https://n.news.naver.com/mnews/article/015/0005359757",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0110004686854",
+            "title": "‘5개월만에 269% 폭등’ 사고 터질 때마다 들썩이더니…증권가도 주...",
+            "office": "서울경제",
+            "datetime": "2026-11-27 11:13",
+            "rawDatetime": "202611271113",
+            "url": "https://n.news.naver.com/mnews/article/011/0004686854",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "4210009313638",
+            "title": "잇단 해킹에 보안주 고공행진…안랩 52주 신고가[핫종목]",
+            "office": "뉴스1",
+            "datetime": "2026-11-27 09:52",
+            "rawDatetime": "202611270952",
+            "url": "https://n.news.naver.com/mnews/article/421/0009313638",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0080005447275",
+            "title": "끊이지 않는 해킹 소식…보안주 강세",
+            "office": "머니투데이",
+            "datetime": "2026-11-27 09:45",
+            "rawDatetime": "202611270945",
+            "url": "https://n.news.naver.com/mnews/article/008/0005447275",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0030014346332",
+            "title": "안랩 4%·파수AI 6%대↑…美 정보기관 해킹에 보안주 이틀째 강세",
+            "office": "뉴시스",
+            "datetime": "2026-11-26 10:34",
+            "rawDatetime": "202611261034",
+            "url": "https://n.news.naver.com/mnews/article/003/0014346332",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": 176561,
+          "inst1d": -460,
+          "indiv1d": -185653,
+          "foreign5d": 238600,
+          "inst5d": -60128,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 365
+        },
+        "upperLimitNote": "상한가 미도달",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "외국인 순매수 유입",
+          "대규모 거래대금(1,324억원)으로 시장 주도 유동성 확보"
+        ],
+        "dropRisks": [
+          "당일 +22.35% 급등에 따른 익일 시초가 차익실현 매물 출회 위험"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "060720",
+        "name": "KH바텍",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 16790,
+        "priceText": "16,790",
+        "change": 2950,
+        "changeRate": 21.32,
+        "direction": "RISING",
+        "isUpperLimit": false,
+        "volume": 7293153,
+        "volumeText": "7,293,153",
+        "tradingValueMillion": 120125,
+        "tradingValueText": "1,201억원",
+        "marketCapText": "3,975억원",
+        "marketCapBillion": 3975,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T12:00:04+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/060720/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/060720/total",
+          "daum": "https://finance.daum.net/quotes/A060720",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "핸드셋",
+        "grade": "C",
+        "gradeDesc": "C등급 — 테마·언론 보도·수급 중심 (실적 연결성 추가 검증 필요)",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] [기업이슈] '반도체 깐부' 젠슨 황 복귀에 반도체주 급등",
+        "newsTime": "2026-11-25 08:25",
+        "causeUrl": "https://n.news.naver.com/mnews/article/374/0000545722",
+        "recentDisclosures": [
+          {
+            "id": "201944353",
+            "title": "(주)케이에이치바텍 공매도 과열종목 지정(공매도 거래 금지 적용)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-25 20:12:03",
+            "url": "https://m.stock.naver.com/domestic/stock/060720/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "0160002730332",
+            "title": "삼성 휴머노이드 예고편에 코스닥 ‘들썩’",
+            "office": "헤럴드경제",
+            "datetime": "2026-11-30 11:26",
+            "rawDatetime": "202611301126",
+            "url": "https://n.news.naver.com/mnews/article/016/0002730332",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0080005447327",
+            "title": "반도체 공장에 로봇 투입? 삼성 힘주자 일제히 질주...로봇주 달린다",
+            "office": "머니투데이",
+            "datetime": "2026-11-27 11:03",
+            "rawDatetime": "202611271103",
+            "url": "https://n.news.naver.com/mnews/article/008/0005447327",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0030014348913",
+            "title": "벌써 CES에 들썩…삼성 휴머노이드 소식에 로봇주 질주",
+            "office": "뉴시스",
+            "datetime": "2026-11-27 10:32",
+            "rawDatetime": "202611271032",
+            "url": "https://n.news.naver.com/mnews/article/003/0014348913",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0150005358070",
+            "title": "오늘의 프리미엄9 콘텐츠 다이제스트(11월 25일)",
+            "office": "한국경제",
+            "datetime": "2026-11-25 16:25",
+            "rawDatetime": "202611251625",
+            "url": "https://n.news.naver.com/mnews/article/015/0005358070",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0150005357861",
+            "title": "'삼성 로봇'에 올라탈 기업은…로봇 부품주 옥석 가리기 시작",
+            "office": "한국경제",
+            "datetime": "2026-11-25 08:26",
+            "rawDatetime": "202611250826",
+            "url": "https://n.news.naver.com/mnews/article/015/0005357861",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": 15937,
+          "inst1d": -18255,
+          "indiv1d": 30114,
+          "foreign5d": 155753,
+          "inst5d": 25840,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 249
+        },
+        "upperLimitNote": "상한가 미도달",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "외국인 순매수 유입",
+          "대규모 거래대금(1,201억원)으로 시장 주도 유동성 확보"
+        ],
+        "dropRisks": [
+          "당일 +21.32% 급등에 따른 익일 시초가 차익실현 매물 출회 위험"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "456010",
+        "name": "아이씨티케이",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 23200,
+        "priceText": "23,200",
+        "change": 5350,
+        "changeRate": 29.97,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 1394749,
+        "volumeText": "1,394,749",
+        "tradingValueMillion": 32076,
+        "tradingValueText": "321억원",
+        "marketCapText": "3,401억원",
+        "marketCapBillion": 3401,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:59:20+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/456010/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/456010/total",
+          "daum": "https://finance.daum.net/quotes/A456010",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "통신장비",
+        "grade": "C",
+        "gradeDesc": "C등급 — 테마·언론 보도·수급 중심 (실적 연결성 추가 검증 필요)",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] [서울데이터랩] 코스닥, 장 초반 720선 중반 강세…로봇·2차전지 오르...",
+        "newsTime": "2026-11-30 09:36",
+        "causeUrl": "https://n.news.naver.com/mnews/article/081/0003704345",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0150005359757",
+            "title": "EU 양자내성암호 의무화 추진에…아이씨티케이 '上' [종목+]",
+            "office": "한국경제",
+            "datetime": "2026-11-30 09:38",
+            "rawDatetime": "202611300938",
+            "url": "https://n.news.naver.com/mnews/article/015/0005359757",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0810003704345",
+            "title": "[서울데이터랩] 코스닥, 장 초반 720선 중반 강세…로봇·2차전지 오르...",
+            "office": "서울신문",
+            "datetime": "2026-11-30 09:36",
+            "rawDatetime": "202611300936",
+            "url": "https://n.news.naver.com/mnews/article/081/0003704345",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0920002446757",
+            "title": "잇달은 해킹이 영향?...정보보호 상장사 32곳 3분기 매출합 20%↑",
+            "office": "지디넷코리아",
+            "datetime": "2026-11-24 18:58",
+            "rawDatetime": "202611241858",
+            "url": "https://n.news.naver.com/mnews/article/092/0002446757",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0920002446037",
+            "title": "\"목록에 없는 API까지\"…ICTK, 위드네트웍스와 HW 인증 접목 추진",
+            "office": "지디넷코리아",
+            "datetime": "2026-11-19 15:14",
+            "rawDatetime": "202611191514",
+            "url": "https://n.news.naver.com/mnews/article/092/0002446037",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": 87989,
+          "inst1d": 2736,
+          "indiv1d": -89417,
+          "foreign5d": 48964,
+          "inst5d": -2339,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 318
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인·기관 동반 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.97% 급등에 따른 익일 시초가 차익실현 매물 출회 위험"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "475400",
+        "name": "씨메스로보틱스",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 24150,
+        "priceText": "24,150",
+        "change": 5570,
+        "changeRate": 29.98,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 408534,
+        "volumeText": "408,534",
+        "tradingValueMillion": 8989,
+        "tradingValueText": "89.9억원",
+        "marketCapText": "2,851억원",
+        "marketCapBillion": 2851,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T12:00:07+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/475400/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/475400/total",
+          "daum": "https://finance.daum.net/quotes/A475400",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "기계",
+        "grade": "C",
+        "gradeDesc": "C등급 — 테마·언론 보도·수급 중심 (실적 연결성 추가 검증 필요)",
+        "catalystTag": "언론 보도 확인 (실적 영향 미검증)",
+        "cause": "[뉴스] 삼성 휴머노이드 예고편에 코스닥 ‘들썩’",
+        "newsTime": "2026-11-30 11:26",
+        "causeUrl": "https://n.news.naver.com/mnews/article/016/0002730332",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0160002730332",
+            "title": "삼성 휴머노이드 예고편에 코스닥 ‘들썩’",
+            "office": "헤럴드경제",
+            "datetime": "2026-11-30 11:26",
+            "rawDatetime": "202611301126",
+            "url": "https://n.news.naver.com/mnews/article/016/0002730332",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0030014348913",
+            "title": "벌써 CES에 들썩…삼성 휴머노이드 소식에 로봇주 질주",
+            "office": "뉴시스",
+            "datetime": "2026-11-27 10:32",
+            "rawDatetime": "202611271032",
+            "url": "https://n.news.naver.com/mnews/article/003/0014348913",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "2930000093915",
+            "title": "[범한메카텍 IPO] '파두'의 NH, '정정요구 2번'의 유진이 몸값 매겼다",
+            "office": "블로터",
+            "datetime": "2026-11-27 09:34",
+            "rawDatetime": "202611270934",
+            "url": "https://n.news.naver.com/mnews/article/293/0000093915",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "4170001165841",
+            "title": "로봇에 '감각' 입히는 K센서, 쓸 곳 확보가 숙제",
+            "office": "동행미디어 시대",
+            "datetime": "2026-11-27 06:10",
+            "rawDatetime": "202611270610",
+            "url": "https://n.news.naver.com/mnews/article/417/0001165841",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0150005357861",
+            "title": "'삼성 로봇'에 올라탈 기업은…로봇 부품주 옥석 가리기 시작",
+            "office": "한국경제",
+            "datetime": "2026-11-25 08:26",
+            "rawDatetime": "202611250826",
+            "url": "https://n.news.naver.com/mnews/article/015/0005357861",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": 15525,
+          "inst1d": -38,
+          "indiv1d": -18137,
+          "foreign5d": 21426,
+          "inst5d": 50202,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 393
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.98% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "거래대금 89.9억원 (저유동성 급등락 주의)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "014990",
+        "name": "인디에프",
+        "market": "KOSPI",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 2760,
+        "priceText": "2,760",
+        "change": 635,
+        "changeRate": 29.88,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 2017143,
+        "volumeText": "2,017,143",
+        "tradingValueMillion": 5335,
+        "tradingValueText": "53.4억원",
+        "marketCapText": "415억원",
+        "marketCapBillion": 415,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:59:58+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/014990/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/014990/total",
+          "daum": "https://finance.daum.net/quotes/A014990",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "섬유,의류,신발,호화품",
+        "grade": "C",
+        "gradeDesc": "C등급 — 테마·언론 보도·수급 중심 (실적 연결성 추가 검증 필요)",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] 김정은 방중 소식에 남북경협주 동반 강세…인디에프 26%대 급등 [종목...",
+        "newsTime": "2026-11-30 10:43",
+        "causeUrl": "https://n.news.naver.com/mnews/article/014/0005611537",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0140005611537",
+            "title": "김정은 방중 소식에 남북경협주 동반 강세…인디에프 26%대 급등 [종목...",
+            "office": "파이낸셜뉴스",
+            "datetime": "2026-11-30 10:43",
+            "rawDatetime": "202611301043",
+            "url": "https://n.news.naver.com/mnews/article/014/0005611537",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0810003704343",
+            "title": "[서울데이터랩]코스피, 장 초반 5054.51로 급등…외국인 순매수에 반도...",
+            "office": "서울신문",
+            "datetime": "2026-11-30 09:34",
+            "rawDatetime": "202611300934",
+            "url": "https://n.news.naver.com/mnews/article/081/0003704343",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0030014332548",
+            "title": "北·美 정상회담 기대감 식었나…남북경협주 일제히↓",
+            "office": "뉴시스",
+            "datetime": "2026-11-19 11:17",
+            "rawDatetime": "202611191117",
+            "url": "https://n.news.naver.com/mnews/article/003/0014332548",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0110004683063",
+            "title": "북미 회동 기대에 남북경협株 급등…인디에프 28%↑[코주부]",
+            "office": "서울경제",
+            "datetime": "2026-11-17 13:46",
+            "rawDatetime": "202611171346",
+            "url": "https://n.news.naver.com/mnews/article/011/0004683063",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "4210009293095",
+            "title": "트럼프 \"김정은 만날 수도\"…남북경협주 급등 [핫종목]",
+            "office": "뉴스1",
+            "datetime": "2026-11-17 10:24",
+            "rawDatetime": "202611171024",
+            "url": "https://n.news.naver.com/mnews/article/421/0009293095",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": 57800,
+          "inst1d": -19,
+          "indiv1d": -57781,
+          "foreign5d": 150211,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 1015
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.88% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "거래대금 53.4억원 (저유동성 급등락 주의)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "033340",
+        "name": "좋은사람들",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 1915,
+        "priceText": "1,915",
+        "change": 331,
+        "changeRate": 20.9,
+        "direction": "RISING",
+        "isUpperLimit": false,
+        "volume": 2044570,
+        "volumeText": "2,044,570",
+        "tradingValueMillion": 3854,
+        "tradingValueText": "38.5억원",
+        "marketCapText": "371억원",
+        "marketCapBillion": 371,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:59:58+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/033340/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/033340/total",
+          "daum": "https://finance.daum.net/quotes/A033340",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "섬유,의류,신발,호화품",
+        "grade": "C",
+        "gradeDesc": "C등급 — 테마·언론 보도·수급 중심 (실적 연결성 추가 검증 필요)",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] 北·美 정상회담 기대감 식었나…남북경협주 일제히↓",
+        "newsTime": "2026-11-19 11:17",
+        "causeUrl": "https://n.news.naver.com/mnews/article/003/0014332548",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0030014332548",
+            "title": "北·美 정상회담 기대감 식었나…남북경협주 일제히↓",
+            "office": "뉴시스",
+            "datetime": "2026-11-19 11:17",
+            "rawDatetime": "202611191117",
+            "url": "https://n.news.naver.com/mnews/article/003/0014332548",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0110004683063",
+            "title": "북미 회동 기대에 남북경협株 급등…인디에프 28%↑[코주부]",
+            "office": "서울경제",
+            "datetime": "2026-11-17 13:46",
+            "rawDatetime": "202611171346",
+            "url": "https://n.news.naver.com/mnews/article/011/0004683063",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "4210009293095",
+            "title": "트럼프 \"김정은 만날 수도\"…남북경협주 급등 [핫종목]",
+            "office": "뉴스1",
+            "datetime": "2026-11-17 10:24",
+            "rawDatetime": "202611171024",
+            "url": "https://n.news.naver.com/mnews/article/421/0009293095",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0150005354640",
+            "title": "\"잠자던 주식들 깨어났다\"…트럼프 한마디에 주가 25% 급등 [종목+]",
+            "office": "한국경제",
+            "datetime": "2026-11-17 09:27",
+            "rawDatetime": "202611170927",
+            "url": "https://n.news.naver.com/mnews/article/015/0005354640",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": 74892,
+          "inst1d": 0,
+          "indiv1d": -75392,
+          "foreign5d": 49372,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 1077
+        },
+        "upperLimitNote": "상한가 미도달",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +20.9% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "거래대금 38.5억원 (저유동성 급등락 주의)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "131760",
+        "name": "파인텍",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 1051,
+        "priceText": "1,051",
+        "change": 242,
+        "changeRate": 29.91,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 342314,
+        "volumeText": "342,314",
+        "tradingValueMillion": 354,
+        "tradingValueText": "3.54억원",
+        "marketCapText": "91억원",
+        "marketCapBillion": 91,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:58:52+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/131760/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/131760/total",
+          "daum": "https://finance.daum.net/quotes/A131760",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "디스플레이장비및부품",
+        "grade": "C",
+        "gradeDesc": "C등급 — 테마·언론 보도·수급 중심 (실적 연결성 추가 검증 필요)",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] [이 시각 시황] 젠슨 황발 뉴욕증시 훈풍…코스피 5%대 급등, 반도체·...",
+        "newsTime": "2026-11-24 09:32",
+        "causeUrl": "https://n.news.naver.com/mnews/article/374/0000545473",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "3740000545473",
+            "title": "[이 시각 시황] 젠슨 황발 뉴욕증시 훈풍…코스피 5%대 급등, 반도체·...",
+            "office": "SBS Biz",
+            "datetime": "2026-11-24 09:32",
+            "rawDatetime": "202611240932",
+            "url": "https://n.news.naver.com/mnews/article/374/0000545473",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": -13535,
+          "inst1d": 0,
+          "indiv1d": 13535,
+          "foreign5d": -4364,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 313
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)"
+        ],
+        "dropRisks": [
+          "당일 +29.91% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "거래대금 3.54억원 (저유동성 급등락 주의)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "049070",
+        "name": "인탑스",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 18790,
+        "priceText": "18,790",
+        "change": 4330,
+        "changeRate": 29.94,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 17853,
+        "volumeText": "17,853",
+        "tradingValueMillion": 335,
+        "tradingValueText": "3.35억원",
+        "marketCapText": "2,958억원",
+        "marketCapBillion": 2958,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T12:00:07+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/049070/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/049070/total",
+          "daum": "https://finance.daum.net/quotes/A049070",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "핸드셋",
+        "grade": "C",
+        "gradeDesc": "C등급 — 테마·언론 보도·수급 중심 (실적 연결성 추가 검증 필요)",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] [서울데이터랩] 코스닥, 장 초반 720선 중반 강세…로봇·2차전지 오르...",
+        "newsTime": "2026-11-30 09:36",
+        "causeUrl": "https://n.news.naver.com/mnews/article/081/0003704345",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0810003704345",
+            "title": "[서울데이터랩] 코스닥, 장 초반 720선 중반 강세…로봇·2차전지 오르...",
+            "office": "서울신문",
+            "datetime": "2026-11-30 09:36",
+            "rawDatetime": "202611300936",
+            "url": "https://n.news.naver.com/mnews/article/081/0003704345",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0810003704344",
+            "title": "[서울데이터랩]개장 직후 인기 검색 종목 20選",
+            "office": "서울신문",
+            "datetime": "2026-11-30 09:34",
+            "rawDatetime": "202611300934",
+            "url": "https://n.news.naver.com/mnews/article/081/0003704344",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "3740000546576",
+            "title": "[이 시각 시황] 외국인 매수세에 코스피 5천선 회복…원전·증권·로봇...",
+            "office": "SBS Biz",
+            "datetime": "2026-11-30 09:32",
+            "rawDatetime": "202611300932",
+            "url": "https://n.news.naver.com/mnews/article/374/0000546576",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0150005359748",
+            "title": "인탑스 上·삼현 9% 급등…로봇주 동반 강세",
+            "office": "한국경제",
+            "datetime": "2026-11-30 09:27",
+            "rawDatetime": "202611300927",
+            "url": "https://n.news.naver.com/mnews/article/015/0005359748",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0150005358930",
+            "title": "벤처캐피탈협회, 스케일업 팁스 성과 공유…해외 VC와 투자 연결",
+            "office": "한국경제",
+            "datetime": "2026-11-27 09:31",
+            "rawDatetime": "202611270931",
+            "url": "https://n.news.naver.com/mnews/article/015/0005358930",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": 13960,
+          "inst1d": 1,
+          "indiv1d": -13865,
+          "foreign5d": 24477,
+          "inst5d": -293,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 70
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인·기관 동반 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.94% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "거래대금 3.35억원 (저유동성 급등락 주의)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "062970",
+        "name": "한국첨단소재",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 2420,
+        "priceText": "2,420",
+        "change": 556,
+        "changeRate": 29.83,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 3626849,
+        "volumeText": "3,626,849",
+        "tradingValueMillion": 8445,
+        "tradingValueText": "84.5억원",
+        "marketCapText": "729억원",
+        "marketCapBillion": 729,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:59:38+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/062970/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/062970/total",
+          "daum": "https://finance.daum.net/quotes/A062970",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "통신장비",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "상승 원인 미확인",
+        "cause": "상승 원인 미확인 (최근 공시·검증 뉴스에서 직접적 재료 미발견)",
+        "newsTime": "확인 불가",
+        "causeUrl": null,
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0080005446623",
+            "title": "한국첨단솔루션 자회사, 광통신 운영 플랫폼 '파이버' 기능 업데이트",
+            "office": "머니투데이",
+            "datetime": "2026-11-26 09:27",
+            "rawDatetime": "202611260927",
+            "url": "https://n.news.naver.com/mnews/article/008/0005446623",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [],
+        "flow": {
+          "foreign1d": 258981,
+          "inst1d": 0,
+          "indiv1d": -258881,
+          "foreign5d": 277197,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 551
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.83% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 84.5억원 (저유동성 급등락 주의)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "003680",
+        "name": "한성기업",
+        "market": "KOSPI",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 4240,
+        "priceText": "4,240",
+        "change": 975,
+        "changeRate": 29.86,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 418962,
+        "volumeText": "418,962",
+        "tradingValueMillion": 1672,
+        "tradingValueText": "16.7억원",
+        "marketCapText": "263억원",
+        "marketCapBillion": 263,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:55:21+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/003680/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/003680/total",
+          "daum": "https://finance.daum.net/quotes/A003680",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "식품",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] 코스피, 증안펀드 기대감에 3%대 강세…3거래일 연속 상승",
+        "newsTime": "2026-11-30 11:38",
+        "causeUrl": "https://n.news.naver.com/mnews/article/055/0001406859",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0550001406859",
+            "title": "코스피, 증안펀드 기대감에 3%대 강세…3거래일 연속 상승",
+            "office": "SBS",
+            "datetime": "2026-11-30 11:38",
+            "rawDatetime": "202611301138",
+            "url": "https://n.news.naver.com/mnews/article/055/0001406859",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0140005611506",
+            "title": "'퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목NOW]",
+            "office": "파이낸셜뉴스",
+            "datetime": "2026-11-30 10:19",
+            "rawDatetime": "202611301019",
+            "url": "https://n.news.naver.com/mnews/article/014/0005611506",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0030014351617",
+            "title": "'시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력 상장사...",
+            "office": "뉴시스",
+            "datetime": "2026-11-29 15:12",
+            "rawDatetime": "202611291512",
+            "url": "https://n.news.naver.com/mnews/article/003/0014351617",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)"
+        ],
+        "flow": {
+          "foreign1d": 5217,
+          "inst1d": 12,
+          "indiv1d": -5329,
+          "foreign5d": 6943,
+          "inst5d": 45,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 1204
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인·기관 동반 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.86% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 16.7억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "048830",
+        "name": "엔피케이",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 801,
+        "priceText": "801",
+        "change": 173,
+        "changeRate": 27.55,
+        "direction": "RISING",
+        "isUpperLimit": false,
+        "volume": 1873447,
+        "volumeText": "1,873,447",
+        "tradingValueMillion": 1477,
+        "tradingValueText": "14.8억원",
+        "marketCapText": "150억원",
+        "marketCapBillion": 150,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:59:58+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/048830/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/048830/total",
+          "daum": "https://finance.daum.net/quotes/A048830",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "화학",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "언론 보도 확인 (실적 영향 미검증)",
+        "cause": "[뉴스] '시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력 상장사...",
+        "newsTime": "2026-11-29 15:12",
+        "causeUrl": "https://n.news.naver.com/mnews/article/003/0014351617",
+        "recentDisclosures": [
+          {
+            "id": "205592676",
+            "title": "(주)엔피케이 자기주식취득 신탁계약 해지 결정",
+            "author": "KOSCOM",
+            "datetime": "2026-11-27 10:16:44",
+            "url": "https://m.stock.naver.com/domestic/stock/048830/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "200298774",
+            "title": "(주)엔피케이 [투자주의]소수계좌 거래집중 종목",
+            "author": "KOSCOM",
+            "datetime": "2026-11-24 20:00:56",
+            "url": "https://m.stock.naver.com/domestic/stock/048830/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "199184916",
+            "title": "(주)엔피케이 관리종목지정사유추가(주가 미달)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-23 18:02:31",
+            "url": "https://m.stock.naver.com/domestic/stock/048830/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "192171670",
+            "title": "(주)엔피케이 기타시장안내(관리종목지정우려종목)(주가 1.000원 미달)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-16 19:15:01",
+            "url": "https://m.stock.naver.com/domestic/stock/048830/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "0030014351617",
+            "title": "'시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력 상장사...",
+            "office": "뉴시스",
+            "datetime": "2026-11-29 15:12",
+            "rawDatetime": "202611291512",
+            "url": "https://n.news.naver.com/mnews/article/003/0014351617",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "3660001207856",
+            "title": "급락장에 코스닥 상장 유지 ‘비상’… 11월에만 34곳 ‘퇴출 경고’",
+            "office": "조선비즈",
+            "datetime": "2026-11-27 17:03",
+            "rawDatetime": "202611271703",
+            "url": "https://n.news.naver.com/mnews/article/366/0001207856",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0810003702023",
+            "title": "[서울데이터랩] 코스닥, 장 초반 급락 뒤 낙폭 대부분 만회…외국인·...",
+            "office": "서울신문",
+            "datetime": "2026-11-23 09:29",
+            "rawDatetime": "202611230929",
+            "url": "https://n.news.naver.com/mnews/article/081/0003702023",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0140005607893",
+            "title": "주가 밀리자 상장사 퇴출 위기… 신규 관리종목 5배 늘었다[코스닥 '다...",
+            "office": "파이낸셜뉴스",
+            "datetime": "2026-11-22 18:26",
+            "rawDatetime": "202611221826",
+            "url": "https://n.news.naver.com/mnews/article/014/0005607893",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"투자주의\" ((주)엔피케이 [투자주의]소수계좌 거래집중 종목)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)엔피케이 관리종목지정사유추가(주가 미달))",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)엔피케이 기타시장안내(관리종목지정우려종목)(주가 1.000원)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" (주가 밀리자 상장사 퇴출 위기… 신규 관리종목 5배 늘었다[코스닥)"
+        ],
+        "flow": {
+          "foreign1d": 1722,
+          "inst1d": 0,
+          "indiv1d": -1722,
+          "foreign5d": 91780,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 2641
+        },
+        "upperLimitNote": "상한가 미도달",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +27.55% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 14.8억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"투자주의\" ((주)엔피케이 [투자주의]소수계좌 거래집중 종목)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)엔피케이 관리종목지정사유추가(주가 미달))",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)엔피케이 기타시장안내(관리종목지정우려종목)(주가 1.000원)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" (주가 밀리자 상장사 퇴출 위기… 신규 관리종목 5배 늘었다[코스닥)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "250930",
+        "name": "예선테크",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 1543,
+        "priceText": "1,543",
+        "change": 356,
+        "changeRate": 29.99,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 852627,
+        "volumeText": "852,627",
+        "tradingValueMillion": 1279,
+        "tradingValueText": "12.8억원",
+        "marketCapText": "102억원",
+        "marketCapBillion": 102,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:59:23+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/250930/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/250930/total",
+          "daum": "https://finance.daum.net/quotes/A250930",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "디스플레이장비및부품",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] 상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝'",
+        "newsTime": "2026-11-30 10:22",
+        "causeUrl": "https://n.news.naver.com/mnews/article/015/0005359787",
+        "recentDisclosures": [
+          {
+            "id": "195514682",
+            "title": "(주)예선테크 기업설명회(IR) 개최",
+            "author": "KOSCOM",
+            "datetime": "2026-11-19 12:25:31",
+            "url": "https://m.stock.naver.com/domestic/stock/250930/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "0150005359787",
+            "title": "상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝'",
+            "office": "한국경제",
+            "datetime": "2026-11-30 10:22",
+            "rawDatetime": "202611301022",
+            "url": "https://n.news.naver.com/mnews/article/015/0005359787",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0810003704345",
+            "title": "[서울데이터랩] 코스닥, 장 초반 720선 중반 강세…로봇·2차전지 오르...",
+            "office": "서울신문",
+            "datetime": "2026-11-30 09:36",
+            "rawDatetime": "202611300936",
+            "url": "https://n.news.naver.com/mnews/article/081/0003704345",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0200003766070",
+            "title": "이익 잘 내는 기업, 시총 줄어도 상장폐지 당하지 않는다",
+            "office": "동아일보",
+            "datetime": "2026-11-30 04:32",
+            "rawDatetime": "202611300432",
+            "url": "https://n.news.naver.com/mnews/article/020/0003766070",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0200003765959",
+            "title": "시총 미달해도 이익 내면 상장폐지 면한다…상폐 요건 대폭 완화",
+            "office": "동아일보",
+            "datetime": "2026-11-29 14:50",
+            "rawDatetime": "202611291450",
+            "url": "https://n.news.naver.com/mnews/article/020/0003765959",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0030014348498",
+            "title": "원청신용이 협력사까지…\"상생결제 덕 자금 숨통\"",
+            "office": "뉴시스",
+            "datetime": "2026-11-27 07:01",
+            "rawDatetime": "202611270701",
+            "url": "https://n.news.naver.com/mnews/article/003/0014348498",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" (이익 잘 내는 기업, 시총 줄어도 상장폐지 당하지 않는다)",
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" (시총 미달해도 이익 내면 상장폐지 면한다…상폐 요건 대폭 완화)"
+        ],
+        "flow": {
+          "foreign1d": 25326,
+          "inst1d": 0,
+          "indiv1d": -27626,
+          "foreign5d": 53169,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 262
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.99% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 12.8억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" (이익 잘 내는 기업, 시총 줄어도 상장폐지 당하지 않는다)",
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" (시총 미달해도 이익 내면 상장폐지 면한다…상폐 요건 대폭 완화)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "093240",
+        "name": "형지엘리트",
+        "market": "KOSPI",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 1791,
+        "priceText": "1,791",
+        "change": 413,
+        "changeRate": 29.97,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 699815,
+        "volumeText": "699,815",
+        "tradingValueMillion": 1253,
+        "tradingValueText": "12.5억원",
+        "marketCapText": "220억원",
+        "marketCapBillion": 220,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:58:07+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/093240/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/093240/total",
+          "daum": "https://finance.daum.net/quotes/A093240",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "섬유,의류,신발,호화품",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] 코스피, 증안펀드 기대감에 3%대 강세…3거래일 연속 상승",
+        "newsTime": "2026-11-30 11:38",
+        "causeUrl": "https://n.news.naver.com/mnews/article/055/0001406859",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0550001406859",
+            "title": "코스피, 증안펀드 기대감에 3%대 강세…3거래일 연속 상승",
+            "office": "SBS",
+            "datetime": "2026-11-30 11:38",
+            "rawDatetime": "202611301138",
+            "url": "https://n.news.naver.com/mnews/article/055/0001406859",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0150005359787",
+            "title": "상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝'",
+            "office": "한국경제",
+            "datetime": "2026-11-30 10:22",
+            "rawDatetime": "202611301022",
+            "url": "https://n.news.naver.com/mnews/article/015/0005359787",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0810003704343",
+            "title": "[서울데이터랩]코스피, 장 초반 5054.51로 급등…외국인 순매수에 반도...",
+            "office": "서울신문",
+            "datetime": "2026-11-30 09:34",
+            "rawDatetime": "202611300934",
+            "url": "https://n.news.naver.com/mnews/article/081/0003704343",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0030014351617",
+            "title": "'시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력 상장사...",
+            "office": "뉴시스",
+            "datetime": "2026-11-29 15:12",
+            "rawDatetime": "202611291512",
+            "url": "https://n.news.naver.com/mnews/article/003/0014351617",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "4210009307137",
+            "title": "\"영화에서만 보던 옷 같아요\"…형지 까스텔바작에 외국인 '감탄'",
+            "office": "뉴스1",
+            "datetime": "2026-11-24 13:30",
+            "rawDatetime": "202611241330",
+            "url": "https://n.news.naver.com/mnews/article/421/0009307137",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)"
+        ],
+        "flow": {
+          "foreign1d": 74620,
+          "inst1d": 16,
+          "indiv1d": -74653,
+          "foreign5d": 61471,
+          "inst5d": 22,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 467
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인·기관 동반 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.97% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 12.5억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "177350",
+        "name": "베셀",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 977,
+        "priceText": "977",
+        "change": 203,
+        "changeRate": 26.23,
+        "direction": "RISING",
+        "isUpperLimit": false,
+        "volume": 722835,
+        "volumeText": "722,835",
+        "tradingValueMillion": 676,
+        "tradingValueText": "6.76억원",
+        "marketCapText": "97억원",
+        "marketCapBillion": 97,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T12:00:08+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/177350/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/177350/total",
+          "daum": "https://finance.daum.net/quotes/A177350",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "화학",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "언론 보도 확인 (실적 영향 미검증)",
+        "cause": "[뉴스] '시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력 상장사...",
+        "newsTime": "2026-11-29 15:12",
+        "causeUrl": "https://n.news.naver.com/mnews/article/003/0014351617",
+        "recentDisclosures": [
+          {
+            "id": "206405602",
+            "title": "(주)베셀 기타시장안내(관리종목 지정사유 추가우려)(주가 1,000원 미달)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-27 17:35:05",
+            "url": "https://m.stock.naver.com/domestic/stock/177350/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "0030014351617",
+            "title": "'시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력 상장사...",
+            "office": "뉴시스",
+            "datetime": "2026-11-29 15:12",
+            "rawDatetime": "202611291512",
+            "url": "https://n.news.naver.com/mnews/article/003/0014351617",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)베셀 기타시장안내(관리종목 지정사유 추가우려)(주가 1,00)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)"
+        ],
+        "flow": {
+          "foreign1d": 25850,
+          "inst1d": 0,
+          "indiv1d": -25850,
+          "foreign5d": 19459,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 828
+        },
+        "upperLimitNote": "상한가 미도달",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +26.23% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 6.76억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)베셀 기타시장안내(관리종목 지정사유 추가우려)(주가 1,00)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "060260",
+        "name": "뉴보텍",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 673,
+        "priceText": "673",
+        "change": 155,
+        "changeRate": 29.92,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 920562,
+        "volumeText": "920,562",
+        "tradingValueMillion": 610,
+        "tradingValueText": "6.1억원",
+        "marketCapText": "90억원",
+        "marketCapBillion": 90,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:50:47+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/060260/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/060260/total",
+          "daum": "https://finance.daum.net/quotes/A060260",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "건축제품",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "언론 보도 확인 (실적 영향 미검증)",
+        "cause": "[뉴스] “코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”",
+        "newsTime": "2026-11-29 12:04",
+        "causeUrl": "https://n.news.naver.com/mnews/article/018/0006417063",
+        "recentDisclosures": [
+          {
+            "id": "206358936",
+            "title": "(주)뉴보텍 관리종목지정사유추가(주가 미달)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-27 17:11:44",
+            "url": "https://m.stock.naver.com/domestic/stock/060260/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "199957708",
+            "title": "(주)뉴보텍 임시주주총회결과",
+            "author": "KOSCOM",
+            "datetime": "2026-11-24 13:46:52",
+            "url": "https://m.stock.naver.com/domestic/stock/060260/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "197849160",
+            "title": "(주)뉴보텍 기타시장안내(관리종목 지정사유 추가우려)(주가 1,000원 미달)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-20 17:30:14",
+            "url": "https://m.stock.naver.com/domestic/stock/060260/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "0180006417063",
+            "title": "“코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”",
+            "office": "이데일리",
+            "datetime": "2026-11-29 12:04",
+            "rawDatetime": "202611291204",
+            "url": "https://n.news.naver.com/mnews/article/018/0006417063",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0180006413316",
+            "title": "뉴보텍, 관리종목 지정사유 추가 우려",
+            "office": "이데일리",
+            "datetime": "2026-11-20 17:47",
+            "rawDatetime": "202611201747",
+            "url": "https://n.news.naver.com/mnews/article/018/0006413316",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)뉴보텍 관리종목지정사유추가(주가 미달))",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)뉴보텍 기타시장안내(관리종목 지정사유 추가우려)(주가 1,0)",
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" (“코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" (뉴보텍, 관리종목 지정사유 추가 우려)"
+        ],
+        "flow": {
+          "foreign1d": 21476,
+          "inst1d": 0,
+          "indiv1d": -19976,
+          "foreign5d": 8887,
+          "inst5d": 10,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 1847
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.92% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 6.1억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)뉴보텍 관리종목지정사유추가(주가 미달))",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)뉴보텍 기타시장안내(관리종목 지정사유 추가우려)(주가 1,0)",
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" (“코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" (뉴보텍, 관리종목 지정사유 추가 우려)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "103230",
+        "name": "에스앤더블류",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 1791,
+        "priceText": "1,791",
+        "change": 413,
+        "changeRate": 29.97,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 188527,
+        "volumeText": "188,527",
+        "tradingValueMillion": 333,
+        "tradingValueText": "3.33억원",
+        "marketCapText": "129억원",
+        "marketCapBillion": 129,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T12:00:08+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/103230/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/103230/total",
+          "daum": "https://finance.daum.net/quotes/A103230",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "조선",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] 상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝'",
+        "newsTime": "2026-11-30 10:22",
+        "causeUrl": "https://n.news.naver.com/mnews/article/015/0005359787",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0150005359787",
+            "title": "상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝'",
+            "office": "한국경제",
+            "datetime": "2026-11-30 10:22",
+            "rawDatetime": "202611301022",
+            "url": "https://n.news.naver.com/mnews/article/015/0005359787",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0030014351617",
+            "title": "'시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력 상장사...",
+            "office": "뉴시스",
+            "datetime": "2026-11-29 15:12",
+            "rawDatetime": "202611291512",
+            "url": "https://n.news.naver.com/mnews/article/003/0014351617",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)"
+        ],
+        "flow": {
+          "foreign1d": -2246,
+          "inst1d": 0,
+          "indiv1d": 2246,
+          "foreign5d": -19042,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 4034
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)"
+        ],
+        "dropRisks": [
+          "당일 +29.97% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 3.33억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "006050",
+        "name": "국영지앤엠",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 2650,
+        "priceText": "2,650",
+        "change": 610,
+        "changeRate": 29.9,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 125551,
+        "volumeText": "125,551",
+        "tradingValueMillion": 319,
+        "tradingValueText": "3.19억원",
+        "marketCapText": "92억원",
+        "marketCapBillion": 92,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:47:01+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/006050/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/006050/total",
+          "daum": "https://finance.daum.net/quotes/A006050",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "건축제품",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "언론 보도 확인 (실적 영향 미검증)",
+        "cause": "[뉴스] “코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”",
+        "newsTime": "2026-11-29 12:04",
+        "causeUrl": "https://n.news.naver.com/mnews/article/018/0006417063",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0180006417063",
+            "title": "“코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”",
+            "office": "이데일리",
+            "datetime": "2026-11-29 12:04",
+            "rawDatetime": "202611291204",
+            "url": "https://n.news.naver.com/mnews/article/018/0006417063",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" (“코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”)"
+        ],
+        "flow": {
+          "foreign1d": -442,
+          "inst1d": 0,
+          "indiv1d": 442,
+          "foreign5d": -8206,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 2903
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)"
+        ],
+        "dropRisks": [
+          "당일 +29.9% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 3.19억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" (“코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "070300",
+        "name": "퀀텀레일",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 305,
+        "priceText": "305",
+        "change": 70,
+        "changeRate": 29.79,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 737350,
+        "volumeText": "737,350",
+        "tradingValueMillion": 225,
+        "tradingValueText": "2.25억원",
+        "marketCapText": "108억원",
+        "marketCapBillion": 108,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:35:54+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/070300/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/070300/total",
+          "daum": "https://finance.daum.net/quotes/A070300",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "핸드셋",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] '퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목NOW]",
+        "newsTime": "2026-11-30 10:19",
+        "causeUrl": "https://n.news.naver.com/mnews/article/014/0005611506",
+        "recentDisclosures": [
+          {
+            "id": "206375068",
+            "title": "(주)퀀텀레일 관리종목지정사유추가(시가총액 미달)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-27 17:19:14",
+            "url": "https://m.stock.naver.com/domestic/stock/070300/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "200154423",
+            "title": "(주)퀀텀레일 (정정)주주총회소집결의(임시주주총회)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-24 17:34:42",
+            "url": "https://m.stock.naver.com/domestic/stock/070300/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "200154421",
+            "title": "(주)퀀텀레일 (정정)감자결정(무상감자)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-24 17:34:05",
+            "url": "https://m.stock.naver.com/domestic/stock/070300/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "197858699",
+            "title": "(주)퀀텀레일 기타시장안내(관리종목 지정사유 추가우려)(시가총액 200억원 미달)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-20 17:36:31",
+            "url": "https://m.stock.naver.com/domestic/stock/070300/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "0140005611506",
+            "title": "'퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목NOW]",
+            "office": "파이낸셜뉴스",
+            "datetime": "2026-11-30 10:19",
+            "rawDatetime": "202611301019",
+            "url": "https://n.news.naver.com/mnews/article/014/0005611506",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "3660001207856",
+            "title": "급락장에 코스닥 상장 유지 ‘비상’… 11월에만 34곳 ‘퇴출 경고’",
+            "office": "조선비즈",
+            "datetime": "2026-11-27 17:03",
+            "rawDatetime": "202611271703",
+            "url": "https://n.news.naver.com/mnews/article/366/0001207856",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "2150001273507",
+            "title": "\"상폐는 못 시키면서…\" 경고 딱지만 덕지덕지, 개미 '어리둥절'",
+            "office": "한국경제TV",
+            "datetime": "2026-11-22 10:00",
+            "rawDatetime": "202611221000",
+            "url": "https://n.news.naver.com/mnews/article/215/0001273507",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0180006413318",
+            "title": "퀀텀레일, 관리종목 지정사유 추가 우려",
+            "office": "이데일리",
+            "datetime": "2026-11-20 17:49",
+            "rawDatetime": "202611201749",
+            "url": "https://n.news.naver.com/mnews/article/018/0006413318",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)퀀텀레일 관리종목지정사유추가(시가총액 미달))",
+          "공시/뉴스 위험 키워드 감지: \"감자\" ((주)퀀텀레일 (정정)감자결정(무상감자))",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)퀀텀레일 기타시장안내(관리종목 지정사유 추가우려)(시가총액 )",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" (퀀텀레일, 관리종목 지정사유 추가 우려)"
+        ],
+        "flow": {
+          "foreign1d": 414630,
+          "inst1d": 0,
+          "indiv1d": -413630,
+          "foreign5d": 853230,
+          "inst5d": 934,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 15
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.79% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 2.25억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)퀀텀레일 관리종목지정사유추가(시가총액 미달))",
+          "공시/뉴스 위험 키워드 감지: \"감자\" ((주)퀀텀레일 (정정)감자결정(무상감자))",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)퀀텀레일 기타시장안내(관리종목 지정사유 추가우려)(시가총액 )",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" (퀀텀레일, 관리종목 지정사유 추가 우려)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "196700",
+        "name": "웹스",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 1033,
+        "priceText": "1,033",
+        "change": 238,
+        "changeRate": 29.94,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 212273,
+        "volumeText": "212,273",
+        "tradingValueMillion": 215,
+        "tradingValueText": "2.15억원",
+        "marketCapText": "148억원",
+        "marketCapBillion": 148,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:51:31+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/196700/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/196700/total",
+          "daum": "https://finance.daum.net/quotes/A196700",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "화학",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] '퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목NOW]",
+        "newsTime": "2026-11-30 10:19",
+        "causeUrl": "https://n.news.naver.com/mnews/article/014/0005611506",
+        "recentDisclosures": [],
+        "recentNews": [
+          {
+            "id": "0140005611506",
+            "title": "'퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목NOW]",
+            "office": "파이낸셜뉴스",
+            "datetime": "2026-11-30 10:19",
+            "rawDatetime": "202611301019",
+            "url": "https://n.news.naver.com/mnews/article/014/0005611506",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0180006417063",
+            "title": "“코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”",
+            "office": "이데일리",
+            "datetime": "2026-11-29 12:04",
+            "rawDatetime": "202611291204",
+            "url": "https://n.news.naver.com/mnews/article/018/0006417063",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목)",
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" (“코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”)"
+        ],
+        "flow": {
+          "foreign1d": -2260,
+          "inst1d": 0,
+          "indiv1d": 2418,
+          "foreign5d": -57808,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 736
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)"
+        ],
+        "dropRisks": [
+          "당일 +29.94% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 2.15억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목)",
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" (“코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다”)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "001380",
+        "name": "SG글로벌",
+        "market": "KOSPI",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 703,
+        "priceText": "703",
+        "change": 162,
+        "changeRate": 29.94,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 291891,
+        "volumeText": "291,891",
+        "tradingValueMillion": 199,
+        "tradingValueText": "1.99억원",
+        "marketCapText": "158억원",
+        "marketCapBillion": 158,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T12:00:05+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/001380/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/001380/total",
+          "daum": "https://finance.daum.net/quotes/A001380",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "자동차부품",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] 코스피, 증안펀드 기대감에 3%대 강세…3거래일 연속 상승",
+        "newsTime": "2026-11-30 11:38",
+        "causeUrl": "https://n.news.naver.com/mnews/article/055/0001406859",
+        "recentDisclosures": [
+          {
+            "id": "197807244",
+            "title": "(주)SG글로벌 관리종목지정사유변경",
+            "author": "KOSCOM",
+            "datetime": "2026-11-20 17:03:45",
+            "url": "https://m.stock.naver.com/domestic/stock/001380/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "0550001406859",
+            "title": "코스피, 증안펀드 기대감에 3%대 강세…3거래일 연속 상승",
+            "office": "SBS",
+            "datetime": "2026-11-30 11:38",
+            "rawDatetime": "202611301138",
+            "url": "https://n.news.naver.com/mnews/article/055/0001406859",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0150005359787",
+            "title": "상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝'",
+            "office": "한국경제",
+            "datetime": "2026-11-30 10:22",
+            "rawDatetime": "202611301022",
+            "url": "https://n.news.naver.com/mnews/article/015/0005359787",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0810003704343",
+            "title": "[서울데이터랩]코스피, 장 초반 5054.51로 급등…외국인 순매수에 반도...",
+            "office": "서울신문",
+            "datetime": "2026-11-30 09:34",
+            "rawDatetime": "202611300934",
+            "url": "https://n.news.naver.com/mnews/article/081/0003704343",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "3660001207860",
+            "title": "증시 하락에 줄줄이 신저가…시총 미달·동전주 기업 ‘쑥’",
+            "office": "조선비즈",
+            "datetime": "2026-11-27 17:05",
+            "rawDatetime": "202611271705",
+            "url": "https://n.news.naver.com/mnews/article/366/0001207860",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)SG글로벌 관리종목지정사유변경)"
+        ],
+        "flow": {
+          "foreign1d": 10340,
+          "inst1d": 5,
+          "indiv1d": -14365,
+          "foreign5d": 51178,
+          "inst5d": 117,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 469
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인·기관 동반 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.94% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 1.99억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)SG글로벌 관리종목지정사유변경)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "060900",
+        "name": "에이전트AI",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 1487,
+        "priceText": "1,487",
+        "change": 343,
+        "changeRate": 29.98,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 131054,
+        "volumeText": "131,054",
+        "tradingValueMillion": 185,
+        "tradingValueText": "1.85억원",
+        "marketCapText": "97억원",
+        "marketCapBillion": 97,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T12:00:07+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/060900/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/060900/total",
+          "daum": "https://finance.daum.net/quotes/A060900",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "에너지장비및서비스",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "글로벌 협력/투자 유치",
+        "cause": "[뉴스] 가을 아이폰 공식 깬 애플...내년 초 갤럭시와 격돌",
+        "newsTime": "2026-11-24 11:09",
+        "causeUrl": "https://n.news.naver.com/mnews/article/277/0005846986",
+        "recentDisclosures": [
+          {
+            "id": "206391318",
+            "title": "(주)에이전트에이아이 전환사채(해외전환사채포함)발행후만기전사채취득(제33회차)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-27 17:28:03",
+            "url": "https://m.stock.naver.com/domestic/stock/060900/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "203857566",
+            "title": "(주)에이전트에이아이 (정정)주주총회소집결의(임시주주총회)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-26 17:43:33",
+            "url": "https://m.stock.naver.com/domestic/stock/060900/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "203854041",
+            "title": "(주)에이전트에이아이 (정정)유상증자결정(제3자배정)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-26 17:41:42",
+            "url": "https://m.stock.naver.com/domestic/stock/060900/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "201641478",
+            "title": "(주)에이전트에이아이 (정정)주주총회소집결의(임시주주총회)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-25 16:26:40",
+            "url": "https://m.stock.naver.com/domestic/stock/060900/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "194376221",
+            "title": "(주)에이전트에이아이 [투자주의]소수계좌 거래집중 종목",
+            "author": "KOSCOM",
+            "datetime": "2026-11-18 20:00:40",
+            "url": "https://m.stock.naver.com/domestic/stock/060900/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "0150005359787",
+            "title": "상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝'",
+            "office": "한국경제",
+            "datetime": "2026-11-30 10:22",
+            "rawDatetime": "202611301022",
+            "url": "https://n.news.naver.com/mnews/article/015/0005359787",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0180006417287",
+            "title": "삼전·하이닉스에 물린 개미들…'구조대' 내년에 온다는데",
+            "office": "이데일리",
+            "datetime": "2026-11-30 08:14",
+            "rawDatetime": "202611300814",
+            "url": "https://n.news.naver.com/mnews/article/018/0006417287",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0080005446799",
+            "title": "딥노이드, 북미영상의학회서 AI 연구 8편 발표…뇌동맥류 탐지·판독문...",
+            "office": "머니투데이",
+            "datetime": "2026-11-26 12:16",
+            "rawDatetime": "202611261216",
+            "url": "https://n.news.naver.com/mnews/article/008/0005446799",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0080005445815",
+            "title": "마린웍스, 10주년 '마린데이 2026' 성료… 해양 AI 전환 본격화",
+            "office": "머니투데이",
+            "datetime": "2026-11-24 17:25",
+            "rawDatetime": "202611241725",
+            "url": "https://n.news.naver.com/mnews/article/008/0005445815",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "1380002249710",
+            "title": "AWS, '에이전트용 클라우드'로 판 바꾼다…\"SI서 FDE로 파트너 역할 재...",
+            "office": "디지털데일리",
+            "datetime": "2026-11-24 13:25",
+            "rawDatetime": "202611241325",
+            "url": "https://n.news.naver.com/mnews/article/138/0002249710",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"전환사채\" ((주)에이전트에이아이 전환사채(해외전환사채포함)발행후만기전사채취득)",
+          "공시/뉴스 위험 키워드 감지: \"유상증자\" ((주)에이전트에이아이 (정정)유상증자결정(제3자배정))",
+          "공시/뉴스 위험 키워드 감지: \"투자주의\" ((주)에이전트에이아이 [투자주의]소수계좌 거래집중 종목)"
+        ],
+        "flow": {
+          "foreign1d": 10311,
+          "inst1d": 0,
+          "indiv1d": -7672,
+          "foreign5d": 30409,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 2341
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.98% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 1.85억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"전환사채\" ((주)에이전트에이아이 전환사채(해외전환사채포함)발행후만기전사채취득)",
+          "공시/뉴스 위험 키워드 감지: \"유상증자\" ((주)에이전트에이아이 (정정)유상증자결정(제3자배정))",
+          "공시/뉴스 위험 키워드 감지: \"투자주의\" ((주)에이전트에이아이 [투자주의]소수계좌 거래집중 종목)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "340440",
+        "name": "세림B&G",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 2340,
+        "priceText": "2,340",
+        "change": 540,
+        "changeRate": 30,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 61134,
+        "volumeText": "61,134",
+        "tradingValueMillion": 138,
+        "tradingValueText": "1.38억원",
+        "marketCapText": "133억원",
+        "marketCapBillion": 133,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:59:21+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/340440/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/340440/total",
+          "daum": "https://finance.daum.net/quotes/A340440",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "포장재",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "정부 정책/국책사업",
+        "cause": "[공시] (주)세림비앤지 수시공시의무관련사항(공정공시)(주주가치 제고를 위한 중장기 배당정책 수립)",
+        "newsTime": "2026-11-24 13:27:37",
+        "causeUrl": "https://m.stock.naver.com/domestic/stock/340440/disclosure",
+        "recentDisclosures": [
+          {
+            "id": "203838218",
+            "title": "(주)세림비앤지 기타시장안내(주가 미달에 따른 상장폐지 우려 관련 안내)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-26 17:32:49",
+            "url": "https://m.stock.naver.com/domestic/stock/340440/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "199942870",
+            "title": "(주)세림비앤지 수시공시의무관련사항(공정공시)(주주가치 제고를 위한 중장기 배당정책 수립)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-24 13:27:37",
+            "url": "https://m.stock.naver.com/domestic/stock/340440/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "199134192",
+            "title": "(주)세림비앤지 기업설명회(IR) 개최",
+            "author": "KOSCOM",
+            "datetime": "2026-11-23 17:03:38",
+            "url": "https://m.stock.naver.com/domestic/stock/340440/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "197852334",
+            "title": "(주)세림비앤지 관리종목지정사유추가(시가총액 미달)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-20 17:32:06",
+            "url": "https://m.stock.naver.com/domestic/stock/340440/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "195936115",
+            "title": "(주)세림비앤지 기타시장안내(주가 미달에 따른 상장폐지 우려 관련 안내)",
+            "author": "KOSCOM",
+            "datetime": "2026-11-19 17:46:08",
+            "url": "https://m.stock.naver.com/domestic/stock/340440/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "0150005359787",
+            "title": "상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝'",
+            "office": "한국경제",
+            "datetime": "2026-11-30 10:22",
+            "rawDatetime": "202611301022",
+            "url": "https://n.news.naver.com/mnews/article/015/0005359787",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" ((주)세림비앤지 기타시장안내(주가 미달에 따른 상장폐지 우려 관련)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)세림비앤지 관리종목지정사유추가(시가총액 미달))"
+        ],
+        "flow": {
+          "foreign1d": -2404,
+          "inst1d": 0,
+          "indiv1d": 2404,
+          "foreign5d": -16438,
+          "inst5d": -1,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 363
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)"
+        ],
+        "dropRisks": [
+          "당일 +30% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 1.38억원 (저유동성 급등락 주의)",
+          "공시/뉴스 위험 키워드 감지: \"상장폐지\" ((주)세림비앤지 기타시장안내(주가 미달에 따른 상장폐지 우려 관련)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)세림비앤지 관리종목지정사유추가(시가총액 미달))"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      },
+      {
+        "code": "096870",
+        "name": "엘디티",
+        "market": "KOSDAQ",
+        "stockEndType": "stock",
+        "stockEndUrl": null,
+        "price": 1700,
+        "priceText": "1,700",
+        "change": 392,
+        "changeRate": 29.97,
+        "direction": "UPPER_LIMIT",
+        "isUpperLimit": true,
+        "volume": 84745,
+        "volumeText": "84,745",
+        "tradingValueMillion": 135,
+        "tradingValueText": "1.35억원",
+        "marketCapText": "135억원",
+        "marketCapBillion": 135,
+        "marketStatus": "OPEN",
+        "tradeStop": false,
+        "tradeStopText": "운영.Trading",
+        "timestamp": "2026-11-30T11:47:01+09:00",
+        "links": {
+          "naver": "https://stock.naver.com/domestic/stock/096870/total",
+          "naverMobile": "https://m.stock.naver.com/domestic/stock/096870/total",
+          "daum": "https://finance.daum.net/quotes/A096870",
+          "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+          "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+        },
+        "sector": "디스플레이장비및부품",
+        "grade": "D",
+        "gradeDesc": "D등급 — 상승 원인 미확인 또는 경보/증자 등 고위험 요인 존재",
+        "catalystTag": "테마/수급 이슈",
+        "cause": "[뉴스] [특징주] 거래소 시총 미달 상폐 기준 완화에…관리종목 급등",
+        "newsTime": "2026-11-30 10:06",
+        "causeUrl": "https://n.news.naver.com/mnews/article/366/0001208146",
+        "recentDisclosures": [
+          {
+            "id": "206709730",
+            "title": "(주)엘디티 [투자주의]소수계좌 거래집중 종목",
+            "author": "KOSCOM",
+            "datetime": "2026-11-27 20:00:22",
+            "url": "https://m.stock.naver.com/domestic/stock/096870/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "204112816",
+            "title": "(주)엘디티 [투자주의]소수계좌 거래집중 종목",
+            "author": "KOSCOM",
+            "datetime": "2026-11-26 20:00:36",
+            "url": "https://m.stock.naver.com/domestic/stock/096870/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "201928996",
+            "title": "(주)엘디티 [투자주의]소수계좌 거래집중 종목",
+            "author": "KOSCOM",
+            "datetime": "2026-11-25 20:00:34",
+            "url": "https://m.stock.naver.com/domestic/stock/096870/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "200298770",
+            "title": "(주)엘디티 [투자주의]소수계좌 거래집중 종목",
+            "author": "KOSCOM",
+            "datetime": "2026-11-24 20:00:51",
+            "url": "https://m.stock.naver.com/domestic/stock/096870/disclosure",
+            "source": "KRX/네이버 공시"
+          },
+          {
+            "id": "199289741",
+            "title": "(주)엘디티 [투자주의]소수계좌 거래집중 종목",
+            "author": "KOSCOM",
+            "datetime": "2026-11-23 20:00:42",
+            "url": "https://m.stock.naver.com/domestic/stock/096870/disclosure",
+            "source": "KRX/네이버 공시"
+          }
+        ],
+        "recentNews": [
+          {
+            "id": "3660001208146",
+            "title": "[특징주] 거래소 시총 미달 상폐 기준 완화에…관리종목 급등",
+            "office": "조선비즈",
+            "datetime": "2026-11-30 10:06",
+            "rawDatetime": "202611301006",
+            "url": "https://n.news.naver.com/mnews/article/366/0001208146",
+            "source": "네이버 증권 뉴스"
+          },
+          {
+            "id": "0030014351617",
+            "title": "'시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력 상장사...",
+            "office": "뉴시스",
+            "datetime": "2026-11-29 15:12",
+            "rawDatetime": "202611291512",
+            "url": "https://n.news.naver.com/mnews/article/003/0014351617",
+            "source": "네이버 증권 뉴스"
+          }
+        ],
+        "warnings": [
+          "종목 상태 주의: 시장경보: 투자주의",
+          "공시/뉴스 위험 키워드 감지: \"투자주의\" ((주)엘디티 [투자주의]소수계좌 거래집중 종목)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)엘디티 관리종목지정(시가총액 미달))",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ([특징주] 거래소 시총 미달 상폐 기준 완화에…관리종목 급등)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)"
+        ],
+        "flow": {
+          "foreign1d": 11781,
+          "inst1d": 0,
+          "indiv1d": 5406,
+          "foreign5d": 23957,
+          "inst5d": 0,
+          "asOf": "20261127"
+        },
+        "priceFlow": {
+          "ret5d": null,
+          "ret20d": null,
+          "volVsPrevPct": 148
+        },
+        "upperLimitNote": "상한가 도달 (실시간 상한가 잔량은 증권사 HTS/MTS 확인 필요)",
+        "sustainability": "낮음 (단기 수급/테마 성격)",
+        "upsideFactors": [
+          "상한가 마감 (익일 시가 갭 상승 관성 존재, 단 잔량 확인은 HTS 필수)",
+          "외국인 순매수 유입"
+        ],
+        "dropRisks": [
+          "당일 +29.97% 급등에 따른 익일 시초가 차익실현 매물 출회 위험",
+          "상승 원인 미확인 또는 경보/증자 위험 — 급락 변동성 매우 높음",
+          "거래대금 1.35억원 (저유동성 급등락 주의)",
+          "종목 상태 주의: 시장경보: 투자주의",
+          "공시/뉴스 위험 키워드 감지: \"투자주의\" ((주)엘디티 [투자주의]소수계좌 거래집중 종목)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ((주)엘디티 관리종목지정(시가총액 미달))",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ([특징주] 거래소 시총 미달 상폐 기준 완화에…관리종목 급등)",
+          "공시/뉴스 위험 키워드 감지: \"관리종목\" ('시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력)"
+        ],
+        "schedules": [
+          "확인된 공식 일정 없음"
+        ]
+      }
+    ]
+  },
+  "section5_coreIssues": {
+    "themes": [
+      {
+        "id": "semi",
+        "name": "반도체 · HBM",
+        "avgChangeRate": 5.33,
+        "matchedCount": 10,
+        "leadTheme": {
+          "no": 556,
+          "name": "뉴로모픽 반도체",
+          "totalCount": 7,
+          "changeRate": 6.37,
+          "riseCount": 7,
+          "fallCount": 0,
+          "steadyCount": 0,
+          "sourceUrl": "https://m.stock.naver.com/domestic/theme/556"
+        },
+        "subThemes": [
+          {
+            "no": 556,
+            "name": "뉴로모픽 반도체",
+            "totalCount": 7,
+            "changeRate": 6.37,
+            "riseCount": 7,
+            "fallCount": 0,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/556"
+          },
+          {
+            "no": 547,
+            "name": "CXL(컴퓨트익스프레스링크)",
+            "totalCount": 13,
+            "changeRate": 6,
+            "riseCount": 11,
+            "fallCount": 2,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/547"
+          },
+          {
+            "no": 608,
+            "name": "반도체 기판(FC-BGA/PCB/MLB 등)",
+            "totalCount": 14,
+            "changeRate": 5.88,
+            "riseCount": 13,
+            "fallCount": 1,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/608"
+          },
+          {
+            "no": 536,
+            "name": "HBM(고대역폭메모리)",
+            "totalCount": 35,
+            "changeRate": 5.6,
+            "riseCount": 34,
+            "fallCount": 1,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/536"
+          }
+        ]
+      },
+      {
+        "id": "bio",
+        "name": "바이오 · 제약",
+        "avgChangeRate": 4.68,
+        "matchedCount": 1,
+        "leadTheme": {
+          "no": 106,
+          "name": "바이오인식(생체인식)",
+          "totalCount": 19,
+          "changeRate": 4.68,
+          "riseCount": 18,
+          "fallCount": 1,
+          "steadyCount": 0,
+          "sourceUrl": "https://m.stock.naver.com/domestic/theme/106"
+        },
+        "subThemes": [
+          {
+            "no": 106,
+            "name": "바이오인식(생체인식)",
+            "totalCount": 19,
+            "changeRate": 4.68,
+            "riseCount": 18,
+            "fallCount": 1,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/106"
+          }
+        ]
+      },
+      {
+        "id": "ai",
+        "name": "AI · 인공지능",
+        "avgChangeRate": 4.59,
+        "matchedCount": 4,
+        "leadTheme": {
+          "no": 587,
+          "name": "피지컬 AI/휴머노이드 로봇",
+          "totalCount": 49,
+          "changeRate": 5.83,
+          "riseCount": 49,
+          "fallCount": 0,
+          "steadyCount": 0,
+          "sourceUrl": "https://m.stock.naver.com/domestic/theme/587"
+        },
+        "subThemes": [
+          {
+            "no": 587,
+            "name": "피지컬 AI/휴머노이드 로봇",
+            "totalCount": 49,
+            "changeRate": 5.83,
+            "riseCount": 49,
+            "fallCount": 0,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/587"
+          },
+          {
+            "no": 545,
+            "name": "온디바이스 AI",
+            "totalCount": 24,
+            "changeRate": 4.68,
+            "riseCount": 24,
+            "fallCount": 0,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/545"
+          },
+          {
+            "no": 543,
+            "name": "의료AI",
+            "totalCount": 28,
+            "changeRate": 4.02,
+            "riseCount": 25,
+            "fallCount": 3,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/543"
+          },
+          {
+            "no": 99,
+            "name": "지능형로봇/인공지능(AI)",
+            "totalCount": 72,
+            "changeRate": 3.85,
+            "riseCount": 65,
+            "fallCount": 4,
+            "steadyCount": 3,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/99"
+          }
+        ]
+      },
+      {
+        "id": "robot",
+        "name": "로봇 · 자동화",
+        "avgChangeRate": 4.31,
+        "matchedCount": 5,
+        "leadTheme": {
+          "no": 587,
+          "name": "피지컬 AI/휴머노이드 로봇",
+          "totalCount": 49,
+          "changeRate": 5.83,
+          "riseCount": 49,
+          "fallCount": 0,
+          "steadyCount": 0,
+          "sourceUrl": "https://m.stock.naver.com/domestic/theme/587"
+        },
+        "subThemes": [
+          {
+            "no": 587,
+            "name": "피지컬 AI/휴머노이드 로봇",
+            "totalCount": 49,
+            "changeRate": 5.83,
+            "riseCount": 49,
+            "fallCount": 0,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/587"
+          },
+          {
+            "no": 505,
+            "name": "로봇(산업용/협동로봇 등)",
+            "totalCount": 82,
+            "changeRate": 5.27,
+            "riseCount": 77,
+            "fallCount": 4,
+            "steadyCount": 1,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/505"
+          },
+          {
+            "no": 99,
+            "name": "지능형로봇/인공지능(AI)",
+            "totalCount": 72,
+            "changeRate": 3.85,
+            "riseCount": 65,
+            "fallCount": 4,
+            "steadyCount": 3,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/99"
+          },
+          {
+            "no": 392,
+            "name": "스마트팩토리(스마트공장)",
+            "totalCount": 38,
+            "changeRate": 3.38,
+            "riseCount": 34,
+            "fallCount": 4,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/392"
+          }
+        ]
+      },
+      {
+        "id": "power",
+        "name": "데이터센터 · 전력기기",
+        "avgChangeRate": 4.27,
+        "matchedCount": 6,
+        "leadTheme": {
+          "no": 178,
+          "name": "전선",
+          "totalCount": 8,
+          "changeRate": 7,
+          "riseCount": 8,
+          "fallCount": 0,
+          "steadyCount": 0,
+          "sourceUrl": "https://m.stock.naver.com/domestic/theme/178"
+        },
+        "subThemes": [
+          {
+            "no": 178,
+            "name": "전선",
+            "totalCount": 8,
+            "changeRate": 7,
+            "riseCount": 8,
+            "fallCount": 0,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/178"
+          },
+          {
+            "no": 533,
+            "name": "전력반도체",
+            "totalCount": 19,
+            "changeRate": 4.53,
+            "riseCount": 19,
+            "fallCount": 0,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/533"
+          },
+          {
+            "no": 123,
+            "name": "전력설비",
+            "totalCount": 34,
+            "changeRate": 4.15,
+            "riseCount": 32,
+            "fallCount": 2,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/123"
+          },
+          {
+            "no": 229,
+            "name": "스마트그리드(지능형전력망)",
+            "totalCount": 20,
+            "changeRate": 3.88,
+            "riseCount": 18,
+            "fallCount": 1,
+            "steadyCount": 1,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/229"
+          }
+        ]
+      },
+      {
+        "id": "nuclear",
+        "name": "원전 · 에너지",
+        "avgChangeRate": 3.98,
+        "matchedCount": 7,
+        "leadTheme": {
+          "no": 401,
+          "name": "원자력발전소 해체",
+          "totalCount": 15,
+          "changeRate": 5.57,
+          "riseCount": 15,
+          "fallCount": 0,
+          "steadyCount": 0,
+          "sourceUrl": "https://m.stock.naver.com/domestic/theme/401"
+        },
+        "subThemes": [
+          {
+            "no": 401,
+            "name": "원자력발전소 해체",
+            "totalCount": 15,
+            "changeRate": 5.57,
+            "riseCount": 15,
+            "fallCount": 0,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/401"
+          },
+          {
+            "no": 595,
+            "name": "우주태양광(페로브스카이트 등)",
+            "totalCount": 10,
+            "changeRate": 5.1,
+            "riseCount": 10,
+            "fallCount": 0,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/595"
+          },
+          {
+            "no": 191,
+            "name": "태양광에너지",
+            "totalCount": 43,
+            "changeRate": 4.31,
+            "riseCount": 39,
+            "fallCount": 3,
+            "steadyCount": 1,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/191"
+          },
+          {
+            "no": 187,
+            "name": "핵융합에너지",
+            "totalCount": 8,
+            "changeRate": 3.64,
+            "riseCount": 8,
+            "fallCount": 0,
+            "steadyCount": 0,
+            "sourceUrl": "https://m.stock.naver.com/domestic/theme/187"
+          }
+        ]
+      }
+    ],
+    "news": [
+      {
+        "id": "016_0002730366",
+        "title": "시총 낮아도 흑자기업은 상폐 면한다",
+        "summary": "한국거래소가 흑자기업을 구제하는 등 시가총액 미달 상장폐지 요건을 대폭 완화하기로 공식화하면서 퇴출 위기로 내몰렸던 코스닥·벤처업계에서 크게 환영하고 있다.(본지 8월 4일자 1면, ‘흑자 내는 기업은 코스닥 상폐 ",
+        "office": "헤럴드경제",
+        "datetime": "2026-11-30 11:40",
+        "rawDatetime": "20261130114008",
+        "url": "https://n.news.naver.com/mnews/article/016/0002730366",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "016_0002730365",
+        "title": "덩치 키우는 증안펀드…“반등 동력보단 심리적 안전판” [증안펀드 자금납입 개시]",
+        "summary": "금융당국이 증권시장안정펀드(증안펀드) 규모 확대를 추진하면서 증안펀드의 증시 안정 효과에 관심이 쏠린다. 30일에도 코스피가 장중 3% 이상 상승하며 5000선을 회복하는 등 일단 시장에선 긍정적 평가가 나온다. 최 ",
+        "office": "헤럴드경제",
+        "datetime": "2026-11-30 11:38",
+        "rawDatetime": "20261130113811",
+        "url": "https://n.news.naver.com/mnews/article/016/0002730365",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "016_0002730361",
+        "title": "스타벅스서 5.7호주달러 결제했더니 0.35달러 바로 할인",
+        "summary": "해외여행 중 원화 스테이블코인으로 커피값을 내고 결제액의 3%를 돌려받는다면 어떨까. 평소 쓰던 신용카드나 트래블카드 대신 원화코인을 충전해볼 만한 혜택이다. 국내에서도 원화 스테이블코인 결제에 캐시백이나 포인트를 ",
+        "office": "헤럴드경제",
+        "datetime": "2026-11-30 11:35",
+        "rawDatetime": "20261130113508",
+        "url": "https://n.news.naver.com/mnews/article/016/0002730361",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "011_0004687598",
+        "title": "고수들, 삼성전자 보통주 팔고 우선주 샀다 [주식 초고수는 지금]",
+        "summary": "미래에셋증권에서 거래하는 고수익 투자자들이 30일 오전 가장 많이 순매수한 종목은 삼성전자우(005935)로 집계됐다. 순매도 1위에는 삼성전자(005930) 보통주가 올랐다. 셀트리온(068270)과 HLB(028 ",
+        "office": "서울경제",
+        "datetime": "2026-11-30 11:29",
+        "rawDatetime": "20261130112908",
+        "url": "https://n.news.naver.com/mnews/article/011/0004687598",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "016_0002730332",
+        "title": "삼성 휴머노이드 예고편에 코스닥 ‘들썩’",
+        "summary": "삼성전자의 휴머노이드 공개를 앞두고 로봇주가 강세를 보이고 있다. 내년 1월 CES 2027에서 삼성전자가 자체 개발한 휴머노이드를 처음 선보일 것으로 알려지면서다. 완성 로봇 기업에 집중됐던 관심도 힌지와 로봇 핸 ",
+        "office": "헤럴드경제",
+        "datetime": "2026-11-30 11:26",
+        "rawDatetime": "20261130112616",
+        "url": "https://n.news.naver.com/mnews/article/016/0002730332",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "008_0005448220",
+        "title": "증안펀드 들어오면 거래량 늘어날까…기대감 타고 달리는 증권주",
+        "summary": "증권주가 증권시장안정펀드(증안펀드) 가동 기대에 코스피 업종 가운데 가장 큰 폭으로 오르고 있다. 펀드 투입으로 증시 수급이 안정되면 급락장을 거치며 위축된 주식 거래도 살아날 수 있다는 기대에서다. 지난 27일 코 ",
+        "office": "머니투데이",
+        "datetime": "2026-11-30 11:15",
+        "rawDatetime": "20261130111543",
+        "url": "https://n.news.naver.com/mnews/article/008/0005448220",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "138_0002250317",
+        "title": "KB증권 “메모리 공급과잉 우려 과도”…삼성전자·SK하이닉스 반등 기대",
+        "summary": "삼성전자와 SK하이닉스의 주가가 한 달 새 20% 가까이 떨어진 가운데 증권가에서 메모리 반도체 공급과잉 우려가 지나치다는 분석이 나왔다. 인공지능(AI)용 메모리 수요가 늘고 글로벌 고객사들이 장기 물량 확보에 나 ",
+        "office": "디지털데일리",
+        "datetime": "2026-11-30 11:10",
+        "rawDatetime": "20261130111012",
+        "url": "https://n.news.naver.com/mnews/article/138/0002250317",
+        "source": "네이버 증권 주요뉴스"
+      },
+      {
+        "id": "003_0014352875",
+        "title": "글로벌 시총 삼전 10→16위·SK하닉 13→23위…증안펀드, 구원투수 될까",
+        "summary": "주가 급락으로 삼성전자와 SK하이닉스의 글로벌 시가총액 순위가 5개월 만에 수직 낙하했다. 외국인의 집중 매도로 양사 합산 시총이 1800조원 가까이 증발한 가운데 권시장안정펀드(증안펀드) 가동과 자사주 매입 확대가 ",
+        "office": "뉴시스",
+        "datetime": "2026-11-30 11:00",
+        "rawDatetime": "20261130110017",
+        "url": "https://n.news.naver.com/mnews/article/003/0014352875",
+        "source": "네이버 증권 주요뉴스"
+      }
+    ],
+    "kindDisclosures": [
+      {
+        "time": "11:55",
+        "company": "휴니드테크놀러지스",
+        "title": "자기주식취득 신탁계약 체결 결정",
+        "submitter": "휴니드테크놀러지스",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000389",
+        "source": "KRX KIND"
+      },
+      {
+        "time": "11:53",
+        "company": "SK스퀘어",
+        "title": "주식선물 2단계 가격제한폭 확대요건 도달(상승)",
+        "submitter": "파생상품시장본부",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000397",
+        "source": "KRX KIND"
+      },
+      {
+        "time": "11:35",
+        "company": "슈피겐코리아",
+        "title": "주주명부폐쇄기간 또는 기준일 설정",
+        "submitter": "슈피겐코리아",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000387",
+        "source": "KRX KIND"
+      },
+      {
+        "time": "11:32",
+        "company": "세보엠이씨",
+        "title": "[정정] 단일판매ㆍ공급계약체결(자율공시)",
+        "submitter": "세보엠이씨",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000378",
+        "source": "KRX KIND"
+      },
+      {
+        "time": "11:28",
+        "company": "세보엠이씨",
+        "title": "신탁계약해지결과보고서",
+        "submitter": "세보엠이씨",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000386",
+        "source": "KRX KIND"
+      },
+      {
+        "time": "11:26",
+        "company": "노브랜드",
+        "title": "임원ㆍ주요주주특정증권등소유상황보고서",
+        "submitter": "김기홍",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000385",
+        "source": "KRX KIND"
+      },
+      {
+        "time": "11:23",
+        "company": "코리안리",
+        "title": "[정정] 분기보고서(일반법인) (2026.09)",
+        "submitter": "코리안리재보험",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000382",
+        "source": "KRX KIND"
+      },
+      {
+        "time": "11:22",
+        "company": "윈하이텍",
+        "title": "[정정] 단일판매ㆍ공급계약체결",
+        "submitter": "윈하이텍",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000374",
+        "source": "KRX KIND"
+      },
+      {
+        "time": "11:17",
+        "company": "아나패스",
+        "title": "[정정] 최대주주 변경을 수반하는 주식 담보제공 계약 체결",
+        "submitter": "아나패스",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000365",
+        "source": "KRX KIND"
+      },
+      {
+        "time": "11:16",
+        "company": "슈피겐코리아",
+        "title": "무상증자결정",
+        "submitter": "슈피겐코리아",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000370",
+        "source": "KRX KIND"
+      }
+    ],
+    "krxMarketNotices": [
+      {
+        "date": "2026/11/30",
+        "title": "SK스퀘어 주식선물 2단계 가격제한폭 확대요건 ...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000397",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "피에스케이홀딩스 주식선물 2단계 가격제한폭 확대...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000360",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "한진칼 주식선물 2단계 가격제한폭 확대요건 도달...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000337",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "산일전기 주식선물 2단계 가격제한폭 확대요건 도...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000328",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "SK 주식선물 2단계 가격제한폭 확대요건 도달(...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000319",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/30",
+        "title": "코미코 주식선물 2단계 가격제한폭 확대요건 도달...",
+        "category": "시장운영공지",
+        "url": "https://kind.krx.co.kr/common/disclsviewer.do?method=search&acptno=20261130000316",
+        "source": "한국거래소 (KRX)"
+      }
+    ],
+    "krxPressReleases": [
+      {
+        "date": "2026/11/30",
+        "title": "한국거래소, 상장폐지 관련 규정 개정안 예고",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116057",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/27",
+        "title": "한국거래소, 부산 여성가장 지원 키트제작 봉...",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116056",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/27",
+        "title": "IBK, 미래에셋, 한국투자신탁운용 ETF ...",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/27",
+        "title": "코스닥시장 매수사이드카(프로그램매매 매수호가...",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116054",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/26",
+        "title": "유캐스트 코스닥시장 신규상장",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116053",
+        "source": "한국거래소 (KRX)"
+      },
+      {
+        "date": "2026/11/26",
+        "title": "상장기업 사내·사외이사 대상 기업 밸류업 설...",
+        "category": "KRX 보도자료",
+        "url": "https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=2&view=59",
+        "source": "한국거래소 (KRX)"
+      }
+    ]
+  },
+  "section6_finalWatchlist": [
+    {
+      "code": "060720",
+      "name": "KH바텍",
+      "market": "KOSDAQ",
+      "sector": "핸드셋",
+      "price": 16790,
+      "priceText": "16,790",
+      "changeRate": 21.32,
+      "grade": "B",
+      "reason": "글로벌 협력/투자 유치 확인 · 외국인 순매수(+15,937주) · 거래량 20일 평균 대비 7.28배",
+      "material": "[뉴스] '젠슨 황 귀환'에 코스피 5천 탈환…나스닥 6.5%↑, 엔비디아 30%대 폭...",
+      "materialUrl": "https://n.news.naver.com/mnews/article/374/0000545512",
+      "technicalPosition": "완전 정배열 (상승 추세) · RSI 80.99 · 거래량 7.28배",
+      "scenario": "1차 저항 17,600원 (+4.8%) / 2차 19,008원 (+13.2%)",
+      "supportPrice": 16538,
+      "resistancePrice": 17600,
+      "stopLossPrice": 15089,
+      "judgment": "추격매수 자제 — 눌림목 지지 확인 후 대응",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/060720/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/060720/total",
+        "daum": "https://finance.daum.net/quotes/A060720",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      }
+    },
+    {
+      "code": "263860",
+      "name": "지니언스",
+      "market": "KOSDAQ",
+      "sector": "소프트웨어",
+      "price": 48150,
+      "priceText": "48,150",
+      "changeRate": 17.58,
+      "grade": "B",
+      "reason": "실적 서프라이즈/어닝 확인 · 외국인 순매수(+26,424주) · 기관 순매수(+49,021주)",
+      "material": "[뉴스] 폭락장서 역주행한 보안株…해킹 테마 넘어 실적주 될까",
+      "materialUrl": "https://n.news.naver.com/mnews/article/018/0006417023",
+      "technicalPosition": "완전 정배열 (상승 추세) · RSI 75.1 · 거래량 1배",
+      "scenario": "1차 저항 48,600원 (+0.9%) / 2차 52,488원 (+9%)",
+      "supportPrice": 41070,
+      "resistancePrice": 48600,
+      "stopLossPrice": 40607,
+      "judgment": "추격매수 자제 — 눌림목 지지 확인 후 대응",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/263860/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/263860/total",
+        "daum": "https://finance.daum.net/quotes/A263860",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      }
+    },
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "market": "KOSPI",
+      "sector": "반도체와반도체장비",
+      "price": 186000,
+      "priceText": "186,000",
+      "changeRate": 3.85,
+      "grade": "B",
+      "reason": "신사업/신기술/임상·특허 확인 · 외국인 순매수(+2,554,942주) · 기관 순매수(+495,416주) · 시간외 3.74%",
+      "material": "[뉴스] 메타 AI안경, 국내 출시 두 달 만에 리콜",
+      "materialUrl": "https://n.news.naver.com/mnews/article/374/0000546634",
+      "technicalPosition": "완전 역배열 (하락 추세) · RSI 43 · 거래량 0.44배",
+      "scenario": "1차 저항 193,650원 (+4.1%) / 2차 211,188원 (+13.5%)",
+      "supportPrice": 183170,
+      "resistancePrice": 193650,
+      "stopLossPrice": 177320,
+      "judgment": "재료 지속성 및 외국인·기관 수급 추가 확인 필요",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/005930/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/005930/total",
+        "daum": "https://finance.daum.net/quotes/A005930",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      }
+    },
+    {
+      "code": "437730",
+      "name": "삼현",
+      "market": "KOSDAQ",
+      "sector": "자동차부품",
+      "price": 71600,
+      "priceText": "71,600",
+      "changeRate": 18.35,
+      "grade": "A",
+      "reason": "대규모 수주/공급계약 확인 · 거래량 20일 평균 대비 2.73배 · 시간외 18.51%",
+      "material": "[공시] (주)삼현 (정정)단일판매ㆍ공급계약체결(자율공시)",
+      "materialUrl": "https://m.stock.naver.com/domestic/stock/437730/disclosure",
+      "technicalPosition": "완전 정배열 (상승 추세) · RSI 75.62 · 거래량 2.73배",
+      "scenario": "1차 저항 74,800원 (+4.5%) / 2차 80,784원 (+12.8%)",
+      "supportPrice": 62480,
+      "resistancePrice": 74800,
+      "stopLossPrice": 62629,
+      "judgment": "추격매수 자제 — 눌림목 지지 확인 후 대응",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/437730/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/437730/total",
+        "daum": "https://finance.daum.net/quotes/A437730",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      }
+    },
+    {
+      "code": "042510",
+      "name": "라온시큐어",
+      "market": "KOSDAQ",
+      "sector": "소프트웨어",
+      "price": 21600,
+      "priceText": "21,600",
+      "changeRate": 14.47,
+      "grade": "B",
+      "reason": "실적 서프라이즈/어닝 확인 · 외국인 순매수(+288,324주) · 기관 순매수(+22,463주) · 거래량 20일 평균 대비 1.59배",
+      "material": "[뉴스] 폭락장서 역주행한 보안株…해킹 테마 넘어 실적주 될까",
+      "materialUrl": "https://n.news.naver.com/mnews/article/018/0006417023",
+      "technicalPosition": "완전 정배열 (상승 추세) · RSI 68.17 · 거래량 1.59배",
+      "scenario": "1차 저항 22,450원 (+3.9%) / 2차 24,246원 (+12.3%)",
+      "supportPrice": 18920,
+      "resistancePrice": 22450,
+      "stopLossPrice": 18293,
+      "judgment": "재료 지속성 및 외국인·기관 수급 추가 확인 필요",
+      "links": {
+        "naver": "https://stock.naver.com/domestic/stock/042510/total",
+        "naverMobile": "https://m.stock.naver.com/domestic/stock/042510/total",
+        "daum": "https://finance.daum.net/quotes/A042510",
+        "dart": "https://dart.fss.or.kr/dsab007/main.do?option=corp",
+        "kind": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
+      }
+    }
+  ],
+  "section7_mustCheck": [
+    "시장 주도 테마: 반도체 · HBM (평균 +5.33%) 중심 수혜주와 단순 테마주 구분",
+    "거래대금 최상위 종목: SK하이닉스(2조 5,992억원, +7.57%) 수급 지속성 점검",
+    "20% 이상 급등주 26건 중 D등급(원인 미확인/고위험) 15건 — 추격매수 및 익일 갭락 주의",
+    "해외 핵심 변수: 필라델피아 반도체 (SOX) +4.69% (반도체 투자심리 우호) / 리스크: KRX 공식 알림(2026/11/27): 코스닥시장 매수사이드카(프로그램매매 매수호가...",
+    "실시간 시세 안내: 정확한 호가·상한가 잔량 및 체결은 증권사 HTS/MTS 및 DART·KIND 원문으로 최종 검증"
+  ],
+  "markdown": "# K-STOCK MASTER DAILY REPORT (12:00 장중 주도주·거래대금 보고서)\n- 작성 기준 시각(KST): 2026. 11. 30. 오후 12:00:11\n- 원칙 안내: 본 보고서는 [확인된 사실]과 [분석]/[전망]을 구분하며, 매수 권유가 아닌 객관적 투자판단 참고자료입니다.\n\n## [1] 오늘의 글로벌 시장\n- **미국 다우존스**: 50,774.94 pt (+1.18%) | 대형가치주·금융·산업재 업종에 상승 영향 ([출처](https://m.stock.naver.com/worldstock/index/.DJI/total))\n- **S&P 500**: 7,297.49 pt (+1.6%) | 코스피 대형주·글로벌 경기민감 업종에 상승 영향 ([출처](https://m.stock.naver.com/worldstock/index/.INX/total))\n- **미국 나스닥**: 24,129.5 pt (+2.31%) | 코스닥·AI·성장주 투자심리 개선 우호적 ([출처](https://m.stock.naver.com/worldstock/index/.IXIC/total))\n- **필라델피아 반도체 (SOX)**: 9,186.71 pt (+4.69%) | 국내 반도체·HBM·소부장 대형주 강세 우호적 ([출처](https://m.stock.naver.com/worldstock/index/.SOX/total))\n- **나스닥100 선물**: 26,950.75 pt (+0.53%) | 기술주 방향성 탐색 (상승) ([출처](https://finance.yahoo.com/quote/NQ%3DF))\n- **S&P500 선물**: 7,347.75 pt (+1.29%) | 코스피 시가 방향성 업종에 상승 영향 ([출처](https://finance.yahoo.com/quote/ES%3DF))\n- **코스피200 선물/야간선물**: 788.25 pt (+4.11%) | 코스피 갭 상승 개장 가능성 (+4.11%) ([출처](https://m.stock.naver.com/domestic/index/FUT/total))\n- **달러인덱스 (DXY)**: 104.17 pt (-0.15%) | 환율 안정권 (수급 중립) ([출처](https://finance.yahoo.com/quote/DX-Y.NYB))\n- **원/달러 환율**: 1,334.7 원 (-0.21%) | 환율 안정권 (수급 중립) ([출처](https://m.stock.naver.com/marketindex/exchange/FX_USDKRW))\n- **일본 닛케이 225**: 59,465.29 pt (+1.28%) | 일본 증시 강세 → 아시아 위험선호 동조화 ([출처](https://m.stock.naver.com/worldstock/index/.N225/total))\n- **중국 상해종합**: 3,612.76 pt (+0.17%) | 중국 증시 보합권 ([출처](https://m.stock.naver.com/worldstock/index/.SSEC/total))\n- **미국 10년물 국채금리**: 4.94 % (+0.49%) | 미 10년 금리 변동 제한적 (중립) ([출처](https://finance.yahoo.com/quote/%5ETNX))\n- **미국 30년물 국채금리**: 5.33 % (+0.41%) | 미 30년 장기금리 안정 흐름 ([출처](https://finance.yahoo.com/quote/%5ETYX))\n- **미국 5년물 국채금리**: 4.75 % (+0.96%) | 단·중기 금리 안정권 ([출처](https://finance.yahoo.com/quote/%5EFVX))\n- **미국 3개월 국채금리**: 4.15 % (+0.75%) | 단·중기 금리 안정권 ([출처](https://finance.yahoo.com/quote/%5EIRX))\n- **한국 국고채 3년물 금리**: 데이터 없음 (-) | 데이터 조회 불가 — 원문 사이트 직접 확인 필요 ([출처](https://finance.naver.com/marketindex/interestDetail.naver?marketindexCd=IRR_GOVT03Y))\n- **한국 국고채 10년물 금리**: 데이터 없음 (-) | 데이터 조회 불가 — 원문 사이트 직접 확인 필요 ([출처](https://finance.naver.com/marketindex/interestDetail.naver?marketindexCd=IRR_GOVT10Y))\n- **국제 금 (COMEX)**: 3,689.7 USD/oz (+1.05%) | 귀금속 보합 흐름 ([출처](https://finance.yahoo.com/quote/GC%3DF))\n- **국제 은 (COMEX)**: 44.22 USD/oz (+2.49%) | 귀금속 강세 → 안전자산 선호 및 금·자원 관련주 주목 ([출처](https://finance.yahoo.com/quote/SI%3DF))\n- **WTI 원유**: 83.5 USD/bbl (+4.15%) | 국제유가 급등 → 정유·에너지·조선 강세 요인, 항공·인플레 부담 ([출처](https://finance.yahoo.com/quote/CL%3DF))\n- **브렌트유**: 91.1 USD/bbl (+1.94%) | 유가 안정 흐름 ([출처](https://finance.yahoo.com/quote/BZ%3DF))\n- **국제 구리**: 5.6 USD/lb (-0.49%) | 산업금속 보합권 ([출처](https://finance.yahoo.com/quote/HG%3DF))\n\n## [2] 오늘 국내 증시 전망\n- **긍정 요인**: 필라델피아 반도체 (SOX) +4.69% (반도체 투자심리 우호) / 미국 나스닥 +2.31% (미 기술주 강세) / 나스닥100 선물 +0.53% (나스닥 선물 강세) / 코스피200 선물/야간선물 +4.11% (코스피 야간/선물 강세) / WTI 원유 +4.15% (국제유가 상승) / KRX 공식(2026-11-30 기준) 코스피 외국인 +11,675억·기관 +2,190억 동반 순매수\n- **부정 요인**: KRX 공식 알림(2026/11/27): 코스닥시장 매수사이드카(프로그램매매 매수호가...\n- **강세 예상 업종**: 반도체 · HBM, AI 소부장, AI · 소프트웨어, 코스닥 성장주, IT·AI, 코스피 대형주, 정유·에너지, 조선\n- **약세 주의 업종**: 단기 급등 과열 및 거래량 급감 종목\n\n## [3] 장전·장중 급등 후보 (근거 검증)\n> ETF·ETN 제외 · 거래대금·공시/뉴스·수급·위험 필터를 통과한 상위 10개 개별 종목입니다.\n| 순위 | 종목명 | 현재가 | 등락률 | 거래대금 | 핵심 이슈 | 상승 근거 | 예상 시나리오 | 위험요인 | 등급 |\n|---|---|---|---|---|---|---|---|---|---|\n| 1 | KH바텍(060720) | 16,790원 | 21.32% | 1,201억원 | [뉴스] '젠슨 황 귀환'에 코스피 5천 탈환…나스닥 6.5%↑, 엔비디아  | 글로벌 협력/투자 유치 확인 · 외국인 순매수(+15,937주) · 거래량 20일 평균 대비 7.28배 | 1차 저항 17,600원 (+4.8%) / 2차 19,008원 (+13.2%) | 당일 +21.32% 단기 급등 (추격매수 주의) / RSI 80.99 과 | B |\n| 2 | 지니언스(263860) | 48,150원 | 17.58% | 1,597억원 | [뉴스] 폭락장서 역주행한 보안株…해킹 테마 넘어 실적주 될까 | 실적 서프라이즈/어닝 확인 · 외국인 순매수(+26,424주) · 기관 순매수(+49,021주) | 1차 저항 48,600원 (+0.9%) / 2차 52,488원 (+9%) | 당일 +17.58% 단기 급등 (추격매수 주의) / RSI 75.1 과매 | B |\n| 3 | 삼성전자(005930) | 186,000원 | 3.85% | 1조 4,871억원 | [뉴스] 메타 AI안경, 국내 출시 두 달 만에 리콜 | 신사업/신기술/임상·특허 확인 · 외국인 순매수(+2,554,942주) · 기관 순매수(+495,416주) · 시간외 3.74% | 1차 저항 193,650원 (+4.1%) / 2차 211,188원 (+13.5%) | 지지선(183,170원) 이탈 시 단기 조정 위험 | B |\n| 4 | 삼현(437730) | 71,600원 | 18.35% | 1,264억원 | [공시] (주)삼현 (정정)단일판매ㆍ공급계약체결(자율공시) | 대규모 수주/공급계약 확인 · 거래량 20일 평균 대비 2.73배 · 시간외 18.51% | 1차 저항 74,800원 (+4.5%) / 2차 80,784원 (+12.8%) | 당일 +18.35% 단기 급등 (추격매수 주의) / RSI 75.62 과 | A |\n| 5 | 라온시큐어(042510) | 21,600원 | 14.47% | 620억원 | [뉴스] 폭락장서 역주행한 보안株…해킹 테마 넘어 실적주 될까 | 실적 서프라이즈/어닝 확인 · 외국인 순매수(+288,324주) · 기관 순매수(+22,463주) · 거래량 20일 평균 대비 1.59배 | 1차 저항 22,450원 (+3.9%) / 2차 24,246원 (+12.3%) | 지지선(18,920원) 이탈 시 단기 조정 위험 | B |\n| 6 | 레인보우로보틱스(277810) | 579,000원 | 9.04% | 1,209억원 | [뉴스] '증안펀드 증액' 코스피 3.4% 급등…외국인 8800억 '사자'[ | 테마/수급 이슈 확인 · 외국인 순매수(+10,552주) · 기관 순매수(+66,420주) · 시간외 8.85% | 1차 저항 583,000원 (+0.7%) / 2차 629,640원 (+8.7%) | RSI 75.72 과매수 구간 | C |\n| 7 | 주성엔지니어링(036930) | 164,800원 | 5.04% | 2,147억원 | [뉴스] '증안펀드 증액' 코스피 3.4% 급등…외국인 8800억 '사자'[ | 테마/수급 이슈 확인 · 외국인 순매수(+321,359주) · 기관 순매수(+137,274주) | 1차 저항 180,129원 (+9.3%) / 2차 189,328원 (+14.9%) | 지지선(153,150원) 이탈 시 단기 조정 위험 | C |\n| 8 | 삼성전기(009150) | 887,000원 | 8.04% | 4,596억원 | [뉴스] '증안펀드 증액' 코스피 3.4% 급등…외국인 8800억 '사자'[ | 테마/수급 이슈 확인 · 외국인 순매수(+50,146주) · 기관 순매수(+19,253주) · 시간외 8.04% | 1차 저항 1,071,294원 (+20.8%) / 2차 1,197,767원 (+35%) | 지지선(865,600원) 이탈 시 단기 조정 위험 | C |\n| 9 | 아톤(158430) | 6,630원 | 27.26% | 491억원 | [뉴스] 투자정책 없는 아톤, 투자손실 22억…책임은 '더 위' | 정부 정책/국책사업 확인 · 기관 순매수(+2,721주) · 거래량 20일 평균 대비 8.82배 | 1차 저항 6,811원 (+2.7%) / 2차 7,240원 (+9.2%) | 당일 +27.26% 단기 급등 (추격매수 주의) / RSI 72.45 과 | B |\n| 10 | 엑스게이트(356680) | 17,460원 | 22.35% | 1,324억원 | [뉴스] 끊이지 않는 해킹 소식…보안주 강세 | 테마/수급 이슈 확인 · 외국인 순매수(+176,561주) · 거래량 20일 평균 대비 6.18배 | 1차 저항 17,924원 (+2.7%) / 2차 19,383원 (+11%) | 당일 +22.35% 단기 급등 (추격매수 주의) | C |\n\n## [4] 전일/당일 20% 이상 급등 종목 분석 (총 26종목)\n| 종목명 | 등락률 | 거래대금 | 등급 | 상승 원인 | 위험요인 |\n|---|---|---|---|---|---|\n| 아톤(158430) | +27.26% | 491억원 | B | [뉴스] 투자정책 없는 아톤, 투자손실 22억…책임은 '더 위' | 당일 +27.26% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 조아제약(034940) | +29.94% | 3억원 | B | [뉴스] 조아제약, 3분기 별도 기준 영업이익 흑자 전환…\"실적 개선 가시화\" | 당일 +29.94% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 엑스게이트(356680) | +22.35% | 1,324억원 | C | [뉴스] 끊이지 않는 해킹 소식…보안주 강세 | 당일 +22.35% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| KH바텍(060720) | +21.32% | 1,201억원 | C | [뉴스] [기업이슈] '반도체 깐부' 젠슨 황 복귀에 반도체주 급등 | 당일 +21.32% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 아이씨티케이(456010) | +29.97% | 321억원 | C | [뉴스] [서울데이터랩] 코스닥, 장 초반 720선 중반 강세…로봇·2차전지 오르... | 당일 +29.97% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 씨메스로보틱스(475400) | +29.98% | 89.9억원 | C | [뉴스] 삼성 휴머노이드 예고편에 코스닥 ‘들썩’ | 당일 +29.98% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 인디에프(014990) | +29.88% | 53.4억원 | C | [뉴스] 김정은 방중 소식에 남북경협주 동반 강세…인디에프 26%대 급등 [종목... | 당일 +29.88% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 좋은사람들(033340) | +20.9% | 38.5억원 | C | [뉴스] 北·美 정상회담 기대감 식었나…남북경협주 일제히↓ | 당일 +20.9% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 파인텍(131760) | +29.91% | 3.54억원 | C | [뉴스] [이 시각 시황] 젠슨 황발 뉴욕증시 훈풍…코스피 5%대 급등, 반도체·... | 당일 +29.91% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 인탑스(049070) | +29.94% | 3.35억원 | C | [뉴스] [서울데이터랩] 코스닥, 장 초반 720선 중반 강세…로봇·2차전지 오르... | 당일 +29.94% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 한국첨단소재(062970) | +29.83% | 84.5억원 | D | 상승 원인 미확인 (최근 공시·검증 뉴스에서 직접적 재료 미발견) | 당일 +29.83% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 한성기업(003680) | +29.86% | 16.7억원 | D | [뉴스] 코스피, 증안펀드 기대감에 3%대 강세…3거래일 연속 상승 | 당일 +29.86% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 엔피케이(048830) | +27.55% | 14.8억원 | D | [뉴스] '시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력 상장사... | 당일 +27.55% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 예선테크(250930) | +29.99% | 12.8억원 | D | [뉴스] 상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝' | 당일 +29.99% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 형지엘리트(093240) | +29.97% | 12.5억원 | D | [뉴스] 코스피, 증안펀드 기대감에 3%대 강세…3거래일 연속 상승 | 당일 +29.97% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 베셀(177350) | +26.23% | 6.76억원 | D | [뉴스] '시총 미달' 최대 65개사 회생 길 열린다 …관리종목 해제 유력 상장사... | 당일 +26.23% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 뉴보텍(060260) | +29.92% | 6.1억원 | D | [뉴스] “코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다” | 당일 +29.92% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 에스앤더블류(103230) | +29.97% | 3.33억원 | D | [뉴스] 상폐 위기라더니 '대반전'…무더기 상한가에 개미들 '깜짝' | 당일 +29.97% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 국영지앤엠(006050) | +29.9% | 3.19억원 | D | [뉴스] “코스피 30억·코스닥 10억 이상 이익 내면 상장폐지 벗어난다” | 당일 +29.9% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 퀀텀레일(070300) | +29.79% | 2.25억원 | D | [뉴스] '퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목NOW] | 당일 +29.79% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 웹스(196700) | +29.94% | 2.15억원 | D | [뉴스] '퇴출 위기' 관리종목 줄줄이 상한가…상폐 요건 완화 기대 [종목NOW] | 당일 +29.94% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| SG글로벌(001380) | +29.94% | 1.99억원 | D | [뉴스] 코스피, 증안펀드 기대감에 3%대 강세…3거래일 연속 상승 | 당일 +29.94% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 에이전트AI(060900) | +29.98% | 1.85억원 | D | [뉴스] 가을 아이폰 공식 깬 애플...내년 초 갤럭시와 격돌 | 당일 +29.98% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 세림B&G(340440) | +30% | 1.38억원 | D | [공시] (주)세림비앤지 수시공시의무관련사항(공정공시)(주주가치 제고를 위한 중장기 배당정 | 당일 +30% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n| 엘디티(096870) | +29.97% | 1.35억원 | D | [뉴스] [특징주] 거래소 시총 미달 상폐 기준 완화에…관리종목 급등 | 당일 +29.97% 급등에 따른 익일 시초가 차익실현 매물 출회 위험 |\n\n## [5] 오늘의 핵심 이슈 및 주요 테마\n- **반도체 · HBM**: 평균 +5.33% (주도: 뉴로모픽 반도체 6.37%)\n- **바이오 · 제약**: 평균 +4.68% (주도: 바이오인식(생체인식) 4.68%)\n- **AI · 인공지능**: 평균 +4.59% (주도: 피지컬 AI/휴머노이드 로봇 5.83%)\n- **로봇 · 자동화**: 평균 +4.31% (주도: 피지컬 AI/휴머노이드 로봇 5.83%)\n- **데이터센터 · 전력기기**: 평균 +4.27% (주도: 전선 7%)\n- **원전 · 에너지**: 평균 +3.98% (주도: 원자력발전소 해체 5.57%)\n\n### 한국거래소(KRX) 공식 현황 ([원문](https://www.krx.co.kr/main/main.jsp))\n- **KRX 공식 지수**: Korea Value-up 2,479.35(+3.88%) · KOSPI 5,110.85(+3.97%) · KOSPI 200 790.80(+4.26%) · KOSDAQ 733.97(+3.52%) · KOSDAQ 150 1,240.31(+3.51%) · KRX 300 3,459.80(+4.23%)\n- **상장 현황**: 총 2,771사 (코스피 828 · 코스닥 1835 · 코넥스 108) / 총 시가총액 4,616조원\n- **코스피 투자자별 순매수 (2026-11-30 기준, 억원)**: 기관 +2,190 · 외국인 +11,675 · 개인 -17,915\n- [KRX 보도자료] (2026/11/30) [한국거래소, 상장폐지 관련 규정 개정안 예고](https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116057)\n- [KRX 보도자료] (2026/11/27) [한국거래소, 부산 여성가장 지원 키트제작 봉...](https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116056)\n- [KRX 보도자료] (2026/11/27) [IBK, 미래에셋, 한국투자신탁운용 ETF ...](https://open.krx.co.kr/contents/OPN/05/05000000/OPN05000000.jsp#fe3647848b826aa1ddee224c4b5526f4=1&view=261116055)\n\n## [6] 오늘의 최종 관심 종목 (최대 5종목)\n### KH바텍 (060720 · KOSDAQ · B등급)\n- 현재 주가: 16,790원 (+21.32%)\n- 선정 이유: 글로벌 협력/투자 유치 확인 · 외국인 순매수(+15,937주) · 거래량 20일 평균 대비 7.28배\n- 주요 재료: [뉴스] '젠슨 황 귀환'에 코스피 5천 탈환…나스닥 6.5%↑, 엔비디아 30%대 폭...\n- 기술적 위치: 완전 정배열 (상승 추세) · RSI 80.99 · 거래량 7.28배\n- 상승 시나리오: 1차 저항 17,600원 (+4.8%) / 2차 19,008원 (+13.2%)\n- 핵심 가격: 지지 16,538원 / 저항 17,600원 / 손절·위험관리 15,089원\n- 투자 판단: 추격매수 자제 — 눌림목 지지 확인 후 대응\n- 원문 확인: [네이버 증권](https://stock.naver.com/domestic/stock/060720/total) · [다음 금융](https://finance.daum.net/quotes/A060720)\n### 지니언스 (263860 · KOSDAQ · B등급)\n- 현재 주가: 48,150원 (+17.58%)\n- 선정 이유: 실적 서프라이즈/어닝 확인 · 외국인 순매수(+26,424주) · 기관 순매수(+49,021주)\n- 주요 재료: [뉴스] 폭락장서 역주행한 보안株…해킹 테마 넘어 실적주 될까\n- 기술적 위치: 완전 정배열 (상승 추세) · RSI 75.1 · 거래량 1배\n- 상승 시나리오: 1차 저항 48,600원 (+0.9%) / 2차 52,488원 (+9%)\n- 핵심 가격: 지지 41,070원 / 저항 48,600원 / 손절·위험관리 40,607원\n- 투자 판단: 추격매수 자제 — 눌림목 지지 확인 후 대응\n- 원문 확인: [네이버 증권](https://stock.naver.com/domestic/stock/263860/total) · [다음 금융](https://finance.daum.net/quotes/A263860)\n### 삼성전자 (005930 · KOSPI · B등급)\n- 현재 주가: 186,000원 (+3.85%)\n- 선정 이유: 신사업/신기술/임상·특허 확인 · 외국인 순매수(+2,554,942주) · 기관 순매수(+495,416주) · 시간외 3.74%\n- 주요 재료: [뉴스] 메타 AI안경, 국내 출시 두 달 만에 리콜\n- 기술적 위치: 완전 역배열 (하락 추세) · RSI 43 · 거래량 0.44배\n- 상승 시나리오: 1차 저항 193,650원 (+4.1%) / 2차 211,188원 (+13.5%)\n- 핵심 가격: 지지 183,170원 / 저항 193,650원 / 손절·위험관리 177,320원\n- 투자 판단: 재료 지속성 및 외국인·기관 수급 추가 확인 필요\n- 원문 확인: [네이버 증권](https://stock.naver.com/domestic/stock/005930/total) · [다음 금융](https://finance.daum.net/quotes/A005930)\n### 삼현 (437730 · KOSDAQ · A등급)\n- 현재 주가: 71,600원 (+18.35%)\n- 선정 이유: 대규모 수주/공급계약 확인 · 거래량 20일 평균 대비 2.73배 · 시간외 18.51%\n- 주요 재료: [공시] (주)삼현 (정정)단일판매ㆍ공급계약체결(자율공시)\n- 기술적 위치: 완전 정배열 (상승 추세) · RSI 75.62 · 거래량 2.73배\n- 상승 시나리오: 1차 저항 74,800원 (+4.5%) / 2차 80,784원 (+12.8%)\n- 핵심 가격: 지지 62,480원 / 저항 74,800원 / 손절·위험관리 62,629원\n- 투자 판단: 추격매수 자제 — 눌림목 지지 확인 후 대응\n- 원문 확인: [네이버 증권](https://stock.naver.com/domestic/stock/437730/total) · [다음 금융](https://finance.daum.net/quotes/A437730)\n### 라온시큐어 (042510 · KOSDAQ · B등급)\n- 현재 주가: 21,600원 (+14.47%)\n- 선정 이유: 실적 서프라이즈/어닝 확인 · 외국인 순매수(+288,324주) · 기관 순매수(+22,463주) · 거래량 20일 평균 대비 1.59배\n- 주요 재료: [뉴스] 폭락장서 역주행한 보안株…해킹 테마 넘어 실적주 될까\n- 기술적 위치: 완전 정배열 (상승 추세) · RSI 68.17 · 거래량 1.59배\n- 상승 시나리오: 1차 저항 22,450원 (+3.9%) / 2차 24,246원 (+12.3%)\n- 핵심 가격: 지지 18,920원 / 저항 22,450원 / 손절·위험관리 18,293원\n- 투자 판단: 재료 지속성 및 외국인·기관 수급 추가 확인 필요\n- 원문 확인: [네이버 증권](https://stock.naver.com/domestic/stock/042510/total) · [다음 금융](https://finance.daum.net/quotes/A042510)\n\n## [7] 오늘 반드시 확인해야 할 사항\n1. 시장 주도 테마: 반도체 · HBM (평균 +5.33%) 중심 수혜주와 단순 테마주 구분\n2. 거래대금 최상위 종목: SK하이닉스(2조 5,992억원, +7.57%) 수급 지속성 점검\n3. 20% 이상 급등주 26건 중 D등급(원인 미확인/고위험) 15건 — 추격매수 및 익일 갭락 주의\n4. 해외 핵심 변수: 필라델피아 반도체 (SOX) +4.69% (반도체 투자심리 우호) / 리스크: KRX 공식 알림(2026/11/27): 코스닥시장 매수사이드카(프로그램매매 매수호가...\n5. 실시간 시세 안내: 정확한 호가·상한가 잔량 및 체결은 증권사 HTS/MTS 및 DART·KIND 원문으로 최종 검증"
+}

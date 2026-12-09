@@ -1,0 +1,699 @@
+{
+  "lastSnapshot": {
+    "capturedAt": "2026-12-09T00:03:33.685Z",
+    "capturedAtKst": "2026-12-09 09:03:33 KST",
+    "timeLabel": "장중 16:07 (선물 20분 지연)",
+    "optionsAvailable": false,
+    "todayCall": null,
+    "todayPut": null,
+    "todayFut": -6238.3,
+    "todayFutContracts": -2917,
+    "todayKospiForeign": -881,
+    "strategyCode": "STRONG_BEAR",
+    "strategyLabel": "강한 하방 베팅 (선물·현물 동반 매도)",
+    "kpi200Price": 810.71,
+    "futPrice": 820.75
+  },
+  "changeLog": [
+    {
+      "id": "opt_1796774613685",
+      "detectedAt": "2026-12-09T00:03:33.685Z",
+      "detectedAtKst": "2026-12-09 09:03:33 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "코스피 현물 +9659.5억 변화 (현재 -881억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 0,
+        "futContracts": 0,
+        "kospi": 9659.5
+      },
+      "prevStrategy": "강한 하방 베팅 (선물·현물 동반 매도)",
+      "newStrategy": "강한 하방 베팅 (선물·현물 동반 매도)"
+    },
+    {
+      "id": "opt_1796770058158",
+      "detectedAt": "2026-12-08T22:47:38.158Z",
+      "detectedAtKst": "2026-12-09 07:47:38 KST",
+      "severity": "ALERT",
+      "type": "STRATEGY_SHIFT",
+      "summary": "포지션 전환: [완만한 상방 우위 (선물 순매수)] → [강한 하방 베팅 (선물·현물 동반 매도)] · 외국인 선물 -3,490계약 / -7514.4억 변화 (현재 -2,917계약 (-6238.3억)) · 코스피 현물 -17379.5억 변화 (현재 -10540.5억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -7514.4,
+        "futContracts": -3490,
+        "kospi": -17379.5
+      },
+      "prevStrategy": "완만한 상방 우위 (선물 순매수)",
+      "newStrategy": "강한 하방 베팅 (선물·현물 동반 매도)"
+    },
+    {
+      "id": "opt_1796350383551",
+      "detectedAt": "2026-12-04T02:13:03.551Z",
+      "detectedAtKst": "2026-12-04 11:13:03 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +50계약 / +110.5억 변화 (현재 +573계약 (+1276.1억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 110.5,
+        "futContracts": 50,
+        "kospi": -226.3
+      },
+      "prevStrategy": "완만한 상방 우위 (선물 순매수)",
+      "newStrategy": "완만한 상방 우위 (선물 순매수)"
+    },
+    {
+      "id": "opt_1796350326041",
+      "detectedAt": "2026-12-04T02:12:06.041Z",
+      "detectedAtKst": "2026-12-04 11:12:06 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +81계약 / +178.9억 변화 (현재 +523계약 (+1165.6억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 178.9,
+        "futContracts": 81,
+        "kospi": 0
+      },
+      "prevStrategy": "완만한 상방 우위 (선물 순매수)",
+      "newStrategy": "완만한 상방 우위 (선물 순매수)"
+    },
+    {
+      "id": "opt_1796350267537",
+      "detectedAt": "2026-12-04T02:11:07.537Z",
+      "detectedAtKst": "2026-12-04 11:11:07 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +55계약 / +121.4억 변화 (현재 +442계약 (+986.7억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 121.4,
+        "futContracts": 55,
+        "kospi": -44.5
+      },
+      "prevStrategy": "완만한 상방 우위 (선물 순매수)",
+      "newStrategy": "완만한 상방 우위 (선물 순매수)"
+    },
+    {
+      "id": "opt_1796350118244",
+      "detectedAt": "2026-12-04T02:08:38.244Z",
+      "detectedAtKst": "2026-12-04 11:08:38 KST",
+      "severity": "ALERT",
+      "type": "STRATEGY_SHIFT",
+      "summary": "포지션 전환: [강한 상방 베팅 (선물·현물 동반 매수)] → [완만한 상방 우위 (선물 순매수)] · 외국인 선물 -683계약 / -1225.1억 변화 (현재 +387계약 (+865.3억)) · 코스피 현물 +486.2억 변화 (현재 +7109.8억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -1225.1,
+        "futContracts": -683,
+        "kospi": 486.2
+      },
+      "prevStrategy": "강한 상방 베팅 (선물·현물 동반 매수)",
+      "newStrategy": "완만한 상방 우위 (선물 순매수)"
+    },
+    {
+      "id": "opt_1796339555714",
+      "detectedAt": "2026-12-03T23:12:35.714Z",
+      "detectedAtKst": "2026-12-04 08:12:35 KST",
+      "severity": "ALERT",
+      "type": "STRATEGY_SHIFT",
+      "summary": "포지션 전환: [완만한 상방 우위 (선물 순매수)] → [강한 상방 베팅 (선물·현물 동반 매수)] · 외국인 선물 +808계약 / +1557.2억 변화 (현재 +1,070계약 (+2090.4억)) · 코스피 현물 +5752.5억 변화 (현재 +6623.6억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 1557.2,
+        "futContracts": 808,
+        "kospi": 5752.5
+      },
+      "prevStrategy": "완만한 상방 우위 (선물 순매수)",
+      "newStrategy": "강한 상방 베팅 (선물·현물 동반 매수)"
+    },
+    {
+      "id": "opt_1796085606836",
+      "detectedAt": "2026-12-01T00:40:06.836Z",
+      "detectedAtKst": "2026-12-01 09:40:06 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +188계약 / +383.1억 변화 (현재 +262계약 (+533.2억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 383.1,
+        "futContracts": 188,
+        "kospi": 4.4
+      },
+      "prevStrategy": "완만한 상방 우위 (선물 순매수)",
+      "newStrategy": "완만한 상방 우위 (선물 순매수)"
+    },
+    {
+      "id": "opt_1796085456368",
+      "detectedAt": "2026-12-01T00:37:36.368Z",
+      "detectedAtKst": "2026-12-01 09:37:36 KST",
+      "severity": "ALERT",
+      "type": "STRATEGY_SHIFT",
+      "summary": "포지션 전환: [중립 · 방향성 탐색] → [완만한 상방 우위 (선물 순매수)] · 외국인 선물 +88계약 / +180.6억 변화 (현재 +74계약 (+150.1억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 180.6,
+        "futContracts": 88,
+        "kospi": 44
+      },
+      "prevStrategy": "중립 · 방향성 탐색",
+      "newStrategy": "완만한 상방 우위 (선물 순매수)"
+    },
+    {
+      "id": "opt_1796085414136",
+      "detectedAt": "2026-12-01T00:36:54.135Z",
+      "detectedAtKst": "2026-12-01 09:36:54 KST",
+      "severity": "ALERT",
+      "type": "STRATEGY_SHIFT",
+      "summary": "포지션 전환: [현·선물 엇갈림 (현물 매수 · 선물 헤지)] → [중립 · 방향성 탐색] · 외국인 선물 +212계약 / +431.6억 변화 (현재 -14계약 (-30.5억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 431.6,
+        "futContracts": 212,
+        "kospi": -109.6
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "중립 · 방향성 탐색"
+    },
+    {
+      "id": "opt_1796083866547",
+      "detectedAt": "2026-12-01T00:11:06.547Z",
+      "detectedAtKst": "2026-12-01 09:11:06 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +72계약 / +147.1억 변화 (현재 -226계약 (-462.1억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 147.1,
+        "futContracts": 72,
+        "kospi": -198.1
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796083776290",
+      "detectedAt": "2026-12-01T00:09:36.289Z",
+      "detectedAtKst": "2026-12-01 09:09:36 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -66계약 / -135억 변화 (현재 -298계약 (-609.2억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -135,
+        "futContracts": -66,
+        "kospi": 0
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796083719682",
+      "detectedAt": "2026-12-01T00:08:39.681Z",
+      "detectedAtKst": "2026-12-01 09:08:39 KST",
+      "severity": "ALERT",
+      "type": "STRATEGY_SHIFT",
+      "summary": "포지션 전환: [강한 하방 경계 / 헤지 (선물 대량 순매도)] → [현·선물 엇갈림 (현물 매수 · 선물 헤지)] · 외국인 선물 +6,439계약 / +12911.9억 변화 (현재 -232계약 (-474.2억)) · 코스피 현물 -28583.2억 변화 (현재 +1130.4억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 12911.9,
+        "futContracts": 6439,
+        "kospi": -28583.2
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796079127432",
+      "detectedAt": "2026-11-30T22:52:07.431Z",
+      "detectedAtKst": "2026-12-01 07:52:07 KST",
+      "severity": "ALERT",
+      "type": "STRATEGY_SHIFT",
+      "summary": "포지션 전환: [현·선물 엇갈림 (현물 매수 · 선물 헤지)] → [강한 하방 경계 / 헤지 (선물 대량 순매도)] · 외국인 선물 -6,290계약 / -12669.2억 변화 (현재 -6,671계약 (-13386.1억)) · 코스피 현물 +16441.6억 변화 (현재 +29713.6억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -12669.2,
+        "futContracts": -6290,
+        "kospi": 16441.6
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796012295084",
+      "detectedAt": "2026-11-30T04:18:15.084Z",
+      "detectedAtKst": "2026-11-30 13:18:15 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +60계약 / +119.7억 변화 (현재 -381계약 (-716.9억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 119.7,
+        "futContracts": 60,
+        "kospi": -35.5
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796012115271",
+      "detectedAt": "2026-11-30T04:15:15.271Z",
+      "detectedAtKst": "2026-11-30 13:15:15 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +64계약 / +127.6억 변화 (현재 -441계약 (-836.6억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 127.6,
+        "futContracts": 64,
+        "kospi": 93.5
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796011994341",
+      "detectedAt": "2026-11-30T04:13:14.341Z",
+      "detectedAtKst": "2026-11-30 13:13:14 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +89계약 / +177.1억 변화 (현재 -505계약 (-964.2억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 177.1,
+        "futContracts": 89,
+        "kospi": 69.3
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796011693322",
+      "detectedAt": "2026-11-30T04:08:13.322Z",
+      "detectedAtKst": "2026-11-30 13:08:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "코스피 현물 +353.5억 변화 (현재 +13144.7억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 29.9,
+        "futContracts": 15,
+        "kospi": 353.5
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796011513341",
+      "detectedAt": "2026-11-30T04:05:13.340Z",
+      "detectedAtKst": "2026-11-30 13:05:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +59계약 / +117.5억 변화 (현재 -609계약 (-1171.2억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 117.5,
+        "futContracts": 59,
+        "kospi": 237.7
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796011093341",
+      "detectedAt": "2026-11-30T03:58:13.341Z",
+      "detectedAtKst": "2026-11-30 12:58:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "코스피 현물 +251.3억 변화 (현재 +12553.5억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 49.6,
+        "futContracts": 25,
+        "kospi": 251.3
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796010875696",
+      "detectedAt": "2026-11-30T03:54:35.695Z",
+      "detectedAtKst": "2026-11-30 12:54:35 KST",
+      "severity": "ALERT",
+      "type": "STRATEGY_SHIFT",
+      "summary": "포지션 전환: [강한 하방 경계 / 헤지 (선물 대량 순매도)] → [현·선물 엇갈림 (현물 매수 · 선물 헤지)] · 외국인 선물 +699계약 / +1391억 변화 (현재 -693계약 (-1338.3억)) · 코스피 현물 +773.9억 변화 (현재 +12302.2억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 1391,
+        "futContracts": 699,
+        "kospi": 773.9
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796008633934",
+      "detectedAt": "2026-11-30T03:17:13.934Z",
+      "detectedAtKst": "2026-11-30 12:17:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "코스피 현물 +360.5억 변화 (현재 +11528.3억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 41.5,
+        "futContracts": 21,
+        "kospi": 360.5
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796008453332",
+      "detectedAt": "2026-11-30T03:14:13.331Z",
+      "detectedAtKst": "2026-11-30 12:14:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "코스피 현물 +347.6억 변화 (현재 +11167.8억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -45.7,
+        "futContracts": -23,
+        "kospi": 347.6
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796008393924",
+      "detectedAt": "2026-11-30T03:13:13.924Z",
+      "detectedAtKst": "2026-11-30 12:13:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +86계약 / +168.4억 변화 (현재 -1,390계약 (-2725.1억)) · 코스피 현물 +263.2억 변화 (현재 +10820.2억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 168.4,
+        "futContracts": 86,
+        "kospi": 263.2
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796008256589",
+      "detectedAt": "2026-11-30T03:10:56.588Z",
+      "detectedAtKst": "2026-11-30 12:10:56 KST",
+      "severity": "ALERT",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -416계약 / -819.3억 변화 (현재 -1,476계약 (-2893.5억)) · 코스피 현물 +1259억 변화 (현재 +10557억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -819.3,
+        "futContracts": -416,
+        "kospi": 1259
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796006413327",
+      "detectedAt": "2026-11-30T02:40:13.327Z",
+      "detectedAtKst": "2026-11-30 11:40:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +65계약 / +127.6억 변화 (현재 -1,060계약 (-2074.2억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 127.6,
+        "futContracts": 65,
+        "kospi": 175.5
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796006233319",
+      "detectedAt": "2026-11-30T02:37:13.318Z",
+      "detectedAtKst": "2026-11-30 11:37:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -67계약 / -131.4억 변화 (현재 -1,125계약 (-2201.8억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -131.4,
+        "futContracts": -67,
+        "kospi": 185.3
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796005814642",
+      "detectedAt": "2026-11-30T02:30:14.642Z",
+      "detectedAtKst": "2026-11-30 11:30:14 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -66계약 / -129.7억 변화 (현재 -1,058계약 (-2070.4억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -129.7,
+        "futContracts": -66,
+        "kospi": 0
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796005754445",
+      "detectedAt": "2026-11-30T02:29:14.444Z",
+      "detectedAtKst": "2026-11-30 11:29:14 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +57계약 / +112.1억 변화 (현재 -992계약 (-1940.7억)) · 코스피 현물 +296.2억 변화 (현재 +8937.2억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 112.1,
+        "futContracts": 57,
+        "kospi": 296.2
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796005334467",
+      "detectedAt": "2026-11-30T02:22:14.467Z",
+      "detectedAtKst": "2026-11-30 11:22:14 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -62계약 / -121.9억 변화 (현재 -1,049계약 (-2052.8억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -121.9,
+        "futContracts": -62,
+        "kospi": 188
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796004974724",
+      "detectedAt": "2026-11-30T02:16:14.724Z",
+      "detectedAtKst": "2026-11-30 11:16:14 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +62계약 / +122.1억 변화 (현재 -987계약 (-1930.9억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 122.1,
+        "futContracts": 62,
+        "kospi": 144.8
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796004734412",
+      "detectedAt": "2026-11-30T02:12:14.412Z",
+      "detectedAtKst": "2026-11-30 11:12:14 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -61계약 / -119.9억 변화 (현재 -1,049계약 (-2053억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -119.9,
+        "futContracts": -61,
+        "kospi": 87.4
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796004493890",
+      "detectedAt": "2026-11-30T02:08:13.890Z",
+      "detectedAtKst": "2026-11-30 11:08:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -63계약 / -123.8억 변화 (현재 -988계약 (-1933.1억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -123.8,
+        "futContracts": -63,
+        "kospi": 146.1
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796004374576",
+      "detectedAt": "2026-11-30T02:06:14.576Z",
+      "detectedAtKst": "2026-11-30 11:06:14 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -77계약 / -151.1억 변화 (현재 -925계약 (-1809.3억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -151.1,
+        "futContracts": -77,
+        "kospi": 20.2
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796004253327",
+      "detectedAt": "2026-11-30T02:04:13.326Z",
+      "detectedAtKst": "2026-11-30 11:04:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -53계약 / -104억 변화 (현재 -848계약 (-1658.2억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -104,
+        "futContracts": -53,
+        "kospi": 32.6
+      },
+      "prevStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796004193323",
+      "detectedAt": "2026-11-30T02:03:13.322Z",
+      "detectedAtKst": "2026-11-30 11:03:13 KST",
+      "severity": "ALERT",
+      "type": "STRATEGY_SHIFT",
+      "summary": "포지션 전환: [현·선물 엇갈림 (현물 매수 · 선물 헤지)] → [강한 하방 경계 / 헤지 (선물 대량 순매도)]",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -92.1,
+        "futContracts": -47,
+        "kospi": 25.7
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "강한 하방 경계 / 헤지 (선물 대량 순매도)"
+    },
+    {
+      "id": "opt_1796004073335",
+      "detectedAt": "2026-11-30T02:01:13.335Z",
+      "detectedAtKst": "2026-11-30 11:01:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -56계약 / -109.8억 변화 (현재 -748계약 (-1462.1억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -109.8,
+        "futContracts": -56,
+        "kospi": 89.9
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796003894894",
+      "detectedAt": "2026-11-30T01:58:14.894Z",
+      "detectedAtKst": "2026-11-30 10:58:14 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -51계약 / -100.2억 변화 (현재 -692계약 (-1352.3억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -100.2,
+        "futContracts": -51,
+        "kospi": 80.8
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796003833343",
+      "detectedAt": "2026-11-30T01:57:13.343Z",
+      "detectedAtKst": "2026-11-30 10:57:13 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -52계약 / -102.2억 변화 (현재 -641계약 (-1252.1억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -102.2,
+        "futContracts": -52,
+        "kospi": 218.4
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    },
+    {
+      "id": "opt_1796003534053",
+      "detectedAt": "2026-11-30T01:52:14.053Z",
+      "detectedAtKst": "2026-11-30 10:52:14 KST",
+      "severity": "UPDATE",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 -79계약 / -155.6억 변화 (현재 -589계약 (-1149.9억))",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": -155.6,
+        "futContracts": -79,
+        "kospi": 58.2
+      },
+      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
+      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
+    }
+  ]
+}

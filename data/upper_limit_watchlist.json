@@ -1,0 +1,565 @@
+{
+  "customCodes": [],
+  "recordedStocks": {
+    "103230": {
+      "code": "103230",
+      "name": "에스앤더블류",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "115180": {
+      "code": "115180",
+      "name": "큐리언트",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-27T01:49:50.079Z",
+      "manual": false
+    },
+    "129920": {
+      "code": "129920",
+      "name": "대성하이텍",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-24T02:07:27.390Z",
+      "manual": false
+    },
+    "131760": {
+      "code": "131760",
+      "name": "파인텍",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "134580": {
+      "code": "134580",
+      "name": "엔키AX",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T03:26:35.934Z",
+      "manual": false
+    },
+    "138360": {
+      "code": "138360",
+      "name": "앤로보틱스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-27T01:59:25.772Z",
+      "manual": false
+    },
+    "150900": {
+      "code": "150900",
+      "name": "파수AI",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-25T05:05:00.237Z",
+      "manual": false
+    },
+    "160190": {
+      "code": "160190",
+      "name": "하이젠알앤엠",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:11:58.244Z",
+      "manual": false
+    },
+    "179530": {
+      "code": "179530",
+      "name": "애드바이오텍",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:09:03.302Z",
+      "manual": false
+    },
+    "196300": {
+      "code": "196300",
+      "name": "HLB펩",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:10:28.254Z",
+      "manual": false
+    },
+    "196700": {
+      "code": "196700",
+      "name": "웹스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "208640": {
+      "code": "208640",
+      "name": "썸에이지",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T22:55:33.226Z",
+      "manual": false
+    },
+    "225190": {
+      "code": "225190",
+      "name": "LK삼양",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-26T00:10:54.297Z",
+      "manual": false
+    },
+    "226340": {
+      "code": "226340",
+      "name": "본느",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:09:03.338Z",
+      "manual": false
+    },
+    "250030": {
+      "code": "250030",
+      "name": "진코스텍",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-26T02:50:20.667Z",
+      "manual": false
+    },
+    "250930": {
+      "code": "250930",
+      "name": "예선테크",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T22:55:33.226Z",
+      "manual": false
+    },
+    "261780": {
+      "code": "261780",
+      "name": "아리바이오랩",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-26T01:57:00.017Z",
+      "manual": false
+    },
+    "271160": {
+      "code": "271160",
+      "name": "하나에어로",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-26T01:57:00.017Z",
+      "manual": false
+    },
+    "276730": {
+      "code": "276730",
+      "name": "한울앤제주",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:07:58.235Z",
+      "manual": false
+    },
+    "277070": {
+      "code": "277070",
+      "name": "린드먼아시아",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-25T05:49:52.606Z",
+      "manual": false
+    },
+    "290740": {
+      "code": "290740",
+      "name": "액트로",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-24T02:07:27.390Z",
+      "manual": false
+    },
+    "307950": {
+      "code": "307950",
+      "name": "현대오토에버",
+      "market": "KOSPI",
+      "addedAt": "2026-11-24T05:50:34.455Z",
+      "manual": false
+    },
+    "317830": {
+      "code": "317830",
+      "name": "에스피시스템스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-27T00:24:22.519Z",
+      "manual": false
+    },
+    "330730": {
+      "code": "330730",
+      "name": "스톤브릿지벤처스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-25T07:05:58.909Z",
+      "manual": false
+    },
+    "335870": {
+      "code": "335870",
+      "name": "윙스풋",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:43:37.160Z",
+      "manual": false
+    },
+    "340440": {
+      "code": "340440",
+      "name": "세림B&G",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "353190": {
+      "code": "353190",
+      "name": "휴럼",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T22:55:33.226Z",
+      "manual": false
+    },
+    "355390": {
+      "code": "355390",
+      "name": "크라우드웍스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-26T00:10:54.297Z",
+      "manual": false
+    },
+    "356680": {
+      "code": "356680",
+      "name": "엑스게이트",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T22:55:33.226Z",
+      "manual": false
+    },
+    "368600": {
+      "code": "368600",
+      "name": "아이씨에이치",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-24T06:06:13.093Z",
+      "manual": false
+    },
+    "373110": {
+      "code": "373110",
+      "name": "엑셀세라퓨틱스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-24T05:59:40.610Z",
+      "manual": false
+    },
+    "380550": {
+      "code": "380550",
+      "name": "뉴로핏",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-25T00:04:55.788Z",
+      "manual": false
+    },
+    "381620": {
+      "code": "381620",
+      "name": "제닉스로보틱스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:15:32.067Z",
+      "manual": false
+    },
+    "417010": {
+      "code": "417010",
+      "name": "나노팀",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-26T02:48:07.845Z",
+      "manual": false
+    },
+    "439960": {
+      "code": "439960",
+      "name": "코스모로보틱스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-27T01:49:50.078Z",
+      "manual": false
+    },
+    "448900": {
+      "code": "448900",
+      "name": "한국피아이엠",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-24T02:07:27.390Z",
+      "manual": false
+    },
+    "456010": {
+      "code": "456010",
+      "name": "아이씨티케이",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "456160": {
+      "code": "456160",
+      "name": "지투지바이오",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T01:31:17.449Z",
+      "manual": false
+    },
+    "457600": {
+      "code": "457600",
+      "name": "벡트로보틱스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T03:26:35.862Z",
+      "manual": false
+    },
+    "468670": {
+      "code": "468670",
+      "name": "브릴스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:19:58.427Z",
+      "manual": false
+    },
+    "471820": {
+      "code": "471820",
+      "name": "셀로맥스사이언스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-26T00:04:57.461Z",
+      "manual": false
+    },
+    "475400": {
+      "code": "475400",
+      "name": "씨메스로보틱스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "481070": {
+      "code": "481070",
+      "name": "에이유브랜즈",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-26T00:22:02.606Z",
+      "manual": false
+    },
+    "900100": {
+      "code": "900100",
+      "name": "파이온엑스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:15:32.067Z",
+      "manual": false
+    },
+    "033340": {
+      "code": "033340",
+      "name": "좋은사람들",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T22:55:33.226Z",
+      "manual": false
+    },
+    "060900": {
+      "code": "060900",
+      "name": "에이전트AI",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "093240": {
+      "code": "093240",
+      "name": "형지엘리트",
+      "market": "KOSPI",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "096870": {
+      "code": "096870",
+      "name": "엘디티",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "001380": {
+      "code": "001380",
+      "name": "SG글로벌",
+      "market": "KOSPI",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "049070": {
+      "code": "049070",
+      "name": "인탑스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "034940": {
+      "code": "034940",
+      "name": "조아제약",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "060260": {
+      "code": "060260",
+      "name": "뉴보텍",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "006050": {
+      "code": "006050",
+      "name": "국영지앤엠",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "014990": {
+      "code": "014990",
+      "name": "인디에프",
+      "market": "KOSPI",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "003680": {
+      "code": "003680",
+      "name": "한성기업",
+      "market": "KOSPI",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "062970": {
+      "code": "062970",
+      "name": "한국첨단소재",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-30T04:08:23.333Z",
+      "manual": false
+    },
+    "088280": {
+      "code": "088280",
+      "name": "쏘닉스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-27T01:49:50.079Z",
+      "manual": false
+    },
+    "070300": {
+      "code": "070300",
+      "name": "퀀텀레일",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-27T01:49:50.079Z",
+      "manual": false
+    },
+    "084670": {
+      "code": "084670",
+      "name": "동양고속",
+      "market": "KOSPI",
+      "addedAt": "2026-11-26T06:03:56.513Z",
+      "manual": false
+    },
+    "000650": {
+      "code": "000650",
+      "name": "천일고속",
+      "market": "KOSPI",
+      "addedAt": "2026-11-26T06:03:56.513Z",
+      "manual": false
+    },
+    "032960": {
+      "code": "032960",
+      "name": "동일기연",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-25T07:04:28.932Z",
+      "manual": false
+    },
+    "087600": {
+      "code": "087600",
+      "name": "픽셀플러스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-25T07:04:28.932Z",
+      "manual": false
+    },
+    "009140": {
+      "code": "009140",
+      "name": "케이아이이",
+      "market": "KOSPI",
+      "addedAt": "2026-11-25T05:49:52.606Z",
+      "manual": false
+    },
+    "030210": {
+      "code": "030210",
+      "name": "다올투자증권",
+      "market": "KOSPI",
+      "addedAt": "2026-11-25T05:34:09.390Z",
+      "manual": false
+    },
+    "048770": {
+      "code": "048770",
+      "name": "TPC로보틱스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-25T05:05:00.237Z",
+      "manual": false
+    },
+    "053800": {
+      "code": "053800",
+      "name": "안랩",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-25T05:05:00.237Z",
+      "manual": false
+    },
+    "36328K": {
+      "code": "36328K",
+      "name": "티와이홀딩스우",
+      "market": "KOSPI",
+      "addedAt": "2026-11-25T02:35:56.785Z",
+      "manual": false
+    },
+    "001527": {
+      "code": "001527",
+      "name": "동양2우B",
+      "market": "KOSPI",
+      "addedAt": "2026-11-25T00:45:41.751Z",
+      "manual": false
+    },
+    "004540": {
+      "code": "004540",
+      "name": "깨끗한나라",
+      "market": "KOSPI",
+      "addedAt": "2026-11-25T00:15:26.460Z",
+      "manual": false
+    },
+    "012860": {
+      "code": "012860",
+      "name": "모베이스전자",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-24T05:50:34.455Z",
+      "manual": false
+    },
+    "052710": {
+      "code": "052710",
+      "name": "아모텍",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-24T02:07:27.716Z",
+      "manual": false
+    },
+    "060720": {
+      "code": "060720",
+      "name": "KH바텍",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-24T02:07:27.390Z",
+      "manual": false
+    },
+    "084850": {
+      "code": "084850",
+      "name": "아이티엠반도체",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-24T02:07:27.390Z",
+      "manual": false
+    },
+    "004545": {
+      "code": "004545",
+      "name": "깨끗한나라우",
+      "market": "KOSPI",
+      "addedAt": "2026-11-23T01:14:29.085Z",
+      "manual": false
+    },
+    "002995": {
+      "code": "002995",
+      "name": "금호건설우",
+      "market": "KOSPI",
+      "addedAt": "2026-11-23T00:43:37.191Z",
+      "manual": false
+    },
+    "090710": {
+      "code": "090710",
+      "name": "휴림로봇",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:43:37.160Z",
+      "manual": false
+    },
+    "033170": {
+      "code": "033170",
+      "name": "시그네틱스",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:16:58.300Z",
+      "manual": false
+    },
+    "024850": {
+      "code": "024850",
+      "name": "HLB이노베이션",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:16:58.275Z",
+      "manual": false
+    },
+    "078590": {
+      "code": "078590",
+      "name": "휴림에이텍",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:15:31.726Z",
+      "manual": false
+    },
+    "065650": {
+      "code": "065650",
+      "name": "하이퍼코퍼레이션",
+      "market": "KOSDAQ",
+      "addedAt": "2026-11-23T00:11:58.220Z",
+      "manual": false
+    }
+  }
+}

@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-STOCK MASTER — 대한민국 주식시장 전문 투자분석 플랫폼</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menuToggle" class="icon-btn mobile-only" title="메뉴">☰</button>
+        <div class="history-nav" aria-label="이전·다음 화면 이동">
+          <button id="navBackBtn" class="nav-arrow-btn" title="이전 화면으로 돌아가기 (Alt+←)" disabled>←</button>
+          <button id="navForwardBtn" class="nav-arrow-btn" title="다시 원상태로 앞으로 가기 (Alt+→)" disabled>→</button>
+        </div>
+        <div class="brand" data-go="overview">
+          <div class="brand-badge">K</div>
+          <div>
+            <div class="brand-title">K-STOCK MASTER</div>
+            <div class="brand-sub">국내 주식 · 글로벌 증시 · 야간선물 · 20% 급등주 · 이슈 분석</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-search">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input id="globalSearchInput" type="text" placeholder="종목명 또는 6자리 코드 검색 (예: 삼성전자, SK하이닉스, 005930)..." autocomplete="off" />
+          <div id="searchDropdown" class="search-dropdown hidden"></div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="liveClock" class="clock-pill">--:--:-- KST</div>
+        <label class="checkbox-label small" style="gap:5px; cursor:pointer; user-select:none;" title="현재 보고 있는 화면을 설정된 주기로 자동 갱신합니다">
+          <input id="globalAutoRefreshToggle" type="checkbox" checked />
+          <span id="autoRefreshBadge" class="mono">자동 30초</span>
+        </label>
+        <button id="refreshAllBtn" class="btn btn-primary btn-sm" title="실시간 데이터 즉시 새로고침">↻ 실시간 갱신</button>
+      </div>
+    </header>
+
+    <!-- Principle Banner -->
+    <div class="principle-strip">
+      <span class="pill pill-fact">핵심 원칙</span>
+      <span><strong>사실 확인 → 데이터 분석 → 상승·하락 시나리오 → 위험 검증</strong> · 확인된 사실과 전망을 절대 혼합하지 않으며, 근거가 부족하면 <em>판단 유보 / 원인 미확인</em>으로 표시합니다.</span>
+      <div class="external-quick-links">
+        <a href="https://stock.naver.com/" target="_blank" rel="noopener">네이버 증권 ↗</a>
+        <a href="https://finance.daum.net/" target="_blank" rel="noopener">다음 금융 ↗</a>
+        <a href="https://www.krx.co.kr/main/main.jsp" target="_blank" rel="noopener">KRX 한국거래소 ↗</a>
+        <a href="https://kind.krx.co.kr/" target="_blank" rel="noopener">KRX KIND ↗</a>
+        <a href="https://kosis.kr/index/index.do" target="_blank" rel="noopener">KOSIS ↗</a>
+        <a href="https://mods.go.kr/index.es?sid=a1" target="_blank" rel="noopener">국가데이터처 ↗</a>
+        <a href="https://dart.fss.or.kr/" target="_blank" rel="noopener">DART ↗</a>
+      </div>
+    </div>
+
+    <div class="main-layout">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <nav class="nav-list">
+          <button class="nav-item active" data-tab="overview">
+            <span class="nav-icon">◈</span>
+            <span>통합 대시보드</span>
+          </button>
+          <button class="nav-item" data-tab="global">
+            <span class="nav-icon">🌐</span>
+            <span>글로벌 · 원자재 · 국채금리</span>
+            <span class="nav-badge">엔진 1</span>
+          </button>
+          <button class="nav-item" data-tab="morning">
+            <span class="nav-icon">🌅</span>
+            <span>아침 강세 · 테마 감시</span>
+            <span id="navMorningBadge" class="nav-badge">LIVE</span>
+          </button>
+          <button class="nav-item" data-tab="pullback">
+            <span class="nav-icon">📉</span>
+            <span>20일+ 상한가 눌림목</span>
+            <span id="navPullbackCount" class="nav-badge">-</span>
+          </button>
+          <button class="nav-item" data-tab="options">
+            <span class="nav-icon">📈</span>
+            <span>외국인 선물·파생 포지션</span>
+            <span id="navOptionsBadge" class="nav-badge">감시</span>
+          </button>
+          <button class="nav-item" data-tab="calendar">
+            <span class="nav-icon">📅</span>
+            <span>주식 핵심 일정 캘린더</span>
+            <span class="nav-badge">중요</span>
+          </button>
+          <button class="nav-item" data-tab="surge20">
+            <span class="nav-icon">⚡</span>
+            <span>20% 급등주 전수</span>
+            <span id="navSurgeCount" class="nav-badge">-</span>
+          </button>
+          <button class="nav-item" data-tab="premarket">
+            <span class="nav-icon">🎯</span>
+            <span>장전 후보 · 테마 · 공시</span>
+            <span class="nav-badge">엔진 2</span>
+          </button>
+          <button class="nav-item" data-tab="export-growth">
+            <span class="nav-icon">🚢</span>
+            <span>수출 · 성장섹터 · YoY/QoQ</span>
+            <span class="nav-badge">엔진 4</span>
+          </button>
+          <button class="nav-item" data-tab="foreign-buy">
+            <span class="nav-icon">🌏</span>
+            <span>외국인 순매수 · 매수이유</span>
+            <span id="navForeignCount" class="nav-badge">엔진 5</span>
+          </button>
+          <button class="nav-item" data-tab="etf">
+            <span class="nav-icon">📦</span>
+            <span>ETF 등락순위 · 구성종목</span>
+            <span id="navEtfCount" class="nav-badge">-</span>
+          </button>
+          <button class="nav-item" data-tab="stock">
+            <span class="nav-icon">📊</span>
+            <span>종목 심층 분석</span>
+            <span class="nav-badge">엔진 3</span>
+          </button>
+          <button class="nav-item" data-tab="report">
+            <span class="nav-icon">📋</span>
+            <span>데일리 리포트 [1~7]</span>
+          </button>
+          <button class="nav-item" data-tab="integrations">
+            <span class="nav-icon">🔌</span>
+            <span>사이트 연동 · 설정</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-section-title">연동 사이트 상태</div>
+          <div id="sidebarHealthList" class="health-mini-list">
+            <div class="muted small">연결 확인 중...</div>
+          </div>
+          <div class="sidebar-disclaimer">
+            본 서비스는 네이버 증권·다음 금융·Yahoo Finance·KRX 한국거래소·KRX KIND·KOSIS·국가데이터처(MODS)·OpenDART 데이터를 실시간 연동해 제공하는 투자 참고 도구이며, 최종 매매 책임은 투자자 본인에게 있습니다.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="content">
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="section-header">
+            <div>
+              <h1>통합 시장 대시보드</h1>
+              <p id="overviewTimestamp" class="muted">실시간 연동 데이터 로딩 중...</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-outline btn-sm" data-go="report">📋 오늘의 데일리 리포트 보기</button>
+            </div>
+          </div>
+
+          <!-- Domestic 4 Indices -->
+          <div id="domesticIndicesGrid" class="kpi-grid-4"></div>
+
+          <!-- KRX Main Portal (www.krx.co.kr/main/main.jsp) Official Snapshot -->
+          <div id="overviewKrxPortalCard" class="card">
+            <div class="card-header">
+              <div>
+                <h2>🏛️ 한국거래소(KRX) 공식 시장현황 · 투자자별 매매동향 · 공지 <span class="pill pill-fact">www.krx.co.kr 실시간</span></h2>
+                <p id="overviewKrxPortalMeta" class="muted small">Korea Value-up · KRX 300 · 투자자별 수급 · 상장기업수/시가총액 · 공매도 과열종목 · KRX 보도자료·시장운영공지 연동</p>
+              </div>
+              <a href="https://www.krx.co.kr/main/main.jsp" target="_blank" rel="noopener" class="btn btn-outline btn-sm">KRX 공식 포털 ↗</a>
+            </div>
+            <div id="overviewKrxPortalBody" class="stack-md">
+              <div class="muted small">한국거래소(www.krx.co.kr) 공식 데이터 수집 중...</div>
+            </div>
+          </div>
+
+          <!-- Core Global Snapshot -->
+          <div class="card">
+            <div class="card-header">
+              <h2>[1] 해외 증시 · 야간선물 · 국채금리 · 환율 · 원자재 핵심 요약</h2>
+              <button class="btn btn-ghost btn-sm" data-go="global">전체 지표·국채금리 보기 →</button>
+            </div>
+            <div id="overviewGlobalStrip" class="global-mini-grid"></div>
+          </div>
+
+          <!-- Domestic Outlook & Must Check -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2>[2] 오늘 국내 증시 전망 <span class="pill pill-analysis">분석</span></h2>
+                <span class="small muted">업종 클릭 시 종목 표시</span>
+              </div>
+              <div id="overviewOutlookBody" class="stack-md"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h2>[7] 오늘 반드시 확인해야 할 사항</h2>
+              </div>
+              <div id="overviewMustCheck" class="stack-sm"></div>
+            </div>
+          </div>
+
+          <!-- Expandable Sector Stocks Panel (opened when clicking 바이오 or any sector in 강세 예상 업종) -->
+          <div id="overviewSectorPanel" class="card hidden"></div>
+
+          <!-- Final Watchlist Top 5 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>[6] 오늘의 최종 관심 종목 <span class="muted small">(근거 검증 최대 5종목 · ETF/ETN 제외)</span></h2>
+                <p class="muted small">ETF·ETN을 제외하고 확인된 재료·거래대금·수급·위험 필터를 통과한 개별 종목만 선별하며, 클릭 시 심층 분석(엔진 3)으로 이동합니다.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-go="premarket">장전 후보 전체 →</button>
+            </div>
+            <div id="overviewWatchlist" class="watchlist-grid"></div>
+          </div>
+
+          <!-- KOSIS/MODS Export + Foreign Net-Buy Quick Overview -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>🚢 KOSIS·국가데이터처 수출 &amp; YoY·QoQ 성장주 요약</h2>
+                  <p class="muted small">대한민국 최신 수출 추이 및 전년동기·전분기 동반 성장 상위 종목</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-go="export-growth">심층 분석 →</button>
+              </div>
+              <div id="overviewExportSummary" class="stack-sm">
+                <div class="muted small">수출 · 성장 섹터 데이터 불러오는 중...</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>🌏 외국인 순매수 상위 · 매수 이유 요약</h2>
+                  <p class="muted small">코스피·코스닥 외국인 집중 순매수 개별 종목(ETF 제외) 및 핵심 근거</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-go="foreign-buy">전체 분석 →</button>
+              </div>
+              <div id="overviewForeignSummary" class="stack-sm">
+                <div class="muted small">외국인 순매수 데이터 불러오는 중...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: GLOBAL ENGINE -->
+        <section id="tab-global" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>엔진 1 · 글로벌 시장 · 야간 선물 · 원자재 · 국채금리 분석</h1>
+              <p id="globalTimestamp" class="muted">네이버 증권(해외/환율/선물/국채) · Yahoo Finance · 다음 금융 실시간 연동</p>
+            </div>
+          </div>
+
+          <div class="global-category-block">
+            <h3 class="category-title">🇺🇸 미국 주요 증시 &amp; 반도체 지수</h3>
+            <div id="globalUsGrid" class="global-cards-grid"></div>
+          </div>
+
+          <div class="global-category-block">
+            <h3 class="category-title">🌙 야간 선물 &amp; 지수 선물 (국내 장전 방향성)</h3>
+            <div id="globalFuturesGrid" class="global-cards-grid"></div>
+          </div>
+
+          <div class="global-category-block">
+            <h3 class="category-title">💵 달러인덱스 · 원/달러 환율 · 아시아 증시</h3>
+            <div id="globalMacroAsiaGrid" class="global-cards-grid"></div>
+          </div>
+
+          <div class="global-category-block">
+            <h3 class="category-title">🛢️ 글로벌 원자재 &amp; 🏛️ 국채금리 (금 · 은 · 원유 · 구리 · 미/한 국채금리)</h3>
+            <div class="sidebar-section-title" style="margin-top:6px;">🏛️ 글로벌 · 국내 국채금리 (미국 10Y · 30Y · 5Y · 3M / 한국 국고채 3Y · 10Y)</div>
+            <div id="globalBondGrid" class="global-cards-grid" style="margin-bottom:16px;"></div>
+            <div class="sidebar-section-title">🛢️ 글로벌 원자재 (금 · 은 · WTI · 브렌트유 · 구리)</div>
+            <div id="globalCommodityGrid" class="global-cards-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2.1: MORNING STRONG STOCKS & TODAY'S STRONG THEME STOCKS MONITOR -->
+        <section id="tab-morning" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>🌅 아침 강세 종목 감시창 &amp; 오늘 테마 강세 종목 한눈에 보기</h1>
+              <p id="morningTimestamp" class="muted">장 초반 급등·강세 주도주 포착 및 오늘 가장 강한 테마와 소속 대장주를 한 화면에서 실시간 감시합니다.</p>
+            </div>
+            <div class="header-actions">
+              <label class="checkbox-label small muted" style="background:var(--bg-card); padding:6px 10px; border-radius:8px; border:1px solid var(--border);">
+                <input id="morningAutoToggle" type="checkbox" checked />
+                <span>실시간 자동 감시 (30초)</span>
+              </label>
+              <button id="morningRefreshBtn" class="btn btn-primary btn-sm">↻ 지금 즉시 스캔</button>
+            </div>
+          </div>
+
+          <div id="morningSummaryStrip" class="kpi-grid-4"></div>
+
+          <div class="grid-morning">
+            <!-- Left: Live Morning Strong Stocks Radar -->
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div>
+                  <h2>⚡ 아침 강세 종목 실시간 감시창 <span class="pill pill-up">LIVE RADAR</span></h2>
+                  <p id="morningSessionNote" class="muted small">상승률 · 거래대금 · 상한가 근접도 종합 강도순 (ETF·ETN 제외)</p>
+                </div>
+                <span id="morningCountLabel" class="muted small"></span>
+              </div>
+              <div class="filter-bar" id="morningFilterBar" style="margin-bottom:12px;">
+                <button class="chip active" data-morning-filter="ALL">전체 강세 (+3%↑)</button>
+                <button class="chip" data-morning-filter="SURGE10">🔥 +10% 이상 급등</button>
+                <button class="chip" data-morning-filter="VAL300">💰 거래대금 300억↑</button>
+                <button class="chip" data-morning-filter="KOSPI">코스피</button>
+                <button class="chip" data-morning-filter="KOSDAQ">코스닥</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>순위</th>
+                      <th>종목명 (강도)</th>
+                      <th class="num">현재가</th>
+                      <th class="num">등락률</th>
+                      <th class="num">거래대금</th>
+                      <th>상태 · 변화</th>
+                      <th>심층</th>
+                    </tr>
+                  </thead>
+                  <tbody id="morningStocksBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right: Today's Strong Theme Rankings + Leader Badges + Click for ALL Stocks -->
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <div>
+                  <h2>🔥 오늘 강세 테마 순위 <span class="pill pill-up">TOP 20</span></h2>
+                  <p class="muted small">강세 테마 순위와 대장·강세 종목을 한눈에 보며, <strong>테마를 클릭하면 해당 테마 전 종목</strong>이 펼쳐집니다.</p>
+                </div>
+              </div>
+              <div id="morningThemesAtGlance" class="morning-themes-stack"></div>
+            </div>
+          </div>
+
+          <!-- Full Constituents Drawer when clicking ANY Strong Theme -->
+          <div id="morningThemeAllStocksPanel" class="card hidden" style="margin-top:18px;"></div>
+        </section>
+
+        <!-- TAB 2.2: 20+ DAY UPPER-LIMIT (상한가) WATCHLIST & PULLBACK (눌림목) MONITOR -->
+        <section id="tab-pullback" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>📉 20일+ 상한가 이력 감시 &amp; 눌림목 포착 모니터</h1>
+              <p id="pullbackTimestamp" class="muted">최근 20~60거래일간 상한가를 기록한 종목을 지속 감시하며, 고점 대비 건전한 조정·이평선(5/10/20일) 지지·거래량 감소가 확인되는 <strong>눌림목 종목</strong>을 자동 선별합니다.</p>
+            </div>
+            <div class="header-actions">
+              <form id="addPullbackForm" class="inline-add-form">
+                <input id="addPullbackInput" type="text" placeholder="감시 종목 추가 (6자리 코드 예: 005930)" autocomplete="off" />
+                <button type="submit" class="btn btn-outline btn-sm">+ 감시 추가</button>
+              </form>
+              <button id="pullbackRefreshBtn" class="btn btn-primary btn-sm">↻ 상한가 눌림목 재스캔</button>
+            </div>
+          </div>
+
+          <div id="pullbackSummaryStrip" class="kpi-grid-4"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="filter-bar" id="pullbackFilterBar">
+                <button class="chip active" data-pb-filter="ALL">전체 상한가 감시 종목</button>
+                <button class="chip" data-pb-filter="STRONG">🟢 강력 눌림목 포착</button>
+                <button class="chip" data-pb-filter="WATCH">🟡 눌림목 진행중</button>
+                <button class="chip" data-pb-filter="OVER20">📅 상한가 20일+ 경과 (중기 눌림)</button>
+                <button class="chip" data-pb-filter="WITHIN20">⚡ 최근 20일 이내 상한가</button>
+                <button class="chip" data-pb-filter="OVERHEATED">🔴 고점/과열권</button>
+              </div>
+              <span id="pullbackCountLabel" class="muted small"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>판정 · 점수</th>
+                    <th>종목명 (시장)</th>
+                    <th class="num">현재가 / 당일</th>
+                    <th>최근 상한가 이력</th>
+                    <th class="num">고점 대비 조정</th>
+                    <th>이평선 지지 구간</th>
+                    <th class="num">거래량 감소율</th>
+                    <th>눌림목 핵심 근거</th>
+                    <th>심층</th>
+                  </tr>
+                </thead>
+                <tbody id="pullbackTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Selected Pullback Stock Chart & Detail Drawer -->
+          <div id="pullbackDetailCard" class="card hidden"></div>
+        </section>
+
+        <!-- TAB 2.3: FOREIGNER FUTURES & DERIVATIVES POSITION + CHARTS + REAL-TIME CHANGE ALERTS -->
+        <section id="tab-options" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>📈 외국인 선물 · 파생 포지션 · 차트 · 실시간 변경 감시</h1>
+              <p id="optionsTimestamp" class="muted">코스피200 선물 외국인·기관·개인 순매수(계약/억원) 및 코스피 현물 동조화를 실시간 추적하고 포지션 변경 시 즉시 감지합니다.</p>
+            </div>
+            <div class="header-actions">
+              <label class="checkbox-label small muted" style="background:var(--bg-card); padding:6px 10px; border-radius:8px; border:1px solid var(--border);">
+                <input id="optionsAutoToggle" type="checkbox" checked />
+                <span>변경 자동감시 (30초)</span>
+              </label>
+              <label class="checkbox-label small muted" style="background:var(--bg-card); padding:6px 10px; border-radius:8px; border:1px solid var(--border);">
+                <input id="optionsSoundToggle" type="checkbox" checked />
+                <span>변경 시 알림음</span>
+              </label>
+              <button id="optionsRefreshBtn" class="btn btn-primary btn-sm">↻ 포지션 변화 점검</button>
+            </div>
+          </div>
+
+          <!-- Live Change Alert Banner -->
+          <div id="optionsChangeAlertBanner" class="change-alert-banner hidden"></div>
+
+          <!-- 4 KPI Cards -->
+          <div id="optionsKpiStrip" class="kpi-grid-4"></div>
+
+          <!-- Strategy Diagnosis + Quick Matrix Guide -->
+          <div class="card">
+            <div class="card-header">
+              <h2>🧭 외국인 선물 포지션 한눈에 이해하기 <span id="optionsStrategyPill" class="pill">-</span></h2>
+              <a href="https://stock.naver.com/market/stock/kr/trend/trader" target="_blank" rel="noopener" class="small">Npay 증권 투자자별 동향 원문 ↗</a>
+            </div>
+            <div id="optionsStrategySummary"></div>
+          </div>
+
+          <!-- 2 Charts Side-by-Side -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 id="optionsFlowChartTitle">📊 외국인 · 기관 코스피200 선물 순매수 추이 차트</h2>
+                  <p id="optionsFlowChartSub" class="muted small">외국인 선물(빨강) · 기관 선물(파랑) · 누적 외국인 선물(노랑 선) 단위: 계약</p>
+                </div>
+                <div class="filter-bar" id="optionsChartModeBar">
+                  <button class="chip active" data-opt-mode="daily">최근 20일 일별</button>
+                  <button class="chip" data-opt-mode="intraday">장중 시간별</button>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap" style="height:290px;">
+                <canvas id="optionsFlowCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 id="optionsPayoffTitle">📐 코스피200 지수대별 외국인 선물 추정 손익(Payoff)</h2>
+                  <p id="optionsPayoffSub" class="muted small">최근 5거래일 누적 외국인 선물 계약수 기반 지수대별 추정 손익(억원) 시각화</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap" style="height:290px;">
+                <canvas id="optionsPayoffCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Change History Log + Daily Data Table -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2>🔔 외국인 포지션 변경 감지 이력 (실시간 로그)</h2>
+                <span id="optionsChangeCount" class="muted small"></span>
+              </div>
+              <div id="optionsChangeLogList" class="feed-list" style="max-height:360px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 id="optionsTableTitle">📋 최근 일별 코스피200 선물 · 현물 매매동향</h2>
+              </div>
+              <div class="table-wrap" style="max-height:360px; overflow-y:auto;">
+                <table class="data-table compact">
+                  <thead id="optionsDailyTableHead">
+                    <tr>
+                      <th>일자</th>
+                      <th class="num">외국인 선물(계약)</th>
+                      <th class="num">외국인 선물(억)</th>
+                      <th class="num">기관 선물(계약)</th>
+                      <th class="num">개인 선물(계약)</th>
+                      <th class="num">코스피 현물(외인·억)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="optionsDailyTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2.4: STOCK MARKET CORE CALENDAR (중요 일정만 정리) -->
+        <section id="tab-calendar" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>📅 주식 핵심 일정 캘린더 <span class="pill pill-up">중요 내용만 엄선</span></h1>
+              <p class="muted">FOMC · 한국은행 금통위 · 미국 CPI/PCE/고용 · 한국 수출입 · 코스피200 옵션/네마녀 만기 · 핵심 실적 등 주가를 움직이는 중요 일정만 정리했습니다.</p>
+            </div>
+            <div class="header-actions">
+              <button id="calPrevBtn" class="btn btn-outline btn-sm">◀ 이전달</button>
+              <span id="calMonthLabel" class="clock-pill" style="font-weight:700; color:var(--text);">----년 --월</span>
+              <button id="calNextBtn" class="btn btn-outline btn-sm">다음달 ▶</button>
+              <button id="calTodayBtn" class="btn btn-primary btn-sm">오늘</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px 16px;">
+            <div class="filter-bar" id="calFilterBar">
+              <button class="chip active" data-cal-filter="ALL">전체 중요일정</button>
+              <button class="chip" data-cal-filter="CRITICAL">🔥 최상(필수 체크)</button>
+              <button class="chip" data-cal-filter="central_bank">🏦 FOMC · 금통위 · BOJ</button>
+              <button class="chip" data-cal-filter="macro">📊 CPI · 고용 · PCE · 수출</button>
+              <button class="chip" data-cal-filter="derivatives">⚖️ 옵션 · 네 마녀 만기</button>
+              <button class="chip" data-cal-filter="earnings">🏢 핵심 실적 · 증시 이벤트</button>
+            </div>
+          </div>
+
+          <div class="grid-calendar">
+            <!-- Monthly Calendar Grid -->
+            <div class="card" style="margin-bottom:0;">
+              <div class="cal-weekdays">
+                <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div>
+              </div>
+              <div id="calendarGrid" class="cal-grid"></div>
+            </div>
+
+            <!-- Right Panel: Selected Day Detail + Upcoming Critical Highlights -->
+            <div class="stack-md">
+              <div class="card" style="margin-bottom:0;">
+                <div class="card-header">
+                  <h2 id="calSelectedDateTitle">📌 선택 날짜 핵심 일정</h2>
+                </div>
+                <div id="calDayDetailBody" class="stack-sm">
+                  <div class="muted small">캘린더에서 날짜를 클릭하면 해당 일자의 핵심 일정과 시장 영향 포인트를 확인할 수 있습니다.</div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom:0;">
+                <div class="card-header">
+                  <h2>⏳ 다가오는 핵심 일정 TOP (D-Day)</h2>
+                </div>
+                <div id="calUpcomingList" class="stack-sm"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SURGE 20%+ -->
+        <section id="tab-surge20" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>엔진 2A · 전일/당일 20% 이상 급등 종목 전수 분석</h1>
+              <p class="muted">코스피·코스닥 20% 이상 급등 개별 종목(ETF·ETN 제외)의 공시·뉴스·수급·5일/20일 흐름을 자동 검증하고 A~D 등급으로 분류합니다. 원인이 없으면 <strong>상승 원인 미확인</strong>으로 표시합니다.</p>
+            </div>
+          </div>
+
+          <div id="surgeSummaryStrip" class="kpi-grid-4"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="filter-bar">
+                <button class="chip active" data-grade="ALL">전체</button>
+                <button class="chip" data-grade="A">A등급 (실적·수주 공시)</button>
+                <button class="chip" data-grade="B">B등급 (사업·정책 이슈)</button>
+                <button class="chip" data-grade="C">C등급 (테마·언론·수급)</button>
+                <button class="chip" data-grade="D">D등급 (원인미확인·고위험)</button>
+              </div>
+              <span id="surgeCountLabel" class="muted small"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>등급</th>
+                    <th>종목명 (시장)</th>
+                    <th class="num">종가</th>
+                    <th class="num">등락률</th>
+                    <th class="num">거래대금</th>
+                    <th class="num">5일 / 20일</th>
+                    <th>외인 / 기관 수급</th>
+                    <th>상승 원인 (공시·뉴스 검증)</th>
+                    <th>핵심 위험요인</th>
+                    <th>분석</th>
+                  </tr>
+                </thead>
+                <tbody id="surgeTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Detail drawer for selected surge stock -->
+          <div id="surgeDetailCard" class="card hidden"></div>
+        </section>
+
+        <!-- TAB 4: PRE-MARKET CANDIDATES, THEMES, NEWS & DISCLOSURES -->
+        <section id="tab-premarket" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>엔진 2B · 장전 급등 후보 · 12대 테마 · 실시간 공시/뉴스</h1>
+              <p class="muted">ETF·ETN 및 단순 테마·근거 없는 종목은 배제하고, 거래대금·공시·수급·위험 필터를 통과한 개별 종목만 표시합니다.</p>
+            </div>
+          </div>
+
+          <!-- Pre-Market Top 10 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>[3] 장전 · 장중 급등 후보 TOP 10 (근거 검증)</h2>
+                <p id="candidatesNote" class="muted small"></p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>순위</th>
+                    <th>등급</th>
+                    <th>종목명</th>
+                    <th class="num">현재가</th>
+                    <th class="num">등락률</th>
+                    <th class="num">거래대금</th>
+                    <th>핵심 이슈</th>
+                    <th>상승 근거 (수급·거래량)</th>
+                    <th>예상 시나리오</th>
+                    <th>위험요인</th>
+                    <th>심층</th>
+                  </tr>
+                </thead>
+                <tbody id="candidatesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 12 Core Themes Monitor -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>9. 12대 핵심 산업 · 테마 실시간 모니터</h2>
+                <p class="muted small">네이버 증권 실시간 테마 연동 — 테마 카드를 클릭하면 대장주 및 구성 종목을 즉시 조회합니다.</p>
+              </div>
+            </div>
+            <div id="coreThemesGrid" class="themes-grid"></div>
+            <div id="themeStocksPanel" class="theme-stocks-panel hidden"></div>
+          </div>
+
+          <!-- Trading Value Top & Live Feeds -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2>거래대금 상위 TOP 15 (시장 자금 집중)</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>종목명</th>
+                      <th class="num">현재가</th>
+                      <th class="num">등락률</th>
+                      <th class="num">거래대금</th>
+                      <th>분석</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tradingValueBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>실시간 KRX 공식 공지 · KIND 공시 &amp; 주요 시장 뉴스</h2>
+                <div class="filter-bar">
+                  <button class="chip active" data-feed="news">주요 뉴스</button>
+                  <button class="chip" data-feed="kind">KRX KIND 공시</button>
+                  <button class="chip" data-feed="krx_market">KRX 시장운영·공매도</button>
+                  <button class="chip" data-feed="krx_news">KRX 보도·규정</button>
+                  <button class="chip" data-feed="dart">OpenDART</button>
+                </div>
+              </div>
+              <div id="liveFeedList" class="feed-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4.2: EXPORT DATA, GROWING SECTORS & YoY/QoQ GROWTH STOCKS (ENGINE 4) -->
+        <section id="tab-export-growth" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>엔진 4 · KOSIS·국가데이터처(MODS) 수출 데이터 · 성장 섹터 · YoY/QoQ 실적 성장주</h1>
+              <p id="exportGrowthTimestamp" class="muted">KOSIS 국가통계포털(kosis.kr) 월별 수출·무역수지·제조업생산지수와 국가데이터처(mods.go.kr) 산업활동동향 보도자료를 실시간 연동하여 성장 섹터와 YoY·QoQ 실적 성장 종목을 심층 분석합니다.</p>
+            </div>
+            <div class="header-actions">
+              <a href="https://kosis.kr/index/index.do" target="_blank" rel="noopener" class="btn btn-outline btn-sm">KOSIS 포털 ↗</a>
+              <a href="https://mods.go.kr/index.es?sid=a1" target="_blank" rel="noopener" class="btn btn-outline btn-sm">국가데이터처(MODS) ↗</a>
+            </div>
+          </div>
+
+          <!-- KOSIS 4 Macro/Export KPI Cards -->
+          <div id="kosisKpiStrip" class="kpi-grid-4"></div>
+
+          <!-- Export Time-Series Chart + MODS Official Industrial Activity Report -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>대한민국 월별 수출액 · 무역수지 추이 <span class="pill pill-fact">KOSIS 실시간</span></h2>
+                  <p id="exportCycleSubtitle" class="muted small">최근 15개월 수출액(막대) 및 무역수지(선) 추이 (단위: 십억달러)</p>
+                </div>
+                <a href="https://kosis.kr/visual/nsportalStats/detailContents.do?statJipyoId=3660&listId=B&vStatJipyoId=5193" target="_blank" rel="noopener" class="small">KOSIS 원문 ↗</a>
+              </div>
+              <div class="chart-canvas-wrap" style="height:260px;">
+                <canvas id="exportTrendCanvas"></canvas>
+              </div>
+              <div id="exportMacroFacts" class="stack-sm" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>국가데이터처(MODS) 산업활동동향 &amp; 공식 보도자료</h2>
+                  <p id="modsReportMeta" class="muted small">mods.go.kr 실시간 산업활동동향 핵심 요약 및 최근 공표 자료</p>
+                </div>
+                <a href="https://mods.go.kr/menu.es?mid=a10301050100" target="_blank" rel="noopener" class="small">산업활동동향 전체 ↗</a>
+              </div>
+              <div id="modsReportBody" class="stack-sm"></div>
+            </div>
+          </div>
+
+          <!-- Growing Export Sectors TOP 10 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>성장하는 대한민국 수출 핵심 섹터 TOP 10 <span class="pill pill-analysis">실적·수출·MODS 종합</span></h2>
+                <p class="muted small">각 섹터 대표 수출 기업의 실제 분기 YoY·QoQ 실적 성장률, 국가데이터처 산업활동동향 증가 업종 여부, 실시간 테마 강도를 종합 산출했습니다. 섹터를 클릭하면 아래 종목 표가 필터링됩니다.</p>
+              </div>
+              <button id="resetExportSectorFilterBtn" class="btn btn-ghost btn-sm hidden">전체 섹터 보기 ✕</button>
+            </div>
+            <div id="growingSectorsGrid" class="export-sectors-grid"></div>
+          </div>
+
+          <!-- YoY / QoQ Deep Growth Stocks Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>전년동기(YoY) · 전분기(QoQ) 실적 성장 종목 심층 분석</h2>
+                <p class="muted small">네이버 증권 실제 분기 재무제표(매출액·영업이익·영업이익률·차기 분기 컨센서스) 기반 — 종목 행을 클릭하면 5개 분기 실적 추이·수출 연계·향후 계약/이슈 심층 카드가 열립니다.</p>
+              </div>
+              <span id="yoyQoqCountLabel" class="muted small"></span>
+            </div>
+            <div class="filter-bar" id="yoyQoqFilterBar" style="margin-bottom:12px;">
+              <button class="chip active" data-growth-filter="ALL">전체 분석 종목</button>
+              <button class="chip" data-growth-filter="DOUBLE">🔥 YoY·QoQ 동반 성장</button>
+              <button class="chip" data-growth-filter="OP30">📈 영업이익 YoY +30%↑</button>
+              <button class="chip" data-growth-filter="TURNAROUND">🔄 흑자전환 턴어라운드</button>
+              <button class="chip" data-growth-filter="GRADE_AB">⭐ 성장성 A·B등급</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>성장성</th>
+                    <th>종목명 (수출 섹터)</th>
+                    <th class="num">현재가 / 등락</th>
+                    <th class="num">최근 분기 매출·영익</th>
+                    <th class="num">전년동기 (YoY)</th>
+                    <th class="num">전분기 (QoQ)</th>
+                    <th>성장 유형</th>
+                    <th>향후 계약 · 예정 이슈</th>
+                    <th>심층</th>
+                  </tr>
+                </thead>
+                <tbody id="yoyQoqTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Expandable Deep Detail Card for Selected Growth Stock -->
+          <div id="exportGrowthDetailCard" class="card hidden"></div>
+        </section>
+
+        <!-- TAB 4.3: FOREIGN NET-BUY DEEP ANALYSIS (ENGINE 5) -->
+        <section id="tab-foreign-buy" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>엔진 5 · 외국인 순매수 종목 · 매수 이유 · 성장성 · 향후 계약/이슈 심층 분석</h1>
+              <p id="foreignBuyTimestamp" class="muted">코스피·코스닥 외국인 순매수 상위 개별 종목(ETF·ETN 제외)을 전수 검증하여 <strong>외국인이 매수하는 객관적 이유, YoY/QoQ 실적 성장성, 향후 계약·수주·예정 이슈</strong>를 분리 분석합니다.</p>
+            </div>
+          </div>
+
+          <div id="foreignSummaryStrip" class="kpi-grid-4"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="filter-bar" id="foreignFilterBar">
+                <button class="chip active" data-foreign-filter="ALL">전체 (KOSPI+KOSDAQ)</button>
+                <button class="chip" data-foreign-filter="KOSPI">코스피</button>
+                <button class="chip" data-foreign-filter="KOSDAQ">코스닥</button>
+                <button class="chip" data-foreign-filter="DUAL">🤝 외인·기관 쌍끌이</button>
+                <button class="chip" data-foreign-filter="GROWTH">🔥 YoY·QoQ 실적 성장</button>
+                <button class="chip" data-foreign-filter="CONTRACT">📄 수주·계약 이슈 확인</button>
+                <button class="chip" data-foreign-filter="EXPORT">🚢 수출 성장 섹터</button>
+              </div>
+              <span id="foreignCountLabel" class="muted small"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>순위</th>
+                    <th>성장성</th>
+                    <th>종목명 (시장 · 섹터)</th>
+                    <th class="num">현재가 / 등락</th>
+                    <th class="num">외인 순매수</th>
+                    <th class="num">5일 / 20일 외인</th>
+                    <th>분기 실적 (YoY/QoQ)</th>
+                    <th>외국인 매수 핵심 이유 (근거 기반)</th>
+                    <th>향후 계약 · 예정 이슈</th>
+                    <th>심층</th>
+                  </tr>
+                </thead>
+                <tbody id="foreignTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Selected Foreign Stock Deep Analysis Drawer -->
+          <div id="foreignDetailCard" class="card hidden"></div>
+
+          <!-- Foreign Net Sell Reference -->
+          <div class="card">
+            <div class="card-header">
+              <h2>참고 · 외국인 순매도 상위 TOP 10 (자금 이탈 대조)</h2>
+              <span class="muted small">ETF·ETN 제외 개별 종목 기준</span>
+            </div>
+            <div id="foreignSellStrip" class="foreign-sell-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4.5: ETF RANKINGS & CONSTITUENT STOCKS -->
+        <section id="tab-etf" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>ETF 등락순위 · 편입 구성 종목</h1>
+              <p id="etfTimestamp" class="muted">국내 상장 전체 ETF의 등락률·거래대금 순위를 확인하고, ETF를 클릭하면 해당 ETF에 속한 구성 종목과 비중을 바로 조회합니다.</p>
+            </div>
+          </div>
+
+          <div id="etfSummaryStrip" class="kpi-grid-4"></div>
+
+          <div class="card" style="padding:14px 16px;">
+            <div class="etf-toolbar">
+              <div class="filter-bar" id="etfSortBar">
+                <button class="chip active" data-etf-sort="rise">▲ 상승률 순</button>
+                <button class="chip" data-etf-sort="fall">▼ 하락률 순</button>
+                <button class="chip" data-etf-sort="value">💰 거래대금 순</button>
+                <button class="chip" data-etf-sort="cap">🏛 시가총액 순</button>
+                <button class="chip" data-etf-sort="m3">📈 3개월 수익률 순</button>
+              </div>
+              <div class="etf-search-controls">
+                <input id="etfSearchInput" class="etf-search-input" type="text" placeholder="ETF명 또는 코드 검색 (예: 반도체, 2차전지, 미국, KODEX)..." autocomplete="off" />
+                <label class="checkbox-label small muted" style="white-space:nowrap;">
+                  <input id="etfMinValueToggle" type="checkbox" />
+                  <span>거래대금 10억↑</span>
+                </label>
+                <select id="etfLimitSelect" class="etf-select" title="표시 개수">
+                  <option value="50" selected>상위 50개</option>
+                  <option value="100">상위 100개</option>
+                  <option value="300">상위 300개</option>
+                  <option value="9999">전체 표시</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-bar" id="etfCategoryBar" style="margin-top:10px;">
+              <button class="chip active" data-etf-cat="ALL">전체 분류</button>
+            </div>
+          </div>
+
+          <div class="grid-etf">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <h2>ETF 실시간 등락순위</h2>
+                <span id="etfCountLabel" class="muted small"></span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>순위</th>
+                      <th>ETF명 (분류)</th>
+                      <th class="num">현재가</th>
+                      <th class="num">등락률</th>
+                      <th class="num">거래대금</th>
+                      <th class="num">3개월</th>
+                      <th>구성종목</th>
+                    </tr>
+                  </thead>
+                  <tbody id="etfTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="etfConstituentsPanel" class="card etf-sticky-panel" style="margin-bottom:0;">
+              <div class="empty-state">
+                <p>좌측 목록에서 ETF를 클릭하면 편입된 <strong>구성 종목 · 비중(%) · 실시간 등락률</strong>이 여기에 표시됩니다.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: DEEP STOCK ANALYZER (ENGINE 3) -->
+        <section id="tab-stock" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>엔진 3 · 종목별 상승 여력 &amp; 위험 심층 분석</h1>
+              <p class="muted">종목 검색 또는 아래 빠른 종목을 선택하면 네이버 증권 · 다음 금융 실시간 데이터로 [확인된 사실] / [분석] / [전망]을 분리 생성합니다.</p>
+            </div>
+            <div class="quick-stock-pills">
+              <button class="chip" data-stock="005930">삼성전자</button>
+              <button class="chip" data-stock="000660">SK하이닉스</button>
+              <button class="chip" data-stock="012450">한화에어로스페이스</button>
+              <button class="chip" data-stock="267260">HD현대일렉트릭</button>
+              <button class="chip" data-stock="196170">알테오젠</button>
+              <button class="chip" data-stock="373220">LG에너지솔루션</button>
+            </div>
+          </div>
+
+          <div id="stockAnalyzerRoot">
+            <div class="card empty-state">
+              <p>상단 검색창에서 코스피·코스닥 종목을 검색하거나 위 대표 종목을 클릭하세요.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: DAILY REPORT [1]~[7] -->
+        <section id="tab-report" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>K-STOCK MASTER 데일리 리포트 [1]~[7]</h1>
+              <p class="muted">매일 07:30(장전) · 12:00(장중) · 16:10(장마감) 자동 생성 스케줄 지원 및 수동 즉시 생성</p>
+            </div>
+            <div class="header-actions">
+              <button id="generateReportBtn" class="btn btn-primary">⚡ 실시간 보고서 생성 &amp; 저장</button>
+              <button id="copyReportBtn" class="btn btn-outline">📋 마크다운 복사</button>
+              <button id="downloadReportBtn" class="btn btn-outline">⬇ .md 다운로드</button>
+            </div>
+          </div>
+
+          <div class="grid-report">
+            <div id="reportMainView" class="card">
+              <div class="empty-state">
+                <p><strong>⚡ 실시간 보고서 생성 &amp; 저장</strong> 버튼을 누르거나 우측 아카이브에서 저장된 보고서를 선택하세요.</p>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>저장된 보고서 아카이브</h3>
+              </div>
+              <div id="reportArchiveList" class="archive-list"></div>
+              <div class="schedule-box">
+                <div class="sidebar-section-title">자동 실행 스케줄 (서버 가동 중 평일 KST)</div>
+                <ul>
+                  <li><strong>07:30</strong> — 장전 해외증시·야간선물·원자재·급등후보</li>
+                  <li><strong>12:00</strong> — 장중 주도주·거래대금 상위·이슈 점검</li>
+                  <li><strong>16:10</strong> — 장마감 20% 급등주 전수·익일 후보</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: INTEGRATIONS & SETTINGS -->
+        <section id="tab-integrations" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>연동 사이트 상태 &amp; OpenDART 설정</h1>
+              <p class="muted">K-STOCK MASTER가 실시간 연결하고 있는 공식·금융 사이트 상태와 설정을 관리합니다.</p>
+            </div>
+            <button id="testConnectionsBtn" class="btn btn-primary btn-sm">↻ 연동 상태 다시 점검</button>
+          </div>
+
+          <div id="integrationsGrid" class="integrations-grid"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2>OpenDART &amp; KOSIS OpenAPI 키 설정 (선택사항)</h2>
+              </div>
+              <p class="muted small">
+                기본적으로 네이버 증권·다음 금융·한국거래소(KRX)·KRX KIND·KOSIS 100대지표·국가데이터처(MODS)가 인증키 없이 자동 연동됩니다.
+                <a href="https://opendart.fss.or.kr/" target="_blank" rel="noopener">OpenDART</a> 또는
+                <a href="https://kosis.kr/openapi/" target="_blank" rel="noopener">KOSIS 공유서비스</a>에서 무료 인증키를 발급받아 입력하면 공식 공시 원문 피드 및 SITC 품목별 수출입 세부 통계표가 추가로 연동됩니다.
+              </p>
+              <form id="configForm" class="config-form">
+                <label>
+                  <span>OpenDART 인증키 (40자리, 선택)</span>
+                  <input id="dartApiKeyInput" type="password" placeholder="인증키 입력 (비워두면 미사용)" />
+                </label>
+                <label>
+                  <span>KOSIS OpenAPI 인증키 (선택 — SITC 품목별 수출입 세부 통계 연동)</span>
+                  <input id="kosisApiKeyInput" type="password" placeholder="KOSIS 인증키 입력 (비워두면 기본 KOSIS 100대지표 연동)" />
+                </label>
+                <div class="grid-2-tight">
+                  <label>
+                    <span>자동 새로고침 주기 (초, 최소 15초)</span>
+                    <input id="autoRefreshInput" type="number" min="15" max="600" value="30" />
+                  </label>
+                  <label class="checkbox-label">
+                    <input id="scheduleEnabledInput" type="checkbox" checked />
+                    <span>평일 자동 보고서 스케줄러 활성화 (07:30 / 12:00 / 16:10)</span>
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">설정 저장</button>
+                  <span id="configStatusMsg" class="muted small"></span>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>K-STOCK MASTER 절대 분석 원칙</h2>
+              </div>
+              <ul class="principles-list">
+                <li><strong>사실·분석·전망 절대 분리:</strong> 공식 공시/실제 시세(<code>[확인된 사실]</code>), 지표 해석(<code>[분석]</code>), 조건부 가격 범위(<code>[전망]</code>)를 혼합하지 않습니다.</li>
+                <li><strong>원인 미확인 정직 표기:</strong> 공시나 검증 뉴스에서 상승 원인이 확인되지 않으면 <code>상승 원인 미확인</code>으로 표기하며 이유를 지어내지 않습니다.</li>
+                <li><strong>근거 없는 추천 금지:</strong> 장전 후보 TOP 10과 관심 종목 TOP 5는 필터를 통과한 종목만 수록하며, 억지로 개수를 채우지 않습니다.</li>
+                <li><strong>ETF·ETN 종목 선정 제외:</strong> 장전 후보, 최종 관심 종목, 20% 급등주, 거래대금 상위 등 모든 자동 종목 선정에서 ETF와 ETN은 제외하고 개별 상장 기업만 선별합니다.</li>
+                <li><strong>실시간 vs 지연 시세 구분:</strong> 실제 주문·호가·상한가 잔량은 증권사 HTS/MTS 및 DART/KIND 원문에서 최종 확인해야 합니다.</li>
+                <li><strong>위험 종목 자동 경고:</strong> 관리종목, 투자주의/경고/위험, 유상증자·CB 공시, 거래량 급감 및 단기 과열 종목을 자동 감지합니다.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

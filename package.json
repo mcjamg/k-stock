@@ -1,0 +1,13 @@
+{
+  "name": "k-stock-master",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "K-STOCK MASTER — 대한민국 주식시장 전문 투자분석 플랫폼 (네이버 증권 · 다음 금융 · Yahoo Finance · KRX 한국거래소 · KRX KIND · KOSIS · 국가데이터처(MODS) · DART 연동)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
