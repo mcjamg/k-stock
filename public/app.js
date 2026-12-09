@@ -4392,19 +4392,25 @@ function renderSemiLongShort(data) {
     if (!st) return '';
     const m = st[winKey];
     const renderActor = (title, actorData) => {
-      const cell = (lbl, valStr, stObj, invertColor = false) => {
-        const cls = stObj.code === 'BUY' ? (invertColor ? 'is-down' : 'is-up')
-          : stObj.code === 'SELL' ? (invertColor ? 'is-up' : 'is-down') : '';
-        const txtCls = stObj.code === 'BUY' ? (invertColor ? 'down' : 'up')
-          : stObj.code === 'SELL' ? (invertColor ? 'up' : 'down') : 'flat';
+      const cell = (lbl, valStr, stObj, rawVal) => {
+        const cls = stObj.code === 'BUY' ? 'is-up'
+          : stObj.code === 'SELL' ? 'is-down' : '';
+        const tagCls = stObj.code === 'BUY' ? 'up'
+          : stObj.code === 'SELL' ? 'down' : 'flat';
+        const valCls = stObj.code === 'BUY' ? 'up'
+          : stObj.code === 'SELL' ? 'down' : dirClass(rawVal);
         return `
           <div class="semi-pos-cell ${cls}">
             <div class="lbl">${lbl}</div>
-            <div class="val ${txtCls}">${valStr}</div>
-            <div class="tag ${txtCls}">${esc(stObj.label)}</div>
+            <div class="val ${valCls}">${valStr}</div>
+            <div class="tag ${tagCls}">${esc(stObj.label)}</div>
           </div>
         `;
       };
+      const futRaw = actorData.futContracts || actorData.futEok;
+      const futValStr = actorData.futContracts === 0 && actorData.futEok
+        ? fmtEokSigned(actorData.futEok)
+        : `${fmtSigned(actorData.futContracts)}계약`;
       return `
         <div class="semi-actor-row">
           <div class="semi-actor-top">
@@ -4412,10 +4418,10 @@ function renderSemiLongShort(data) {
             <span class="pill ${esc(actorData.regime.pill)}" style="font-size:11px;">${esc(actorData.regime.label)}</span>
           </div>
           <div class="semi-pos-grid-4">
-            ${cell('본주 현물', fmtEokSigned(actorData.spotEok), actorData.spotState, false)}
-            ${cell('레버리지 ETF', fmtEokSigned(actorData.levEok), actorData.levState, false)}
-            ${cell('인버스 ETF', fmtEokSigned(actorData.invEok), actorData.invState, true)}
-            ${cell('지수 선물', `${fmtSigned(actorData.futContracts)}계약`, actorData.futState, false)}
+            ${cell('본주 현물', fmtEokSigned(actorData.spotEok), actorData.spotState, actorData.spotEok)}
+            ${cell('레버리지 ETF', fmtEokSigned(actorData.levEok), actorData.levState, actorData.levEok)}
+            ${cell('인버스 ETF', fmtEokSigned(actorData.invEok), actorData.invState, actorData.invEok)}
+            ${cell('지수 선물', futValStr, actorData.futState, futRaw)}
           </div>
           <div class="small muted" style="margin-top:6px;">${esc(actorData.regime.plainExplain)}</div>
         </div>
@@ -4458,17 +4464,17 @@ function renderSemiLongShort(data) {
         <div class="semi-opp-grid">
           <div class="semi-opp-box sell-side">
             <div style="font-weight:700; font-size:12.5px; margin-bottom:6px;" class="down">▼ 본주 순매도 시 (${s.daysCount}일 · 평균 ${fmtEokSigned(s.avgSpotEok)})</div>
-            <div class="semi-opp-stat-line"><span class="muted">인버스 동시 매수 비율</span><strong class="down mono">${pctStr(s.invBuyRatePct)} (${fmtEokSigned(s.avgInvEok)})</strong></div>
-            <div class="semi-opp-stat-line"><span class="muted">지수 선물 동시 숏 비율</span><strong class="down mono">${pctStr(s.futShortRatePct)} (${fmtSigned(s.avgFutContracts)}계약)</strong></div>
-            <div class="semi-opp-stat-line"><span class="muted">레버리지 동시 매도 비율</span><strong class="mono">${pctStr(s.levSellRatePct)} (${fmtEokSigned(s.avgLevEok)})</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">인버스 동시 매수 비율</span><strong class="mono"><span class="up">${pctStr(s.invBuyRatePct)}</span> (<span class="${dirClass(s.avgInvEok)}">${fmtEokSigned(s.avgInvEok)}</span>)</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">지수 선물 동시 숏 비율</span><strong class="mono"><span class="down">${pctStr(s.futShortRatePct)}</span> (<span class="${dirClass(s.avgFutContracts)}">${fmtSigned(s.avgFutContracts)}계약</span>)</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">레버리지 동시 매도 비율</span><strong class="mono"><span class="down">${pctStr(s.levSellRatePct)}</span> (<span class="${dirClass(s.avgLevEok)}">${fmtEokSigned(s.avgLevEok)}</span>)</strong></div>
             <div class="semi-opp-stat-line"><span class="muted">${actorKey === 'foreign' ? '기관' : '외국인'} 동반 매도 비율</span><strong class="mono">${pctStr(s.peerSameDirRatePct)}</strong></div>
             <div class="semi-opp-stat-line"><span class="muted">익일 본주 평균 등락</span><strong class="mono ${dirClass(s.avgNextDayReturnPct)}">${fmtPct(s.avgNextDayReturnPct)}</strong></div>
           </div>
           <div class="semi-opp-box buy-side">
             <div style="font-weight:700; font-size:12.5px; margin-bottom:6px;" class="up">▲ 반대 상황: 본주 순매수 시 (${b.daysCount}일 · 평균 ${fmtEokSigned(b.avgSpotEok)})</div>
-            <div class="semi-opp-stat-line"><span class="muted">레버리지 동시 매수 비율</span><strong class="up mono">${pctStr(b.levBuyRatePct)} (${fmtEokSigned(b.avgLevEok)})</strong></div>
-            <div class="semi-opp-stat-line"><span class="muted">지수 선물 동시 롱 비율</span><strong class="up mono">${pctStr(b.futLongRatePct)} (${fmtSigned(b.avgFutContracts)}계약)</strong></div>
-            <div class="semi-opp-stat-line"><span class="muted">인버스 동시 매도(청산) 비율</span><strong class="mono">${pctStr(b.invSellRatePct)} (${fmtEokSigned(b.avgInvEok)})</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">레버리지 동시 매수 비율</span><strong class="mono"><span class="up">${pctStr(b.levBuyRatePct)}</span> (<span class="${dirClass(b.avgLevEok)}">${fmtEokSigned(b.avgLevEok)}</span>)</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">지수 선물 동시 롱 비율</span><strong class="mono"><span class="up">${pctStr(b.futLongRatePct)}</span> (<span class="${dirClass(b.avgFutContracts)}">${fmtSigned(b.avgFutContracts)}계약</span>)</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">인버스 동시 매도(청산) 비율</span><strong class="mono"><span class="down">${pctStr(b.invSellRatePct)}</span> (<span class="${dirClass(b.avgInvEok)}">${fmtEokSigned(b.avgInvEok)}</span>)</strong></div>
             <div class="semi-opp-stat-line"><span class="muted">${actorKey === 'foreign' ? '기관' : '외국인'} 동반 매수 비율</span><strong class="mono">${pctStr(b.peerSameDirRatePct)}</strong></div>
             <div class="semi-opp-stat-line"><span class="muted">익일 본주 평균 등락</span><strong class="mono ${dirClass(b.avgNextDayReturnPct)}">${fmtPct(b.avgNextDayReturnPct)}</strong></div>
           </div>
@@ -4583,13 +4589,13 @@ function renderSemiFocusStockSection(st) {
       </div>
       <div class="small" style="color:var(--text);">
         본주 매도 돌입 직전 5일간 실측 평균:
-        인버스 <strong class="${dirClass(-(bm.avgPreSellInvForeignEok || 0))} mono">${fmtEokSigned(bm.avgPreSellInvForeignEok)}</strong> ·
+        인버스 <strong class="${dirClass(bm.avgPreSellInvForeignEok)} mono">${fmtEokSigned(bm.avgPreSellInvForeignEok)}</strong> ·
         레버리지 <strong class="${dirClass(bm.avgPreSellLevForeignEok)} mono">${fmtEokSigned(bm.avgPreSellLevForeignEok)}</strong> ·
         지수선물 <strong class="${dirClass(bm.avgPreSellFutContracts)} mono">${bm.avgPreSellFutContracts !== null ? `${fmtSigned(bm.avgPreSellFutContracts)}계약` : '-'}</strong>
       </div>
       <div class="small muted" style="margin-top:6px;">
-        현재 최근 5일 실측: 인버스 <strong class="mono">${fmtEokSigned(cw.recent5d.invForeignEok)}</strong> ·
-        레버리지 <strong class="mono">${fmtEokSigned(cw.recent5d.levForeignEok)}</strong> ·
+        현재 최근 5일 실측: 인버스 <strong class="mono ${dirClass(cw.recent5d.invForeignEok)}">${fmtEokSigned(cw.recent5d.invForeignEok)}</strong> ·
+        레버리지 <strong class="mono ${dirClass(cw.recent5d.levForeignEok)}">${fmtEokSigned(cw.recent5d.levForeignEok)}</strong> ·
         선물 <strong class="mono ${dirClass(cw.recent5d.futForeignContracts)}">${fmtSigned(cw.recent5d.futForeignContracts)}계약</strong>
       </div>
       ${progBar('매도 전환 선행 파생 경보도', `선행 경보 지수`, cw.preSellAlertPct, cw.preSellAlertPct >= 65 ? 'var(--up)' : cw.preSellAlertPct >= 40 ? 'var(--forecast)' : 'var(--fact)')}
@@ -4606,7 +4612,7 @@ function renderSemiFocusStockSection(st) {
         고점 대비 <strong class="down mono">${bm.avgDrawdownBeforeBuyPct}%</strong> 조정(평균 ${bm.avgSellCycleDays}거래일) 후 매수로 전환했습니다.
       </div>
       <div class="small muted" style="margin-top:4px;">
-        재매수 직전 5일 선행 평균: 지수선물 <strong class="mono ${dirClass(bm.avgPreBuyFutContracts)}">${bm.avgPreBuyFutContracts !== null ? `${fmtSigned(bm.avgPreBuyFutContracts)}계약` : '-'}</strong> · 인버스 <strong class="mono">${fmtEokSigned(bm.avgPreBuyInvForeignEok)}</strong>
+        재매수 직전 5일 선행 평균: 지수선물 <strong class="mono ${dirClass(bm.avgPreBuyFutContracts)}">${bm.avgPreBuyFutContracts !== null ? `${fmtSigned(bm.avgPreBuyFutContracts)}계약` : '-'}</strong> · 인버스 <strong class="mono ${dirClass(bm.avgPreBuyInvForeignEok)}">${fmtEokSigned(bm.avgPreBuyInvForeignEok)}</strong>
       </div>
       ${progBar('현재 외국인 매도 물량 소진율 (높을수록 저점 매수 근접)', `${fmtNum(Math.max(0, -cw.activeCumForeignEok))}억 / 기준 ${fmtNum(bm.avgForeignSellBeforeBuyEok)}억`, cw.sellExhaustionForeignPct, cw.sellExhaustionForeignPct >= 75 ? 'var(--fact)' : 'var(--down)')}
       ${progBar('현재 고점 대비 조정 진행률', `${cw.drawdownFromPeakPct}% / 기준 ${bm.avgDrawdownBeforeBuyPct}%`, cw.sellExhaustionDrawdownPct, cw.sellExhaustionDrawdownPct >= 75 ? 'var(--fact)' : 'var(--accent)')}
@@ -4935,7 +4941,7 @@ function drawSemiCycleCanvas(canvas, stock) {
     const mx = xOf(m.index);
     const my = yPrice(series[m.index].close);
     const isBuy = m.type === 'BUY_TURN';
-    ctx.fillStyle = isBuy ? '#10b981' : '#f04452';
+    ctx.fillStyle = isBuy ? '#f04452' : '#3182f6';
     ctx.beginPath();
     if (isBuy) {
       ctx.moveTo(mx, my + 4);
@@ -4969,8 +4975,8 @@ function drawSemiCycleCanvas(canvas, stock) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#f8fafc'; ctx.fillText('━ 주가(좌)', padL, 14);
   ctx.fillStyle = '#38bdf8'; ctx.fillText('━ 외인누적(우)', padL + 72, 14);
-  ctx.fillStyle = '#10b981'; ctx.fillText('▲매수전환', padL + 168, 14);
-  ctx.fillStyle = '#f04452'; ctx.fillText('▼매도전환', padL + 234, 14);
+  ctx.fillStyle = '#f04452'; ctx.fillText('▲매수전환', padL + 168, 14);
+  ctx.fillStyle = '#3182f6'; ctx.fillText('▼매도전환', padL + 234, 14);
 }
 
 function drawSemiSyncCanvas(canvas, stock) {
