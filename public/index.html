@@ -69,6 +69,11 @@
             <span class="nav-icon">◈</span>
             <span>통합 대시보드</span>
           </button>
+          <button class="nav-item" data-tab="semi-longshort">
+            <span class="nav-icon">⚖️</span>
+            <span>삼성·하이닉스 · 지수 롱/숏</span>
+            <span id="navSemiLsBadge" class="nav-badge">핵심</span>
+          </button>
           <button class="nav-item" data-tab="global">
             <span class="nav-icon">🌐</span>
             <span>글로벌 · 원자재 · 국채금리</span>
@@ -161,6 +166,20 @@
 
           <!-- Domestic 4 Indices -->
           <div id="domesticIndicesGrid" class="kpi-grid-4"></div>
+
+          <!-- Samsung / SK Hynix + Index Long/Short Quick Summary Card -->
+          <div id="overviewSemiLongShortCard" class="card">
+            <div class="card-header">
+              <div>
+                <h2>⚖️ 삼성전자 · SK하이닉스 본주·인버스·레버리지 매매타이밍 &amp; 지수 롱/숏 지표 <span id="overviewSemiLsPill" class="pill pill-analysis">실시간 분석</span></h2>
+                <p class="muted small">외국인·기관의 본주/인버스/레버리지/선물 동시 포지션과 매수·매도 전환 시점 및 코스피 지수 롱/숏 대응 지표 요약</p>
+              </div>
+              <button class="btn btn-primary btn-sm" data-go="semi-longshort">상세 타이밍 · 지수 롱/숏 보기 →</button>
+            </div>
+            <div id="overviewSemiLsBody" class="stack-sm">
+              <div class="muted small">삼성전자 · SK하이닉스 수급 및 지수 롱/숏 지표 분석 중...</div>
+            </div>
+          </div>
 
           <!-- KRX Main Portal (www.krx.co.kr/main/main.jsp) Official Snapshot -->
           <div id="overviewKrxPortalCard" class="card">
@@ -499,6 +518,222 @@
               </div>
             </div>
           </div>
+        </section>
+
+        <!-- TAB 2.35: SAMSUNG & SK HYNIX SPOT/INVERSE/LEVERAGE + INDEX LONG/SHORT TIMING ENGINE -->
+        <section id="tab-semi-longshort" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>⚖️ 삼성전자 · SK하이닉스 본주/인버스/레버리지 &amp; 지수 롱/숏 타이밍 분석</h1>
+              <p id="semiLsTimestamp" class="muted">외국인·기관의 본주 매매 vs 인버스·레버리지·지수선물 롱/숏 동시 포지션, 매집→매도/매도소진→재매수 사이클 실측 및 지수 대응 지표</p>
+            </div>
+            <div class="header-actions">
+              <div class="filter-bar" id="semiMatrixWindowBar" style="gap:4px;">
+                <button class="chip active" data-semi-win="5d">5일 누적 포지션</button>
+                <button class="chip" data-semi-win="1d">당일(1일) 포지션</button>
+              </div>
+              <button id="semiLsRefreshBtn" class="btn btn-primary btn-sm">↻ 실시간 재분석</button>
+            </div>
+          </div>
+
+          <!-- Section 1: Top 4 KPI Summary -->
+          <div id="semiTopKpiGrid" class="kpi-grid-4"></div>
+
+          <!-- Section 2: At-a-Glance Foreign/Inst Position Cross-Matrix (Spot vs Leverage vs Inverse vs Index Futures) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>🧭 한눈에 보는 외국인 · 기관 동시 포지션 매트릭스 <span id="semiMatrixWindowPill" class="pill pill-analysis">최근 5거래일 누적</span></h2>
+                <p class="muted small">외국인·기관이 본주를 매도할 때 인버스를 매수하고 지수 숏을 쳤는지, 반대로 본주를 매수할 때 레버리지·지수 롱을 잡았는지 한눈에 확인합니다.</p>
+              </div>
+            </div>
+            <div id="semiPositionMatrixBody" class="grid-2" style="margin-bottom:14px;"></div>
+
+            <!-- Opposite Situation Empirical Comparison -->
+            <div style="border-top:1px solid var(--border); padding-top:14px;">
+              <div class="card-header" style="margin-bottom:10px;">
+                <div>
+                  <h3 style="margin:0; font-size:14.5px;">🔄 정방향(본주 매도 시) vs 반대 상황(본주 매수 시) 최근 60거래일 실측 포지션 비교</h3>
+                  <p class="muted small">실제 과거 거래일 중 본주 순매도일과 반대 상황(본주 순매수일)에 외국인·기관이 인버스·레버리지·지수선물을 어떻게 조합했는지 실측 통계입니다.</p>
+                </div>
+                <div class="filter-bar" id="semiOppositeActorBar">
+                  <button class="chip active" data-opp-actor="foreign">외국인 기준</button>
+                  <button class="chip" data-opp-actor="inst">기관 기준</button>
+                </div>
+              </div>
+              <div id="semiOppositeStatsBody" class="grid-2"></div>
+            </div>
+          </div>
+
+          <!-- Section 3: Foreigner Cycle Analysis & Buy/Sell Timing Detector (Samsung vs SK Hynix Focus) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>🎯 본주 매수 · 매도 타이밍 정밀 분석 (외국인 매집→상승→매도 &amp; 매도소진→재매수 사이클)</h2>
+                <p class="muted small">종목을 선택하면 외국인이 얼마 매수하고 바닥에서 몇 % 오르면 매도하는지, 매도 직전 인버스·레버리지·선물 포지션, 매도 소진→재매수 시점을 실측 분석합니다.</p>
+              </div>
+              <div class="filter-bar" id="semiFocusStockBar">
+                <button class="chip active" data-semi-stock="samsung">🔵 삼성전자 (005930)</button>
+                <button class="chip" data-semi-stock="hynix">🔴 SK하이닉스 (000660)</button>
+              </div>
+            </div>
+
+            <!-- Actionable Buy/Sell Timing Verdict Banner -->
+            <div id="semiTimingBanner" class="semi-timing-banner"></div>
+
+            <!-- 4 Core Quantitative Question Cards -->
+            <div id="semiCycleMetricCards" class="grid-2" style="margin-bottom:16px;"></div>
+
+            <!-- Buy Timing 5 Checks vs Sell Timing 5 Checks -->
+            <div id="semiChecklistsGrid" class="grid-2" style="margin-bottom:16px;"></div>
+
+            <!-- 2 Synchronized Charts: Price+CumForeign+TurnMarkers & Spot vs Inverse/Leverage/Futures -->
+            <div class="grid-2" style="margin-bottom:16px;">
+              <div class="semi-chart-box">
+                <div class="card-header" style="margin-bottom:8px;">
+                  <div>
+                    <h3 id="semiCycleChartTitle" style="margin:0; font-size:14px;">📈 본주 주가 · 외국인 누적 순매수 · 매수(▲)/매도(▼) 전환 시점</h3>
+                    <p class="muted small">주가(흰선) · 외국인 누적순매수(시안선) · 일별 외국인 수급(바) · ▲실측 매수전환 / ▼매도전환 마커</p>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap" style="height:290px;">
+                  <canvas id="semiCycleCanvas"></canvas>
+                </div>
+              </div>
+
+              <div class="semi-chart-box">
+                <div class="card-header" style="margin-bottom:8px;">
+                  <div>
+                    <h3 id="semiSyncChartTitle" style="margin:0; font-size:14px;">⚡ 본주 vs 인버스·레버리지 vs 지수선물 일별 포지션 싱크로 (최근 25일)</h3>
+                    <p class="muted small">외국인 본주(막대) · 지수선물 롱/숏(노랑선) · 인버스-레버리지 순하방(보라선) 선행 비교</p>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap" style="height:290px;">
+                  <canvas id="semiSyncCanvas"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Historical Detected Cycles Table -->
+            <div>
+              <h3 style="margin:0 0 8px 0; font-size:14px;">📋 최근 실측 매수→매도 / 매도→매수 전환 사이클 이력 (선행 파생 포지션 포함)</h3>
+              <div class="table-wrap">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>구간 (거래일)</th>
+                      <th class="num">가격 변화 (변동폭)</th>
+                      <th class="num">외국인 누적 규모</th>
+                      <th class="num">기관 동기간</th>
+                      <th class="num">전환 직전 5일 인버스</th>
+                      <th class="num">전환 직전 5일 레버리지</th>
+                      <th class="num">전환 직전 5일 지수선물</th>
+                    </tr>
+                  </thead>
+                  <tbody id="semiCycleHistoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: KOSPI Index Long / Short Composite Indicator (-100 ~ +100) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>📐 코스피 지수 롱(Long) · 숏(Short) 종합 대응 지표 <span id="semiIndexLsPill" class="pill">-</span></h2>
+                <p class="muted small">외국인 코스피200 선물 · 현물 동조화 · 삼성/하이닉스 투톱 수급 · 지수 레버리지/곱버스 ETF · 코스피200 기술추세 · 글로벌 매크로 6대 지표 가중합 (-100 ~ +100)</p>
+              </div>
+              <button class="btn btn-outline btn-sm" data-go="options">외국인 선물 상세 보기 →</button>
+            </div>
+
+            <!-- Gauge + Action Strategy Box -->
+            <div id="semiIndexGaugeSection" class="semi-gauge-wrap"></div>
+
+            <!-- 6 Factor Breakdown Grid -->
+            <div id="semiIndexFactorsGrid" class="semi-factors-grid" style="margin:14px 0;"></div>
+
+            <!-- Index Long/Short Indicator History vs KOSPI200 Chart + Playbook -->
+            <div class="grid-2">
+              <div class="semi-chart-box">
+                <div class="card-header" style="margin-bottom:8px;">
+                  <div>
+                    <h3 style="margin:0; font-size:14px;">📊 최근 25거래일 지수 롱/숏 지표(-100~+100) vs 코스피200 지수</h3>
+                    <p class="muted small">롱/숏 지표 막대(빨강=롱, 파랑=숏) · 코스피200 지수 종가(노랑선) · ±20/±55 대응 기준선</p>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap" style="height:270px;">
+                  <canvas id="semiIndexLsCanvas"></canvas>
+                </div>
+              </div>
+
+              <div class="semi-chart-box">
+                <div class="card-header" style="margin-bottom:8px;">
+                  <div>
+                    <h3 style="margin:0; font-size:14px;">🛡️ 지수 롱/숏 점수 구간별 실전 대응 매뉴얼</h3>
+                    <p class="muted small">지표 구간에 따른 현물·레버리지·인버스 비중 조절 원칙</p>
+                  </div>
+                </div>
+                <div id="semiIndexPlaybookBody" class="stack-sm"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 5: Related Leverage/Inverse ETF Live Flow Table + Daily Cross Log -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>📦 연동 레버리지 · 인버스 ETF 실시간 외인/기관 수급</h2>
+                  <p class="muted small">삼성전자·SK하이닉스 단일종목 / 반도체 섹터 / 코스피200 지수 레버리지·곱버스 수급 (단위: 억원)</p>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:380px; overflow-y:auto;">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>상품명 (코드)</th>
+                      <th class="num">현재가 / 등락</th>
+                      <th class="num">외인 1일</th>
+                      <th class="num">외인 5일</th>
+                      <th class="num">기관 5일</th>
+                      <th class="num">개인 5일</th>
+                    </tr>
+                  </thead>
+                  <tbody id="semiEtfTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 id="semiDailyLogTitle">📋 최근 일별 본주 · 레버리지 · 인버스 · 지수선물 크로스 로그</h2>
+                  <p class="muted small">일자별 외국인 본주 vs 인버스/레버리지 vs 코스피200 선물 동시 포지션 추적</p>
+                </div>
+              </div>
+              <div class="table-wrap" style="max-height:380px; overflow-y:auto;">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>일자</th>
+                      <th class="num">본주 종가</th>
+                      <th class="num">외인 본주</th>
+                      <th class="num">기관 본주</th>
+                      <th class="num">외인 인버스</th>
+                      <th class="num">외인 레버리지</th>
+                      <th class="num">외인 선물</th>
+                      <th>외인 포지션 판정</th>
+                    </tr>
+                  </thead>
+                  <tbody id="semiDailyLogBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="semiDataNotesBox" class="card" style="padding:12px 16px;"></div>
         </section>
 
         <!-- TAB 2.4: STOCK MARKET CORE CALENDAR (중요 일정만 정리) -->

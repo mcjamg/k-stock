@@ -63,6 +63,11 @@ const state = {
   optionsChartMode: 'daily',
   optionsTimer: null,
   lastSeenOptionChangeId: null,
+  // Samsung & SK Hynix Spot/Inverse/Leverage + Index Long/Short
+  semiLsData: null,
+  semiMatrixWindow: '5d',
+  semiOppositeActor: 'foreign',
+  semiFocusStock: 'samsung',
   calendarData: null,
   calYear: null,
   calMonth: null,
@@ -169,6 +174,7 @@ const TAB_LABELS = {
   morning: '아침 강세 · 테마 감시',
   pullback: '20일+ 상한가 눌림목',
   options: '외국인 선물·파생 포지션',
+  'semi-longshort': '삼성·하이닉스 · 지수 롱/숏',
   calendar: '주식 핵심 일정 캘린더',
   surge20: '20% 급등주 전수',
   premarket: '장전 후보 · 테마 · 공시',
@@ -324,6 +330,13 @@ function switchTab(tab, opts = {}) {
     else {
       setTimeout(() => renderOptionsCharts(state.optionsData), 40);
       if (isTabStale('options', 25_000)) loadOptionsPosition(true);
+    }
+  }
+  if (tab === 'semi-longshort') {
+    if (!state.semiLsData) loadSemiLongShort(false);
+    else {
+      setTimeout(() => renderSemiCharts(state.semiLsData), 40);
+      if (isTabStale('semi-longshort', 35_000)) loadSemiLongShort(true);
     }
   }
   if (tab === 'calendar' && !state.calendarData) loadCalendar();
@@ -4209,6 +4222,946 @@ function drawOptionsPayoffCanvas(canvas, payoff) {
 }
 
 // =========================================================================
+// NEW MODULE C2: SAMSUNG / SK HYNIX SPOT · INVERSE · LEVERAGE + INDEX LONG/SHORT
+// =========================================================================
+function fmtEokSigned(v) {
+  if (v === null || v === undefined || Number.isNaN(v)) return '-';
+  const n = Number(v);
+  const abs = Math.abs(n);
+  const sign = n > 0 ? '+' : n < 0 ? '-' : '';
+  if (abs >= 10000) return `${sign}${(abs / 10000).toFixed(2)}조`;
+  return `${sign}${abs.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}억`;
+}
+
+async function loadSemiLongShort(silent = false) {
+  if (!silent && $('#semiTopKpiGrid')) {
+    $('#semiTopKpiGrid').innerHTML = `<div class="loading-box" style="grid-column:1/-1"><div class="spinner"></div>삼성전자 · SK하이닉스 본주/인버스/레버리지 수급 및 지수 롱/숏 사이클 분석 중...</div>`;
+  }
+  try {
+    const data = await apiGet('/api/semi-longshort?days=65');
+    state.semiLsData = data;
+    state.lastLoadedAt['semi-longshort'] = Date.now();
+    renderOverviewSemiLongShort(data);
+    renderSemiLongShort(data);
+  } catch (err) {
+    if ($('#overviewSemiLsBody')) {
+      $('#overviewSemiLsBody').innerHTML = `<div class="muted small">삼성·하이닉스 수급 분석 로드 실패: ${esc(err.message)}</div>`;
+    }
+    if (!silent && $('#semiTopKpiGrid')) {
+      $('#semiTopKpiGrid').innerHTML = `<div class="empty-state" style="grid-column:1/-1">분석 데이터를 불러오지 못했습니다: ${esc(err.message)}</div>`;
+    }
+  }
+}
+
+function renderOverviewSemiLongShort(data) {
+  const body = $('#overviewSemiLsBody');
+  const pill = $('#overviewSemiLsPill');
+  if (!body || !data?.ok) return;
+
+  const sam = data.stocks?.samsung;
+  const hyn = data.stocks?.hynix;
+  const ls = data.indexLongShort;
+  if (pill && ls?.band) {
+    pill.className = `pill ${ls.band.pill || 'pill-analysis'}`;
+    pill.textContent = `지수 ${ls.band.shortLabel} (${ls.compositeScore > 0 ? '+' : ''}${ls.compositeScore})`;
+  }
+  const navBadge = $('#navSemiLsBadge');
+  if (navBadge && ls?.band) {
+    navBadge.textContent = `${ls.compositeScore > 0 ? '+' : ''}${ls.compositeScore}`;
+  }
+
+  const miniCard = (st) => {
+    if (!st) return '';
+    const v = st.cycleAnalysis?.timing?.verdict;
+    const t = st.cycleAnalysis?.timing;
+    const m = st.matrix5d?.foreign;
+    return `
+      <div class="semi-price-pill" style="cursor:pointer;" data-go="semi-longshort">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+          <strong>${esc(st.name)} <span class="mono muted small">${esc(st.code)}</span></strong>
+          <span class="pill ${esc(v?.pill || 'pill')}" style="font-size:10.5px;">${esc(v?.shortLabel || '-')}</span>
+        </div>
+        <div class="mono" style="font-size:14px; font-weight:700;">
+          ${esc(st.priceText)}원 <span class="${dirClass(st.changeRate)} small">${fmtPct(st.changeRate)}</span>
+        </div>
+        <div class="small muted" style="margin-top:4px;">
+          매수점수 <strong class="up">${t?.buyScore ?? '-'}</strong> · 매도점수 <strong class="down">${t?.sellScore ?? '-'}</strong> · 5일 외인 <strong class="${dirClass(m?.spotEok)}">${fmtEokSigned(m?.spotEok)}</strong>
+        </div>
+        <div class="small" style="margin-top:3px; color:var(--text-dim);">포지션: ${esc(m?.regime?.shortLabel || '-')}</div>
+      </div>
+    `;
+  };
+
+  body.innerHTML = `
+    <div class="semi-overview-grid">
+      ${miniCard(sam)}
+      ${miniCard(hyn)}
+      <div class="semi-price-pill" style="cursor:pointer;" data-go="semi-longshort">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+          <strong>코스피 지수 롱/숏 지표</strong>
+          <span class="pill ${esc(ls?.band?.pill || 'pill')}" style="font-size:10.5px;">${esc(ls?.band?.shortLabel || '-')}</span>
+        </div>
+        <div class="mono ${dirClass(ls?.compositeScore)}" style="font-size:18px; font-weight:800;">
+          ${ls ? `${ls.compositeScore > 0 ? '+' : ''}${ls.compositeScore}점` : '-'} <span class="muted small">/ ±100</span>
+        </div>
+        <div class="small muted" style="margin-top:4px;">${esc(ls?.band?.allocation || '-')}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSemiLongShort(data) {
+  if (!data?.ok) return;
+  const sam = data.stocks?.samsung;
+  const hyn = data.stocks?.hynix;
+  const ls = data.indexLongShort;
+  const focus = state.semiFocusStock === 'hynix' ? hyn : sam;
+  const winKey = state.semiMatrixWindow === '1d' ? 'matrix1d' : 'matrix5d';
+
+  if ($('#semiLsTimestamp')) {
+    const idxStr = [
+      data.indices?.kospi?.priceText ? `코스피 ${data.indices.kospi.priceText} (${fmtPct(data.indices.kospi.changeRate)})` : '',
+      data.indices?.kpi200?.priceText ? `코스피200 ${data.indices.kpi200.priceText} (${fmtPct(data.indices.kpi200.changeRate)})` : '',
+      data.indices?.futures?.priceText ? `선물 ${data.indices.futures.priceText} (${fmtPct(data.indices.futures.changeRate)})` : ''
+    ].filter(Boolean).join(' · ');
+    $('#semiLsTimestamp').textContent = `기준: ${data.asOfKst} · 최근 ${data.analyzedDays}거래일 실측 사이클 기반${idxStr ? ` · ${idxStr}` : ''}`;
+  }
+
+  if ($('#semiMatrixWindowPill')) {
+    $('#semiMatrixWindowPill').textContent = state.semiMatrixWindow === '1d'
+      ? `당일(1일 · ${sam?.matrix1d?.date || '-'}) 기준`
+      : '최근 5거래일 누적 기준';
+  }
+
+  // 1) Top 4 KPI Cards
+  const kpiStockHtml = (st) => {
+    const t = st?.cycleAnalysis?.timing;
+    const w = st?.cycleAnalysis?.currentWave;
+    return `
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <span>${esc(st?.name || '-')} 매매 시점 판정</span>
+          <span class="pill ${esc(t?.verdict?.pill || 'pill')}">${esc(t?.verdict?.shortLabel || '-')}</span>
+        </div>
+        <div class="kpi-value" style="font-size:17px;">
+          ${esc(st?.priceText || '-')}원 <span class="${dirClass(st?.changeRate)} small mono">${fmtPct(st?.changeRate)}</span>
+        </div>
+        <div class="kpi-sub">
+          <span class="mono up">매수 ${t?.buyScore ?? '-'}점</span>
+          <span class="mono down">매도 ${t?.sellScore ?? '-'}점</span>
+          <span class="muted small">바닥대비 ${w ? `${w.riseFromBottomPct >= 0 ? '+' : ''}${w.riseFromBottomPct}%` : '-'}</span>
+        </div>
+      </div>
+    `;
+  };
+
+  const twin5F = (sam?.windows?.d5?.spotForeignEok || 0) + (hyn?.windows?.d5?.spotForeignEok || 0);
+  const fut5C = sam?.windows?.d5?.futForeignContracts || 0;
+  const inv5F = sam?.windows?.d5?.invForeignEok || 0;
+
+  $('#semiTopKpiGrid').innerHTML = `
+    ${kpiStockHtml(sam)}
+    ${kpiStockHtml(hyn)}
+    <div class="kpi-card">
+      <div class="kpi-label">
+        <span>코스피 지수 롱/숏 종합 지표</span>
+        <span class="pill ${esc(ls?.band?.pill || 'pill')}">${esc(ls?.band?.shortLabel || '-')}</span>
+      </div>
+      <div class="kpi-value ${dirClass(ls?.compositeScore)}">${ls?.compositeScore > 0 ? '+' : ''}${ls?.compositeScore ?? 0}점</div>
+      <div class="kpi-sub">
+        <span class="muted small">${esc(ls?.band?.allocation || '-')}</span>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">
+        <span>외국인 5일 투톱 · 인버스 · 선물</span>
+        <span class="pill ${twin5F >= 0 && fut5C >= 0 ? 'pill-up' : twin5F < 0 && fut5C < 0 ? 'pill-down' : 'pill-forecast'}">
+          ${twin5F >= 0 && fut5C >= 0 ? '동반 롱' : twin5F < 0 && fut5C < 0 ? '동반 숏' : '혼조/헤지'}
+        </span>
+      </div>
+      <div class="kpi-value ${dirClass(twin5F)}" style="font-size:18px;">투톱 ${fmtEokSigned(twin5F)}</div>
+      <div class="kpi-sub">
+        <span class="mono ${dirClass(fut5C)}">선물 ${fmtSigned(fut5C)}계약</span>
+        <span class="mono ${dirClass(inv5F)}">인버스 ${fmtEokSigned(inv5F)}</span>
+      </div>
+    </div>
+  `;
+
+  // 2) Section 2: Foreign & Inst Simultaneous Position Cross-Matrix
+  const renderMatrixStockCard = (st) => {
+    if (!st) return '';
+    const m = st[winKey];
+    const renderActor = (title, actorData) => {
+      const cell = (lbl, valStr, stObj, invertColor = false) => {
+        const cls = stObj.code === 'BUY' ? (invertColor ? 'is-down' : 'is-up')
+          : stObj.code === 'SELL' ? (invertColor ? 'is-up' : 'is-down') : '';
+        const txtCls = stObj.code === 'BUY' ? (invertColor ? 'down' : 'up')
+          : stObj.code === 'SELL' ? (invertColor ? 'up' : 'down') : 'flat';
+        return `
+          <div class="semi-pos-cell ${cls}">
+            <div class="lbl">${lbl}</div>
+            <div class="val ${txtCls}">${valStr}</div>
+            <div class="tag ${txtCls}">${esc(stObj.label)}</div>
+          </div>
+        `;
+      };
+      return `
+        <div class="semi-actor-row">
+          <div class="semi-actor-top">
+            <strong style="font-size:13px;">${title}</strong>
+            <span class="pill ${esc(actorData.regime.pill)}" style="font-size:11px;">${esc(actorData.regime.label)}</span>
+          </div>
+          <div class="semi-pos-grid-4">
+            ${cell('본주 현물', fmtEokSigned(actorData.spotEok), actorData.spotState, false)}
+            ${cell('레버리지 ETF', fmtEokSigned(actorData.levEok), actorData.levState, false)}
+            ${cell('인버스 ETF', fmtEokSigned(actorData.invEok), actorData.invState, true)}
+            ${cell('지수 선물', `${fmtSigned(actorData.futContracts)}계약`, actorData.futState, false)}
+          </div>
+          <div class="small muted" style="margin-top:6px;">${esc(actorData.regime.plainExplain)}</div>
+        </div>
+      `;
+    };
+
+    return `
+      <div class="semi-matrix-stock-card">
+        <div class="semi-matrix-head">
+          <div>
+            <strong style="font-size:15px;">${esc(st.name)}</strong>
+            <span class="mono muted small"> ${esc(st.code)}</span>
+            <span class="mono ${dirClass(st.changeRate)}" style="margin-left:8px; font-weight:700;">${esc(st.priceText)}원 (${fmtPct(st.changeRate)})</span>
+          </div>
+          <button class="btn btn-ghost btn-sm semi-open-deep-btn" data-code="${esc(st.code)}">심층분석 →</button>
+        </div>
+        ${renderActor('🌏 외국인 동시 포지션', m.foreign)}
+        ${renderActor('🏛️ 기관 동시 포지션', m.inst)}
+      </div>
+    `;
+  };
+
+  $('#semiPositionMatrixBody').innerHTML = `${renderMatrixStockCard(sam)}${renderMatrixStockCard(hyn)}`;
+
+  // 2B) Opposite Situation Empirical Comparison (When Selling Spot vs When Buying Spot)
+  const actorKey = state.semiOppositeActor === 'inst' ? 'inst' : 'foreign';
+  const actorKor = actorKey === 'inst' ? '기관' : '외국인';
+  const renderOppositeCard = (st) => {
+    const opp = st?.oppositeStats?.[actorKey];
+    if (!opp) return '';
+    const s = opp.whenSellingSpot;
+    const b = opp.whenBuyingSpot;
+    const pctStr = (v) => (v !== null && v !== undefined ? `${v}%` : '-');
+    return `
+      <div class="semi-opp-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:14px;">${esc(st.name)} · ${actorKor} 실측 포지션 패턴</strong>
+          <span class="muted small">분석 표본 ${st.oppositeStats.totalAnalyzedDays}거래일</span>
+        </div>
+        <div class="semi-opp-grid">
+          <div class="semi-opp-box sell-side">
+            <div style="font-weight:700; font-size:12.5px; margin-bottom:6px;" class="down">▼ 본주 순매도 시 (${s.daysCount}일 · 평균 ${fmtEokSigned(s.avgSpotEok)})</div>
+            <div class="semi-opp-stat-line"><span class="muted">인버스 동시 매수 비율</span><strong class="down mono">${pctStr(s.invBuyRatePct)} (${fmtEokSigned(s.avgInvEok)})</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">지수 선물 동시 숏 비율</span><strong class="down mono">${pctStr(s.futShortRatePct)} (${fmtSigned(s.avgFutContracts)}계약)</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">레버리지 동시 매도 비율</span><strong class="mono">${pctStr(s.levSellRatePct)} (${fmtEokSigned(s.avgLevEok)})</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">${actorKey === 'foreign' ? '기관' : '외국인'} 동반 매도 비율</span><strong class="mono">${pctStr(s.peerSameDirRatePct)}</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">익일 본주 평균 등락</span><strong class="mono ${dirClass(s.avgNextDayReturnPct)}">${fmtPct(s.avgNextDayReturnPct)}</strong></div>
+          </div>
+          <div class="semi-opp-box buy-side">
+            <div style="font-weight:700; font-size:12.5px; margin-bottom:6px;" class="up">▲ 반대 상황: 본주 순매수 시 (${b.daysCount}일 · 평균 ${fmtEokSigned(b.avgSpotEok)})</div>
+            <div class="semi-opp-stat-line"><span class="muted">레버리지 동시 매수 비율</span><strong class="up mono">${pctStr(b.levBuyRatePct)} (${fmtEokSigned(b.avgLevEok)})</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">지수 선물 동시 롱 비율</span><strong class="up mono">${pctStr(b.futLongRatePct)} (${fmtSigned(b.avgFutContracts)}계약)</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">인버스 동시 매도(청산) 비율</span><strong class="mono">${pctStr(b.invSellRatePct)} (${fmtEokSigned(b.avgInvEok)})</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">${actorKey === 'foreign' ? '기관' : '외국인'} 동반 매수 비율</span><strong class="mono">${pctStr(b.peerSameDirRatePct)}</strong></div>
+            <div class="semi-opp-stat-line"><span class="muted">익일 본주 평균 등락</span><strong class="mono ${dirClass(b.avgNextDayReturnPct)}">${fmtPct(b.avgNextDayReturnPct)}</strong></div>
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  $('#semiOppositeStatsBody').innerHTML = `${renderOppositeCard(sam)}${renderOppositeCard(hyn)}`;
+
+  // 3) Section 3: Focus Stock Cycle Analysis & Buy/Sell Timing
+  if (focus) renderSemiFocusStockSection(focus);
+
+  // 4) Section 4: KOSPI Index Long/Short Composite Indicator
+  renderSemiIndexLongShortSection(ls);
+
+  // 5) Section 5: Related ETF Table & Daily Cross Log
+  renderSemiEtfAndLogTables(data, focus);
+
+  if ($('#semiDataNotesBox') && data.dataNotes?.length) {
+    $('#semiDataNotesBox').innerHTML = `
+      <div class="small muted" style="display:flex; flex-direction:column; gap:4px;">
+        <strong style="color:var(--text);">ℹ️ 실측 데이터 산출 원칙 · 해석 유의사항</strong>
+        ${data.dataNotes.map((n) => `<div>• ${esc(n)}</div>`).join('')}
+      </div>
+    `;
+  }
+
+  if (state.activeTab === 'semi-longshort') {
+    setTimeout(() => renderSemiCharts(data), 45);
+  }
+}
+
+function renderSemiFocusStockSection(st) {
+  const cy = st.cycleAnalysis;
+  if (!cy?.available) {
+    $('#semiTimingBanner').innerHTML = `<div class="muted">${esc(cy?.reason || '사이클 분석 데이터 부족')}</div>`;
+    $('#semiCycleMetricCards').innerHTML = '';
+    $('#semiChecklistsGrid').innerHTML = '';
+    $('#semiCycleHistoryBody').innerHTML = '';
+    return;
+  }
+
+  const bm = cy.benchmarks;
+  const cw = cy.currentWave;
+  const tm = cy.timing;
+  const pg = tm.priceGuide;
+  const v = tm.verdict;
+
+  const bannerCls = v.code === 'STRONG_BUY' || v.code === 'ACCUMULATE_BUY' ? 'is-buy'
+    : v.code === 'STRONG_SELL' ? 'is-sell'
+    : v.code === 'TAKE_PROFIT_PREP' ? 'is-warn' : '';
+
+  $('#semiTimingBanner').className = `semi-timing-banner ${bannerCls}`;
+  $('#semiTimingBanner').innerHTML = `
+    <div style="flex:1; min-width:260px;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+        <span class="pill ${esc(v.pill)}" style="font-size:12px;">${esc(v.label)}</span>
+        <span class="pill pill-fact" style="font-size:11px;">${esc(cw.phaseLabel)} (${cw.activeDaysCount}거래일째)</span>
+        <span class="mono small muted">${esc(st.name)} 현재가 ${esc(st.priceText)}원 (${fmtPct(st.changeRate)})</span>
+      </div>
+      <div style="font-size:13.5px; font-weight:600; color:var(--text);">${esc(v.action)}</div>
+    </div>
+    <div class="semi-score-pills">
+      <div class="semi-score-box">
+        <div class="small muted">본주 매수 시점 점수</div>
+        <div class="num-big up">${tm.buyScore}<span class="small muted">/100</span></div>
+      </div>
+      <div class="semi-score-box">
+        <div class="small muted">본주 매도 시점 점수</div>
+        <div class="num-big down">${tm.sellScore}<span class="small muted">/100</span></div>
+      </div>
+      <div class="semi-score-box">
+        <div class="small muted">매도 선행 경보</div>
+        <div class="num-big" style="color:${cw.preSellAlertPct >= 65 ? 'var(--forecast)' : 'var(--accent)'};">${cw.preSellAlertPct}%</div>
+      </div>
+    </div>
+  `;
+
+  const progBar = (label, curText, pct, color) => `
+    <div class="semi-progress-row">
+      <div class="semi-progress-meta">
+        <span class="muted">${label}</span>
+        <strong class="mono">${curText} (${pct}%)</strong>
+      </div>
+      <div class="semi-progress-track">
+        <div class="semi-progress-fill" style="width:${Math.min(100, Math.max(0, pct))}%; background:${color};"></div>
+      </div>
+    </div>
+  `;
+
+  $('#semiCycleMetricCards').innerHTML = `
+    <!-- Q1: Foreign Buy Amount & Rise from Bottom before Selling -->
+    <div class="semi-q-card">
+      <div class="semi-q-title">
+        <span>① 얼마 매수하고 바닥에서 몇 % 오르면 매도 전환하나?</span>
+        <span class="pill pill-up">매수→매도 실측 (${bm.buyCycleCount}회)</span>
+      </div>
+      <div class="small" style="color:var(--text);">
+        과거 실측 평균 외국인은 <strong class="up mono">${fmtEokSigned(bm.avgForeignBuyBeforeSellEok)}</strong>${bm.avgForeignBuyBeforeSellManJu ? ` (약 ${fmtNum(bm.avgForeignBuyBeforeSellManJu)}만주)` : ''} 매집,
+        바닥 저점 대비 <strong class="up mono">+${bm.avgRiseFromBottomBeforeSellPct}%</strong> 상승(평균 ${bm.avgBuyCycleDays}거래일) 구간에서 매도로 전환했습니다.
+      </div>
+      ${progBar('현재 바닥 대비 상승 진행률', `+${cw.riseFromBottomPct}% / 기준 +${bm.avgRiseFromBottomBeforeSellPct}%`, cw.buyPhaseRiseProgressPct, cw.buyPhaseRiseProgressPct >= 80 ? 'var(--up)' : 'var(--accent)')}
+      ${progBar('현재 외국인 누적 매집 진행률', `${fmtEokSigned(Math.max(0, cw.activeCumForeignEok))} / 기준 ${fmtEokSigned(bm.avgForeignBuyBeforeSellEok)}`, cw.buyPhaseForeignProgressPct, cw.buyPhaseForeignProgressPct >= 80 ? 'var(--forecast)' : 'var(--fact)')}
+    </div>
+
+    <!-- Q2: Pre-Sell Inverse / Leverage / Index Futures Positions -->
+    <div class="semi-q-card">
+      <div class="semi-q-title">
+        <span>② 매도 전환 직전(D-5~D-1) 인버스·레버리지·선물 포지션</span>
+        <span class="pill ${cw.preSellAlertPct >= 65 ? 'pill-forecast' : 'pill-analysis'}">선행 경보 ${cw.preSellAlertPct}%</span>
+      </div>
+      <div class="small" style="color:var(--text);">
+        본주 매도 돌입 직전 5일간 실측 평균:
+        인버스 <strong class="${dirClass(-(bm.avgPreSellInvForeignEok || 0))} mono">${fmtEokSigned(bm.avgPreSellInvForeignEok)}</strong> ·
+        레버리지 <strong class="${dirClass(bm.avgPreSellLevForeignEok)} mono">${fmtEokSigned(bm.avgPreSellLevForeignEok)}</strong> ·
+        지수선물 <strong class="${dirClass(bm.avgPreSellFutContracts)} mono">${bm.avgPreSellFutContracts !== null ? `${fmtSigned(bm.avgPreSellFutContracts)}계약` : '-'}</strong>
+      </div>
+      <div class="small muted" style="margin-top:6px;">
+        현재 최근 5일 실측: 인버스 <strong class="mono">${fmtEokSigned(cw.recent5d.invForeignEok)}</strong> ·
+        레버리지 <strong class="mono">${fmtEokSigned(cw.recent5d.levForeignEok)}</strong> ·
+        선물 <strong class="mono ${dirClass(cw.recent5d.futForeignContracts)}">${fmtSigned(cw.recent5d.futForeignContracts)}계약</strong>
+      </div>
+      ${progBar('매도 전환 선행 파생 경보도', `선행 경보 지수`, cw.preSellAlertPct, cw.preSellAlertPct >= 65 ? 'var(--up)' : cw.preSellAlertPct >= 40 ? 'var(--forecast)' : 'var(--fact)')}
+    </div>
+
+    <!-- Q3: Foreign Sell Exhaustion Volume before Re-Buy -->
+    <div class="semi-q-card">
+      <div class="semi-q-title">
+        <span>③ 외국인 본주 매도 물량이 얼마 나오면 다시 매수 들어가나?</span>
+        <span class="pill pill-down">매도→재매수 실측 (${bm.sellCycleCount}회)</span>
+      </div>
+      <div class="small" style="color:var(--text);">
+        과거 실측 평균 외국인 누적 매도 <strong class="down mono">-${fmtNum(bm.avgForeignSellBeforeBuyEok)}억</strong>${bm.avgForeignSellBeforeBuyManJu ? ` (약 ${fmtNum(bm.avgForeignSellBeforeBuyManJu)}만주)` : ''} 출회 ·
+        고점 대비 <strong class="down mono">${bm.avgDrawdownBeforeBuyPct}%</strong> 조정(평균 ${bm.avgSellCycleDays}거래일) 후 매수로 전환했습니다.
+      </div>
+      <div class="small muted" style="margin-top:4px;">
+        재매수 직전 5일 선행 평균: 지수선물 <strong class="mono ${dirClass(bm.avgPreBuyFutContracts)}">${bm.avgPreBuyFutContracts !== null ? `${fmtSigned(bm.avgPreBuyFutContracts)}계약` : '-'}</strong> · 인버스 <strong class="mono">${fmtEokSigned(bm.avgPreBuyInvForeignEok)}</strong>
+      </div>
+      ${progBar('현재 외국인 매도 물량 소진율 (높을수록 저점 매수 근접)', `${fmtNum(Math.max(0, -cw.activeCumForeignEok))}억 / 기준 ${fmtNum(bm.avgForeignSellBeforeBuyEok)}억`, cw.sellExhaustionForeignPct, cw.sellExhaustionForeignPct >= 75 ? 'var(--fact)' : 'var(--down)')}
+      ${progBar('현재 고점 대비 조정 진행률', `${cw.drawdownFromPeakPct}% / 기준 ${bm.avgDrawdownBeforeBuyPct}%`, cw.sellExhaustionDrawdownPct, cw.sellExhaustionDrawdownPct >= 75 ? 'var(--fact)' : 'var(--accent)')}
+    </div>
+
+    <!-- Q4: Actionable Price Guide (Buy Zone / Sell Zone / Stop Loss) -->
+    <div class="semi-q-card">
+      <div class="semi-q-title">
+        <span>④ ${esc(st.name)} 실측 사이클 기반 매수·매도 가격대 가이드</span>
+        <span class="pill pill-fact">현재가 ${esc(st.priceText)}원</span>
+      </div>
+      <div class="small muted">최근 바닥 저점 ${fmtNum(cw.refBottomPrice)}원 · 최근 고점 ${fmtNum(cw.refPeakPrice)}원 · 20일선 ${fmtNum(pg.ma20)}원 · RSI(14) ${pg.rsi14 ?? '-'}</div>
+      <div class="semi-price-guide-grid">
+        <div class="semi-price-pill" style="border-top:2px solid var(--fact);">
+          <div class="small muted">🟢 분할 매수 관심 구간</div>
+          <div class="mono up" style="font-weight:700; font-size:13px; margin-top:3px;">${fmtNum(pg.buyZoneLow)} ~ ${fmtNum(pg.buyZoneHigh)}원</div>
+          <div class="small muted" style="font-size:10.5px;">매도소진·지지 확인 시</div>
+        </div>
+        <div class="semi-price-pill" style="border-top:2px solid var(--forecast);">
+          <div class="small muted">🟠 분할 매도(익절) 경계</div>
+          <div class="mono" style="color:var(--forecast); font-weight:700; font-size:13px; margin-top:3px;">${fmtNum(pg.sellZoneLow)} ~ ${fmtNum(pg.sellZoneHigh)}원</div>
+          <div class="small muted" style="font-size:10.5px;">평균 상승폭·선행숏 포착 시</div>
+        </div>
+        <div class="semi-price-pill" style="border-top:2px solid var(--down);">
+          <div class="small muted">🛡️ 추세 훼손 리스크 기준</div>
+          <div class="mono down" style="font-weight:700; font-size:13px; margin-top:3px;">${fmtNum(pg.stopLossPrice)}원 이탈</div>
+          <div class="small muted" style="font-size:10.5px;">바닥 지지 붕괴 시 비중축소</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Buy vs Sell 5-Point Checklists
+  const renderChecks = (title, score, checks, accentCls) => `
+    <div class="semi-checklist-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:13.5px;">${title}</strong>
+        <span class="mono ${accentCls}" style="font-weight:800; font-size:14px;">${score} / 100점</span>
+      </div>
+      ${checks.map((c) => {
+        const icon = c.status === 'PASS' ? '✅' : c.status === 'WARN' ? '🟡' : '⬜';
+        return `
+          <div class="semi-check-item">
+            <span class="semi-check-icon">${icon}</span>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; gap:8px; font-size:12.5px; font-weight:600;">
+                <span>${esc(c.label)}</span>
+                <span class="mono muted small">${c.points}/${c.maxPoints}</span>
+              </div>
+              <div class="small muted">${esc(c.detail)}</div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  $('#semiChecklistsGrid').innerHTML = `
+    ${renderChecks(`🟢 ${st.name} 본주 매수 시점 5대 체크리스트`, tm.buyScore, tm.buyChecks, 'up')}
+    ${renderChecks(`🔴 ${st.name} 본주 매도 시점 5대 체크리스트`, tm.sellScore, tm.sellChecks, 'down')}
+  `;
+
+  // Chart titles
+  if ($('#semiCycleChartTitle')) {
+    $('#semiCycleChartTitle').textContent = `📈 ${st.name} 주가 · 외국인 누적 순매수 · 매수(▲)/매도(▼) 전환 시점`;
+  }
+  if ($('#semiSyncChartTitle')) {
+    $('#semiSyncChartTitle').textContent = `⚡ ${st.name} 본주 vs 인버스·레버리지 vs 지수선물 일별 싱크로 (최근 25일)`;
+  }
+
+  // Historical Cycle Table
+  const cycles = cy.cycles || [];
+  $('#semiCycleHistoryBody').innerHTML = cycles.length
+    ? cycles.map((c) => {
+        const isBuyLeg = c.type === 'BUY_TO_SELL';
+        const priceMove = isBuyLeg
+          ? `${fmtNum(c.troughPrice)} → ${fmtNum(c.peakPrice)} (<span class="up">+${c.riseFromBottomPct}%</span>)`
+          : `${fmtNum(c.peakPrice)} → ${fmtNum(c.troughPrice)} (<span class="down">${c.drawdownFromPeakPct}%</span>)`;
+        const fAmt = isBuyLeg ? fmtEokSigned(c.foreignNetBuyEok) : fmtEokSigned(-c.foreignNetSellEok);
+        const fJu = isBuyLeg ? (c.foreignNetBuyManJu ? ` (${fmtNum(c.foreignNetBuyManJu)}만주)` : '') : (c.foreignNetSellManJu ? ` (-${fmtNum(c.foreignNetSellManJu)}만주)` : '');
+        const preInv = isBuyLeg ? c.preSellInvForeignEok : c.preBuyInvForeignEok;
+        const preLev = isBuyLeg ? c.preSellLevForeignEok : c.preBuyLevForeignEok;
+        const preFut = isBuyLeg ? c.preSellFutForeignContracts : c.preBuyFutForeignContracts;
+        return `
+          <tr>
+            <td><span class="pill ${isBuyLeg ? 'pill-up' : 'pill-down'}" style="font-size:10.5px;">${isBuyLeg ? '▲ 매수→매도전환' : '▼ 매도→재매수'}</span></td>
+            <td class="mono small">${esc(c.startDate.slice(5))} ~ ${esc(c.endDate.slice(5))} (${c.tradingDays}일)</td>
+            <td class="num mono small">${priceMove}</td>
+            <td class="num mono ${isBuyLeg ? 'up' : 'down'}" style="font-weight:700;">${fAmt}<span class="muted small">${fJu}</span></td>
+            <td class="num mono ${dirClass(c.instNetEok)}">${fmtEokSigned(c.instNetEok)}</td>
+            <td class="num mono ${dirClass(preInv)}">${fmtEokSigned(preInv)}</td>
+            <td class="num mono ${dirClass(preLev)}">${fmtEokSigned(preLev)}</td>
+            <td class="num mono ${dirClass(preFut)}">${fmtSigned(preFut)}계약</td>
+          </tr>
+        `;
+      }).join('')
+    : `<tr><td colspan="8" class="empty-state">최근 기간 내 완료된 스윙 사이클 표본을 집계 중입니다.</td></tr>`;
+}
+
+function renderSemiIndexLongShortSection(ls) {
+  if (!ls) return;
+  const pill = $('#semiIndexLsPill');
+  if (pill) {
+    pill.className = `pill ${ls.band?.pill || 'pill'}`;
+    pill.textContent = `${ls.band?.shortLabel || '-'} (${ls.compositeScore > 0 ? '+' : ''}${ls.compositeScore}점)`;
+  }
+
+  const needlePct = Math.max(2, Math.min(98, ((ls.compositeScore + 100) / 200) * 100));
+  $('#semiIndexGaugeSection').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <div style="font-size:16px; font-weight:800;">${esc(ls.band?.label || '-')}</div>
+        <div class="small muted" style="margin-top:2px;">권장 비중: <strong style="color:var(--text);">${esc(ls.band?.allocation || '-')}</strong></div>
+      </div>
+      <div class="mono ${dirClass(ls.compositeScore)}" style="font-size:28px; font-weight:800;">
+        ${ls.compositeScore > 0 ? '+' : ''}${ls.compositeScore}<span class="small muted" style="font-size:13px;"> / ±100</span>
+      </div>
+    </div>
+    <div class="semi-ls-bar-track">
+      <div class="semi-ls-bar-center"></div>
+      <div class="semi-ls-bar-needle" style="left:${needlePct}%;"></div>
+    </div>
+    <div class="semi-ls-scale">
+      <span class="down">-100 강력 숏</span>
+      <span class="down">-55 숏 진입</span>
+      <span class="muted">-20</span>
+      <span>0 중립</span>
+      <span class="muted">+20</span>
+      <span class="up">+55 롱 진입</span>
+      <span class="up">+100 강력 롱</span>
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="semi-price-pill">
+        <div class="small muted">🎯 지수 롱/숏 실전 대응 액션</div>
+        <div class="small" style="color:var(--text); margin-top:4px; font-weight:600;">${esc(ls.band?.etfAction || '-')}</div>
+      </div>
+      <div class="semi-price-pill">
+        <div class="small muted">⚠️ 포지션 전환 / 리스크 트리거</div>
+        <div class="small" style="color:var(--text); margin-top:4px;">${esc(ls.band?.riskTrigger || '-')}</div>
+      </div>
+    </div>
+  `;
+
+  $('#semiIndexFactorsGrid').innerHTML = (ls.factors || []).map((f) => {
+    const sigPill = f.signal === 'LONG' ? 'pill-up' : f.signal === 'SHORT' ? 'pill-down' : 'pill';
+    const sigLabel = f.signal === 'LONG' ? '롱 우위' : f.signal === 'SHORT' ? '숏 우위' : '중립';
+    return `
+      <div class="semi-factor-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+          <strong style="font-size:12.5px;">${esc(f.name)}</strong>
+          <span class="pill ${sigPill}" style="font-size:10px;">${sigLabel} (${f.weight}%)</span>
+        </div>
+        <div class="mono ${dirClass(f.score)}" style="font-size:17px; font-weight:800; margin-bottom:3px;">
+          ${f.score > 0 ? '+' : ''}${f.score}점
+        </div>
+        <div class="small muted">${esc(f.metricText)}</div>
+      </div>
+    `;
+  }).join('');
+
+  $('#semiIndexPlaybookBody').innerHTML = (ls.playbook || []).map((p) => {
+    const isActive = (p.zone === ls.band?.shortLabel)
+      || (p.zone.includes('강력 롱') && ls.band?.code === 'STRONG_LONG')
+      || (p.zone.includes('완만 롱') && ls.band?.code === 'MILD_LONG')
+      || (p.zone.includes('중립') && ls.band?.code === 'NEUTRAL')
+      || (p.zone.includes('숏 경계') && ls.band?.code === 'MILD_SHORT')
+      || (p.zone.includes('강력 숏') && ls.band?.code === 'STRONG_SHORT');
+    return `
+      <div class="semi-price-pill" style="${isActive ? 'border-color:var(--accent); background:rgba(56,189,248,0.10);' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+          <strong class="${p.cls}" style="font-size:12.5px;">${isActive ? '▶ ' : ''}${esc(p.zone)} <span class="mono small muted">(${esc(p.range)})</span></strong>
+          ${isActive ? '<span class="pill pill-analysis" style="font-size:10px;">현재 구간</span>' : ''}
+        </div>
+        <div class="small" style="color:var(--text-dim);">${esc(p.action)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSemiEtfAndLogTables(data, focus) {
+  const etfs = data.etfTable || [];
+  $('#semiEtfTableBody').innerHTML = etfs.length
+    ? etfs.map((e) => `
+      <tr>
+        <td><span class="pill ${e.side === 'LONG' ? 'pill-up' : 'pill-down'}" style="font-size:10px;">${e.side === 'LONG' ? '롱/레버' : '숏/인버'}</span></td>
+        <td>
+          <div style="font-weight:600; font-size:12.5px;">${esc(e.name)}</div>
+          <div class="mono muted" style="font-size:10.5px;">${esc(e.code)} · ${esc(e.role)}</div>
+        </td>
+        <td class="num mono small">${esc(e.priceText)}<div class="${dirClass(e.changeRate)}">${fmtPct(e.changeRate)}</div></td>
+        <td class="num mono ${dirClass(e.foreign1dEok)}">${fmtEokSigned(e.foreign1dEok)}</td>
+        <td class="num mono ${dirClass(e.foreign5dEok)}" style="font-weight:700;">${fmtEokSigned(e.foreign5dEok)}</td>
+        <td class="num mono ${dirClass(e.inst5dEok)}">${fmtEokSigned(e.inst5dEok)}</td>
+        <td class="num mono ${dirClass(e.indiv5dEok)}">${fmtEokSigned(e.indiv5dEok)}</td>
+      </tr>
+    `).join('')
+    : `<tr><td colspan="7" class="empty-state">연동 ETF 수급 데이터를 불러오는 중입니다.</td></tr>`;
+
+  if ($('#semiDailyLogTitle') && focus) {
+    $('#semiDailyLogTitle').textContent = `📋 ${focus.name} 최근 일별 본주 · 인버스 · 레버리지 · 지수선물 크로스 로그`;
+  }
+  const logs = focus?.recentLogDesc || [];
+  $('#semiDailyLogBody').innerHTML = logs.length
+    ? logs.map((r) => `
+      <tr>
+        <td class="mono small">${esc(r.date.slice(5))}</td>
+        <td class="num mono small">${fmtNum(r.close)}</td>
+        <td class="num mono ${dirClass(r.spotForeignEok)}" style="font-weight:700;">${fmtEokSigned(r.spotForeignEok)}</td>
+        <td class="num mono ${dirClass(r.spotInstEok)}">${fmtEokSigned(r.spotInstEok)}</td>
+        <td class="num mono ${dirClass(r.invForeignEok)}">${fmtEokSigned(r.invForeignEok)}</td>
+        <td class="num mono ${dirClass(r.levForeignEok)}">${fmtEokSigned(r.levForeignEok)}</td>
+        <td class="num mono ${dirClass(r.futForeignContracts)}">${fmtSigned(r.futForeignContracts)}</td>
+        <td><span class="pill" style="font-size:10px;">${esc(r.foreignRegime)}</span></td>
+      </tr>
+    `).join('')
+    : `<tr><td colspan="8" class="empty-state">일별 크로스 로그 데이터가 없습니다.</td></tr>`;
+}
+
+// ---------- 3 Custom DPR-Scaled Canvas Charts ----------
+function renderSemiCharts(data) {
+  if (!data?.ok) return;
+  const focus = state.semiFocusStock === 'hynix' ? data.stocks?.hynix : data.stocks?.samsung;
+  drawSemiCycleCanvas($('#semiCycleCanvas'), focus);
+  drawSemiSyncCanvas($('#semiSyncCanvas'), focus);
+  drawSemiIndexLsCanvas($('#semiIndexLsCanvas'), data.indexLongShort);
+}
+
+function setupHiDpiCanvas(canvas, minH = 250) {
+  if (!canvas) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const W = Math.max(300, rect.width);
+  const H = Math.max(minH, rect.height);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { ctx, W, H };
+}
+
+function drawSemiCycleCanvas(canvas, stock) {
+  const env = setupHiDpiCanvas(canvas, 250);
+  if (!env) return;
+  const { ctx, W, H } = env;
+  const series = stock?.chartSeries || [];
+  if (series.length < 3) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px Noto Sans KR, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('주가 및 외국인 누적 수급 시계열 데이터가 부족합니다.', W / 2, H / 2);
+    return;
+  }
+
+  const padL = 62, padR = 56, padT = 26, padB = 28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const xOf = (i) => padL + (i / Math.max(1, series.length - 1)) * plotW;
+
+  const prices = series.map((s) => s.close);
+  const minP = Math.min(...prices) * 0.985;
+  const maxP = Math.max(...prices) * 1.015;
+  const yPrice = (p) => padT + plotH - ((p - minP) / Math.max(1, maxP - minP)) * plotH;
+
+  const cumVals = series.map((s) => s.cumForeignEok || 0);
+  const minC = Math.min(...cumVals);
+  const maxC = Math.max(...cumVals);
+  const cSpan = Math.max(100, maxC - minC);
+  const yCum = (c) => padT + plotH - ((c - minC) / cSpan) * plotH;
+
+  const maxDailyAbs = Math.max(200, ...series.map((s) => Math.abs(s.spotForeignEok || 0)));
+
+  // Grid & Left Price Labels
+  ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px JetBrains Mono, monospace';
+  for (let k = 0; k <= 4; k++) {
+    const y = padT + (k / 4) * plotH;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(W - padR, y);
+    ctx.stroke();
+    const pVal = Math.round(maxP - (k / 4) * (maxP - minP));
+    ctx.textAlign = 'right';
+    ctx.fillText(pVal.toLocaleString('ko-KR'), padL - 6, y + 3);
+    const cVal = Math.round(maxC - (k / 4) * cSpan);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(`${cVal >= 0 ? '+' : ''}${Math.abs(cVal) >= 10000 ? `${(cVal / 10000).toFixed(1)}조` : `${cVal}억`}`, W - padR + 5, y + 3);
+    ctx.fillStyle = '#94a3b8';
+  }
+
+  // Daily Foreign Flow subtle bars at bottom 28%
+  const barBaseY = padT + plotH * 0.86;
+  const barW = Math.max(2, Math.min(7, (plotW / series.length) * 0.55));
+  for (let i = 0; i < series.length; i++) {
+    const v = series[i].spotForeignEok || 0;
+    const h = (Math.abs(v) / maxDailyAbs) * (plotH * 0.16);
+    ctx.fillStyle = v >= 0 ? 'rgba(240, 68, 82, 0.35)' : 'rgba(49, 130, 246, 0.35)';
+    ctx.fillRect(xOf(i) - barW / 2, v >= 0 ? barBaseY - h : barBaseY, barW, h);
+  }
+
+  // Cumulative Foreign Flow Line (Cyan)
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  series.forEach((s, i) => {
+    const x = xOf(i), y = yCum(s.cumForeignEok || 0);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Stock Price Line (Crisp White)
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  series.forEach((s, i) => {
+    const x = xOf(i), y = yPrice(s.close);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Actual Detected Buy-Turn (▲) and Sell-Turn (▼) Markers on Price Line
+  const markers = stock?.cycleAnalysis?.markers || [];
+  for (const m of markers) {
+    if (m.index < 0 || m.index >= series.length) continue;
+    const mx = xOf(m.index);
+    const my = yPrice(series[m.index].close);
+    const isBuy = m.type === 'BUY_TURN';
+    ctx.fillStyle = isBuy ? '#10b981' : '#f04452';
+    ctx.beginPath();
+    if (isBuy) {
+      ctx.moveTo(mx, my + 4);
+      ctx.lineTo(mx - 6, my + 14);
+      ctx.lineTo(mx + 6, my + 14);
+    } else {
+      ctx.moveTo(mx, my - 4);
+      ctx.lineTo(mx - 6, my - 14);
+      ctx.lineTo(mx + 6, my - 14);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.font = 'bold 10px Noto Sans KR, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(isBuy ? '매수전환' : '매도전환', mx, isBuy ? my + 24 : my - 17);
+  }
+
+  // X Axis labels
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px JetBrains Mono, monospace';
+  ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(series.length / 6));
+  for (let i = 0; i < series.length; i += step) {
+    ctx.fillText(series[i].label, xOf(i), H - 8);
+  }
+  ctx.fillText(series[series.length - 1].label, xOf(series.length - 1), H - 8);
+
+  // Legend
+  ctx.font = '11px Noto Sans KR, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f8fafc'; ctx.fillText('━ 주가(좌)', padL, 14);
+  ctx.fillStyle = '#38bdf8'; ctx.fillText('━ 외인누적(우)', padL + 72, 14);
+  ctx.fillStyle = '#10b981'; ctx.fillText('▲매수전환', padL + 168, 14);
+  ctx.fillStyle = '#f04452'; ctx.fillText('▼매도전환', padL + 234, 14);
+}
+
+function drawSemiSyncCanvas(canvas, stock) {
+  const env = setupHiDpiCanvas(canvas, 250);
+  if (!env) return;
+  const { ctx, W, H } = env;
+  const series = (stock?.chartSeries || []).slice(-25);
+  if (series.length < 3) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px Noto Sans KR, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('일별 포지션 싱크로 데이터가 부족합니다.', W / 2, H / 2);
+    return;
+  }
+
+  const padL = 56, padR = 52, padT = 26, padB = 28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const xOf = (i) => padL + ((i + 0.5) / series.length) * plotW;
+
+  const maxSpot = Math.max(300, ...series.map((s) => Math.abs(s.spotForeignEok || 0))) * 1.15;
+  const maxFut = Math.max(1000, ...series.map((s) => Math.abs(s.futForeignContracts || 0))) * 1.15;
+  const netInvBear = series.map((s) => (s.invForeignEok || 0) - (s.levForeignEok || 0));
+  const maxDeriv = Math.max(50, ...netInvBear.map((v) => Math.abs(v))) * 1.2;
+
+  const ySpot = (v) => padT + plotH / 2 - (v / maxSpot) * (plotH / 2);
+  const yFut = (v) => padT + plotH / 2 - (v / maxFut) * (plotH / 2);
+  const yDeriv = (v) => padT + plotH / 2 - (v / maxDeriv) * (plotH / 2);
+  const yZero = padT + plotH / 2;
+
+  // Grid + Zero line
+  ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px JetBrains Mono, monospace';
+  for (const frac of [-1, -0.5, 0, 0.5, 1]) {
+    const y = ySpot(maxSpot * frac);
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(W - padR, y);
+    ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(`${frac > 0 ? '+' : ''}${Math.round(maxSpot * frac)}억`, padL - 5, y + 3);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillText(`${frac > 0 ? '+' : ''}${Math.round(maxFut * frac)}`, W - padR + 4, y + 3);
+    ctx.fillStyle = '#94a3b8';
+  }
+  ctx.strokeStyle = 'rgba(148,163,184,0.38)';
+  ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(W - padR, yZero); ctx.stroke();
+
+  // Spot Foreign Bars
+  const barW = Math.max(4, Math.min(12, (plotW / series.length) * 0.52));
+  series.forEach((s, i) => {
+    const v = s.spotForeignEok || 0;
+    const y = ySpot(v);
+    ctx.fillStyle = v >= 0 ? 'rgba(240, 68, 82, 0.72)' : 'rgba(49, 130, 246, 0.72)';
+    ctx.fillRect(xOf(i) - barW / 2, Math.min(y, yZero), barW, Math.max(1.5, Math.abs(y - yZero)));
+  });
+
+  // Futures Contracts Line (Gold)
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  series.forEach((s, i) => {
+    const x = xOf(i), y = yFut(s.futForeignContracts || 0);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Inverse - Leverage Net Bearish Line (Purple Dashed)
+  ctx.save();
+  ctx.strokeStyle = '#c084fc';
+  ctx.lineWidth = 1.8;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  netInvBear.forEach((v, i) => {
+    const x = xOf(i), y = yDeriv(v);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.restore();
+
+  // X Labels
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px JetBrains Mono, monospace';
+  ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(series.length / 5));
+  for (let i = 0; i < series.length; i += step) ctx.fillText(series[i].label, xOf(i), H - 8);
+  ctx.fillText(series[series.length - 1].label, xOf(series.length - 1), H - 8);
+
+  // Legend
+  ctx.font = '11px Noto Sans KR, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f04452'; ctx.fillText('■ 본주외인(좌)', padL, 14);
+  ctx.fillStyle = '#f59e0b'; ctx.fillText('━ 지수선물(우)', padL + 92, 14);
+  ctx.fillStyle = '#c084fc'; ctx.fillText('╌ 인버스-레버리지', padL + 186, 14);
+}
+
+function drawSemiIndexLsCanvas(canvas, indexLs) {
+  const env = setupHiDpiCanvas(canvas, 240);
+  if (!env) return;
+  const { ctx, W, H } = env;
+  const series = indexLs?.historySeries || [];
+  if (series.length < 3) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px Noto Sans KR, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('지수 롱/숏 지표 히스토리 데이터가 부족합니다.', W / 2, H / 2);
+    return;
+  }
+
+  const padL = 48, padR = 50, padT = 26, padB = 28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const xOf = (i) => padL + ((i + 0.5) / series.length) * plotW;
+  const yScore = (s) => padT + plotH / 2 - (s / 100) * (plotH / 2);
+  const yZero = yScore(0);
+
+  const kpiVals = series.map((s) => s.kpi200Close).filter((v) => typeof v === 'number');
+  const minK = kpiVals.length ? Math.min(...kpiVals) * 0.992 : 300;
+  const maxK = kpiVals.length ? Math.max(...kpiVals) * 1.008 : 400;
+  const yKpi = (v) => padT + plotH - ((v - minK) / Math.max(1, maxK - minK)) * plotH;
+
+  // Threshold Bands (+55 / +20 / 0 / -20 / -55)
+  ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px JetBrains Mono, monospace';
+  for (const lvl of [100, 55, 20, 0, -20, -55, -100]) {
+    const y = yScore(lvl);
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(W - padR, y);
+    ctx.stroke();
+    if ([100, 55, 0, -55, -100].includes(lvl)) {
+      ctx.textAlign = 'right';
+      ctx.fillText(`${lvl > 0 ? '+' : ''}${lvl}`, padL - 5, y + 3);
+    }
+  }
+  ctx.strokeStyle = 'rgba(148,163,184,0.4)';
+  ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(W - padR, yZero); ctx.stroke();
+
+  // Right KOSPI200 labels
+  if (kpiVals.length) {
+    ctx.fillStyle = '#f59e0b';
+    ctx.textAlign = 'left';
+    ctx.fillText(maxK.toFixed(1), W - padR + 4, padT + 4);
+    ctx.fillText(((maxK + minK) / 2).toFixed(1), W - padR + 4, yZero + 3);
+    ctx.fillText(minK.toFixed(1), W - padR + 4, padT + plotH);
+  }
+
+  // Long/Short Score Bars
+  const barW = Math.max(4, Math.min(13, (plotW / series.length) * 0.56));
+  series.forEach((s, i) => {
+    const y = yScore(s.score);
+    ctx.fillStyle = s.score >= 20 ? 'rgba(240, 68, 82, 0.80)'
+      : s.score <= -20 ? 'rgba(49, 130, 246, 0.80)'
+      : 'rgba(148, 163, 184, 0.45)';
+    ctx.fillRect(xOf(i) - barW / 2, Math.min(y, yZero), barW, Math.max(2, Math.abs(y - yZero)));
+  });
+
+  // KOSPI200 Index Overlay Line
+  if (kpiVals.length >= 2) {
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    let started = false;
+    series.forEach((s, i) => {
+      if (typeof s.kpi200Close !== 'number') return;
+      const x = xOf(i), y = yKpi(s.kpi200Close);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  // X Axis
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px JetBrains Mono, monospace';
+  ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(series.length / 5));
+  for (let i = 0; i < series.length; i += step) ctx.fillText(series[i].label, xOf(i), H - 8);
+  ctx.fillText(series[series.length - 1].label, xOf(series.length - 1), H - 8);
+
+  // Legend
+  ctx.font = '11px Noto Sans KR, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f04452'; ctx.fillText('■ 롱(+)', padL, 14);
+  ctx.fillStyle = '#3182f6'; ctx.fillText('■ 숏(-)', padL + 52, 14);
+  ctx.fillStyle = '#f59e0b'; ctx.fillText('━ 코스피200 지수(우)', padL + 106, 14);
+}
+
+// =========================================================================
 // NEW MODULE D: STOCK MARKET CORE CALENDAR (중요 일정만 엄선)
 // =========================================================================
 async function loadCalendar(year = state.calYear, month = state.calMonth) {
@@ -4641,6 +5594,49 @@ function bindEvents() {
     btn.addEventListener('click', () => loadDeepStock(btn.dataset.stock));
   });
 
+  // Samsung & SK Hynix + Index Long/Short tab controls
+  $('#semiMatrixWindowBar')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-semi-win]');
+    if (!btn) return;
+    $$('#semiMatrixWindowBar [data-semi-win]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.semiMatrixWindow = btn.dataset.semiWin;
+    if (state.semiLsData) renderSemiLongShort(state.semiLsData);
+  });
+
+  $('#semiOppositeActorBar')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-opp-actor]');
+    if (!btn) return;
+    $$('#semiOppositeActorBar [data-opp-actor]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.semiOppositeActor = btn.dataset.oppActor;
+    if (state.semiLsData) renderSemiLongShort(state.semiLsData);
+  });
+
+  $('#semiFocusStockBar')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-semi-stock]');
+    if (!btn) return;
+    $$('#semiFocusStockBar [data-semi-stock]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.semiFocusStock = btn.dataset.semiStock;
+    if (state.semiLsData) renderSemiLongShort(state.semiLsData);
+  });
+
+  $('#semiLsRefreshBtn')?.addEventListener('click', async () => {
+    await apiPost('/api/refresh').catch(() => {});
+    loadSemiLongShort(false);
+  });
+
+  $('#semiPositionMatrixBody')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.semi-open-deep-btn[data-code]');
+    if (btn) openStockAnalyzer(btn.dataset.code);
+  });
+
+  $('#overviewSemiLsBody')?.addEventListener('click', (e) => {
+    const card = e.target.closest('[data-go="semi-longshort"]');
+    if (card) switchTab('semi-longshort');
+  });
+
   // Report buttons
   $('#generateReportBtn').addEventListener('click', generateAndShowReport);
   $('#copyReportBtn').addEventListener('click', async () => {
@@ -4736,6 +5732,8 @@ async function refreshActiveTab(silent = true) {
       await loadMorningWatch(silent);
     } else if (tab === 'options') {
       await loadOptionsPosition(silent);
+    } else if (tab === 'semi-longshort') {
+      await loadSemiLongShort(silent);
     } else if (tab === 'calendar') {
       if (!silent) await loadCalendar();
     } else if (tab === 'stock' && state.currentStock?.meta?.code) {
@@ -4797,6 +5795,7 @@ async function boot() {
   loadExportGrowth();
   loadForeignBuy();
   loadOptionsPosition(true);
+  loadSemiLongShort(true);
   await loadHealthAndConfig();
 }
 

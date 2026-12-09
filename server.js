@@ -38,6 +38,7 @@ import {
   getUpperLimitPullbackMonitor,
   removePullbackWatchStock
 } from './lib/marketTools.js';
+import { runSemiLongShortEngine } from './lib/semiFlowAnalyzer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -221,6 +222,12 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/api/options-position') {
         const data = await getForeignOptionsPosition();
+        return sendJson(res, 200, data);
+      }
+
+      if (pathname === '/api/semi-longshort') {
+        const days = Number(urlObj.searchParams.get('days')) || 65;
+        const data = await runSemiLongShortEngine({ days });
         return sendJson(res, 200, data);
       }
 

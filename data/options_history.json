@@ -1,20 +1,37 @@
 {
   "lastSnapshot": {
-    "capturedAt": "2026-12-09T00:03:33.685Z",
-    "capturedAtKst": "2026-12-09 09:03:33 KST",
-    "timeLabel": "장중 16:07 (선물 20분 지연)",
+    "capturedAt": "2026-12-09T05:07:23.339Z",
+    "capturedAtKst": "2026-12-09 14:07:23 KST",
+    "timeLabel": "장중 13:47 (선물 20분 지연)",
     "optionsAvailable": false,
     "todayCall": null,
     "todayPut": null,
-    "todayFut": -6238.3,
-    "todayFutContracts": -2917,
-    "todayKospiForeign": -881,
+    "todayFut": -3092.7,
+    "todayFutContracts": -1565,
+    "todayKospiForeign": -7545.8,
     "strategyCode": "STRONG_BEAR",
     "strategyLabel": "강한 하방 베팅 (선물·현물 동반 매도)",
-    "kpi200Price": 810.71,
-    "futPrice": 820.75
+    "kpi200Price": 811.04,
+    "futPrice": 811.75
   },
   "changeLog": [
+    {
+      "id": "opt_1796792843340",
+      "detectedAt": "2026-12-09T05:07:23.339Z",
+      "detectedAtKst": "2026-12-09 14:07:23 KST",
+      "severity": "ALERT",
+      "type": "POSITION_CHANGE",
+      "summary": "외국인 선물 +1,352계약 / +3145.6억 변화 (현재 -1,565계약 (-3092.7억)) · 코스피 현물 -6664.8억 변화 (현재 -7545.8억)",
+      "deltas": {
+        "call": 0,
+        "put": 0,
+        "fut": 3145.6,
+        "futContracts": 1352,
+        "kospi": -6664.8
+      },
+      "prevStrategy": "강한 하방 베팅 (선물·현물 동반 매도)",
+      "newStrategy": "강한 하방 베팅 (선물·현물 동반 매도)"
+    },
     {
       "id": "opt_1796774613685",
       "detectedAt": "2026-12-09T00:03:33.685Z",
@@ -674,23 +691,6 @@
         "fut": -102.2,
         "futContracts": -52,
         "kospi": 218.4
-      },
-      "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
-      "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
-    },
-    {
-      "id": "opt_1796003534053",
-      "detectedAt": "2026-11-30T01:52:14.053Z",
-      "detectedAtKst": "2026-11-30 10:52:14 KST",
-      "severity": "UPDATE",
-      "type": "POSITION_CHANGE",
-      "summary": "외국인 선물 -79계약 / -155.6억 변화 (현재 -589계약 (-1149.9억))",
-      "deltas": {
-        "call": 0,
-        "put": 0,
-        "fut": -155.6,
-        "futContracts": -79,
-        "kospi": 58.2
       },
       "prevStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)",
       "newStrategy": "현·선물 엇갈림 (현물 매수 · 선물 헤지)"
