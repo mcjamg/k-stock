@@ -73,6 +73,21 @@ const state = {
   semiMatrixWindow: '5d',
   semiOppositeActor: 'foreign',
   semiFocusStock: 'samsung',
+  // Buy Candidate Screener (매수 후보 종목 발굴)
+  buyCandidatesData: null,
+  buyPreset: 'recommended',
+  buyRatioMin: 150,
+  buyMinValEok: 100,
+  buyThemeFilter: 'ALL',
+  buySortBy: 'score',
+  buyQuery: '',
+  buySweetSpotOnly: true,
+  buyHideOverheat: false,
+  buyIncludeNear: false,
+  buyViewMode: 'table',
+  buyModalCode: null,
+  buyModalTf: 'day',
+  buyTimer: null,
   calendarData: null,
   calYear: null,
   calMonth: null,
@@ -203,6 +218,7 @@ function startClock() {
 // ---------- Navigation & Back/Forward History ----------
 const TAB_LABELS = {
   overview: '통합 대시보드',
+  'buy-candidates': '매수 후보 종목 발굴',
   global: '글로벌 · 원자재 · 국채금리',
   morning: '아침 강세 · 테마 감시',
   aftermarket: '애프터마켓 5%↑ 급등주',
@@ -333,6 +349,12 @@ function switchTab(tab, opts = {}) {
     else if (isTabStale('global', 25_000)) loadGlobal(true);
     if (state.preMarketData && isTabStale('premarket', 45_000)) loadPreMarket(true);
     if (state.surgeData && isTabStale('surge20', 45_000)) loadSurge20(true);
+    if (!state.buyCandidatesData) loadBuyCandidates(true);
+    else if (isTabStale('buy-candidates', 180_000)) loadBuyCandidates(true);
+  }
+  if (tab === 'buy-candidates') {
+    if (!state.buyCandidatesData) loadBuyCandidates(false);
+    else if (isTabStale('buy-candidates', 180_000)) loadBuyCandidates(true);
   }
   if (tab === 'global') {
     if (!state.globalData) loadGlobal(false);
@@ -6261,6 +6283,823 @@ function bindEvents() {
     await loadHealthAndConfig();
     showToast('연동 상태 점검 완료');
   });
+
+  bindBuyCandidateEvents();
+}
+
+// ============================================================
+// 매수 후보 종목 발굴 (2단계 필터 + 100점 점수화 + 상세 팝업)
+// ============================================================
+const BUY_MODAL_CHART_CONFIGS = [
+  { id: 'buy_sma5', type: 'SMA', enabled: true, period: 5, color: '#f59e0b' },
+  { id: 'buy_sma20', type: 'SMA', enabled: true, period: 20, color: '#38bdf8' },
+  { id: 'buy_ichi', type: 'ICHIMOKU', enabled: true, tenkan: 9, kijun: 26, spanB: 52, color: '#14b8a6' },
+  { id: 'buy_vol', type: 'VOLUME', enabled: true, maPeriod: 20, color: '#38bdf8' },
+  { id: 'buy_rsi', type: 'RSI', enabled: true, period: 14, overbought: 70, oversold: 30, color: '#c084fc' },
+  { id: 'buy_macd', type: 'MACD', enabled: true, fast: 12, slow: 26, signal: 9, color: '#38bdf8' }
+];
+
+function signalEmoji(sig) {
+  if (sig === 'green') return '🟢';
+  if (sig === 'yellow') return '🟡';
+  if (sig === 'warn') return '⚠️';
+  if (sig === 'red') return '🔴';
+  return '⚪';
+}
+
+async function loadBuyCandidates(silent = false, forceRefresh = false) {
+  const wrap = $('#buyCandidatesListWrap');
+  if (!silent && wrap && !state.buyCandidatesData) {
+    wrap.innerHTML = `<div class="muted small" style="padding:26px 0; text-align:center;">🔍 전 시장 거래대금·일목균형표·RSI·MACD·주도 테마·공시/뉴스를 종합 스캔하는 중입니다 (약 4~8초 소요)...</div>`;
+  }
+  try {
+    const qs = forceRefresh ? '?refresh=1' : '';
+    const data = await apiGet(`/api/buy-candidates${qs}`);
+    state.buyCandidatesData = data;
+    state.lastLoadedAt['buy-candidates'] = Date.now();
+    renderBuyCandidatesTab(data);
+    renderOverviewBuyCandidatesCard(data);
+    if (!silent && forceRefresh) {
+      showToast(`매수 후보 재스캔 완료 (${data.summary?.stage1PassedCount ?? 0}종목 1단계 통과)`);
+    }
+  } catch (err) {
+    if (!silent && wrap) {
+      wrap.innerHTML = `<div class="warn-box">매수 후보 스캔 오류: ${esc(err.message)}</div>`;
+    }
+    const ovBody = $('#overviewBuyBody');
+    if (ovBody && !state.buyCandidatesData) {
+      ovBody.innerHTML = `<div class="muted small">매수 후보 스캔 실패: ${esc(err.message)}</div>`;
+    }
+  }
+}
+
+function getFilteredBuyCandidates(data = state.buyCandidatesData) {
+  const list = data?.candidates || [];
+  const preset = state.buyPreset;
+  const minRatio = Number(state.buyRatioMin) || 0;
+  const minVal = Number(state.buyMinValEok) || 0;
+  const themeFilter = state.buyThemeFilter || 'ALL';
+  const query = (state.buyQuery || '').trim().toLowerCase();
+  const sweetSpotOnly = Boolean(state.buySweetSpotOnly);
+  const hideOverheat = Boolean(state.buyHideOverheat);
+  const includeNear = Boolean(state.buyIncludeNear);
+
+  const filtered = list.filter((item) => {
+    if (!includeNear && !item.passedStage1) return false;
+    if (minRatio > 0 && (item.tradingValue?.projectedRatioPct ?? 0) < minRatio) return false;
+    if (minVal > 0 && (item.tradingValue?.projectedEok ?? 0) < minVal) return false;
+    if (sweetSpotOnly && ((item.changeRate ?? 0) < 2 || (item.changeRate ?? 0) > 15)) return false;
+    if (hideOverheat && item.rsi?.value !== null && item.rsi.value >= 75) return false;
+
+    if (preset === 'score80' && item.score < 80) return false;
+    if (preset === 'cloud') {
+      const okCloud = ['BREAKOUT', 'ALIGNED_ABOVE', 'ABOVE_CLOUD', 'NEAR_BREAKOUT'].includes(item.ichimoku?.statusCode);
+      if (!okCloud) return false;
+    }
+    if (preset === 'catalyst') {
+      const hasMat = (item.positiveDisclosureCount || 0) > 0 || (item.positiveNewsCount || 0) > 0;
+      if (!hasMat || (item.tradingValue?.projectedRatioPct ?? 0) < 200) return false;
+    }
+    if (preset === 'no_overheat') {
+      if ((item.rsi?.value !== null && item.rsi.value > 70) || (item.changeRate ?? 0) > 15) return false;
+    }
+
+    if (themeFilter !== 'ALL') {
+      const hasTheme = (item.themes || []).some((t) => String(t.themeNo) === String(themeFilter) || t.themeName === themeFilter);
+      if (!hasTheme) return false;
+    }
+
+    if (query) {
+      const hay = [
+        item.name,
+        item.code,
+        ...(item.themes || []).map((t) => t.themeName),
+        item.latestDisclosure?.title || '',
+        item.latestNews?.title || ''
+      ].join(' ').toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  const sortBy = state.buySortBy || 'score';
+  filtered.sort((a, b) => {
+    if (sortBy === 'ratio') {
+      return (b.tradingValue?.projectedRatioPct ?? 0) - (a.tradingValue?.projectedRatioPct ?? 0);
+    }
+    if (sortBy === 'value') {
+      return (b.tradingValue?.projectedEok ?? 0) - (a.tradingValue?.projectedEok ?? 0);
+    }
+    if (sortBy === 'disclosure') {
+      const aPos = (a.positiveDisclosureCount || 0) > 0 ? 0 : 1;
+      const bPos = (b.positiveDisclosureCount || 0) > 0 ? 0 : 1;
+      if (aPos !== bPos) return aPos - bPos;
+      if ((a.latestDiscDaysAgo ?? 999) !== (b.latestDiscDaysAgo ?? 999)) {
+        return (a.latestDiscDaysAgo ?? 999) - (b.latestDiscDaysAgo ?? 999);
+      }
+      return b.score - a.score;
+    }
+    if (b.score !== a.score) return b.score - a.score;
+    return (b.tradingValue?.projectedRatioPct ?? 0) - (a.tradingValue?.projectedRatioPct ?? 0);
+  });
+
+  return filtered;
+}
+
+function syncBuyFilterInputs() {
+  if ($('#buyRatioSelect')) $('#buyRatioSelect').value = String(state.buyRatioMin);
+  if ($('#buyMinValSelect')) $('#buyMinValSelect').value = String(state.buyMinValEok);
+  if ($('#buyThemeSelect')) $('#buyThemeSelect').value = state.buyThemeFilter;
+  if ($('#buySortSelect')) $('#buySortSelect').value = state.buySortBy;
+  if ($('#buySweetSpotToggle')) $('#buySweetSpotToggle').checked = Boolean(state.buySweetSpotOnly);
+  if ($('#buyHideOverheatToggle')) $('#buyHideOverheatToggle').checked = Boolean(state.buyHideOverheat);
+  if ($('#buyIncludeNearToggle')) $('#buyIncludeNearToggle').checked = Boolean(state.buyIncludeNear);
+  $$('[data-buy-preset]').forEach((b) => b.classList.toggle('active', b.dataset.buyPreset === state.buyPreset));
+  $$('[data-buy-view]').forEach((b) => b.classList.toggle('active', b.dataset.buyView === state.buyViewMode));
+  const clrBtn = $('#buyClearThemeFilterBtn');
+  if (clrBtn) clrBtn.classList.toggle('hidden', state.buyThemeFilter === 'ALL');
+}
+
+function applyBuyPreset(preset) {
+  state.buyPreset = preset;
+  if (preset === 'recommended') {
+    state.buyRatioMin = 150;
+    state.buyMinValEok = 100;
+    state.buySweetSpotOnly = true;
+    state.buyHideOverheat = false;
+    state.buyIncludeNear = false;
+    state.buySortBy = 'score';
+  } else if (preset === 'score80') {
+    state.buyRatioMin = 150;
+    state.buyMinValEok = 100;
+    state.buySweetSpotOnly = false;
+    state.buyHideOverheat = false;
+    state.buyIncludeNear = true;
+    state.buySortBy = 'score';
+  } else if (preset === 'cloud') {
+    state.buyRatioMin = 150;
+    state.buyMinValEok = 50;
+    state.buySweetSpotOnly = false;
+    state.buyHideOverheat = false;
+    state.buyIncludeNear = true;
+    state.buySortBy = 'score';
+  } else if (preset === 'catalyst') {
+    state.buyRatioMin = 200;
+    state.buyMinValEok = 50;
+    state.buySweetSpotOnly = false;
+    state.buyHideOverheat = false;
+    state.buyIncludeNear = true;
+    state.buySortBy = 'score';
+  } else if (preset === 'no_overheat') {
+    state.buyRatioMin = 150;
+    state.buyMinValEok = 100;
+    state.buySweetSpotOnly = false;
+    state.buyHideOverheat = true;
+    state.buyIncludeNear = false;
+    state.buySortBy = 'score';
+  } else if (preset === 'all_relaxed') {
+    state.buyRatioMin = 0;
+    state.buyMinValEok = 0;
+    state.buySweetSpotOnly = false;
+    state.buyHideOverheat = false;
+    state.buyIncludeNear = true;
+    state.buySortBy = 'score';
+  }
+  syncBuyFilterInputs();
+  renderBuyCandidatesListOnly();
+}
+
+function renderBuyCandidatesTab(data) {
+  if (!data) return;
+  const s = data.summary || {};
+  const adj = data.intradayAdjustment || {};
+
+  // Sidebar badge
+  const navBadge = $('#navBuyCandidatesCount');
+  if (navBadge) navBadge.textContent = `${s.stage1PassedCount ?? 0}종목`;
+
+  // Header & Mode pill
+  const modePill = $('#buyModePill');
+  if (modePill) {
+    modePill.className = `pill ${adj.mode === 'INTRADAY_LIVE' ? 'pill-fact' : 'pill-analysis'}`;
+    modePill.textContent = adj.mode === 'INTRADAY_LIVE' ? '장중 실시간(시간보정)' : '종가 확정 · 익일 후보';
+  }
+  const tsEl = $('#buyCandidatesTimestamp');
+  if (tsEl) {
+    tsEl.textContent = `기준 시각: ${data.generatedAtKst || '-'} · 탐색 풀 ${s.universeCount ?? 0}종목 중 ${s.evaluatedCount ?? 0}종목 정밀 분석 (${((data.elapsedMs || 0) / 1000).toFixed(1)}초 소요${data.fromCache ? ' · 캐시' : ''})`;
+  }
+
+  // Mode banner
+  const banner = $('#buyModeBanner');
+  if (banner) {
+    banner.className = `buy-mode-banner ${adj.mode === 'INTRADAY_LIVE' ? 'intraday' : 'eod'}`;
+    banner.innerHTML = `
+      <div>
+        <strong>${adj.mode === 'INTRADAY_LIVE' ? '📈 장중 실시간 수급 스캔 모드' : '🌙 장 마감 종가 확정 · 내일의 매수 관심 종목 모드'}</strong>
+        <span class="muted"> — ${esc(adj.note || '')}</span>
+      </div>
+      <div class="mono small">
+        ${data.dartEnabled ? '<span class="pill pill-fact">OpenDART 연동됨</span>' : '<span class="pill">KRX KIND · 네이버/다음 공시 연동</span>'}
+      </div>
+    `;
+  }
+
+  // 4 KPI Cards
+  const kpiEl = $('#buyKpiGrid');
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">1단계 필수 통과 종목</div>
+        <div class="kpi-val up">${s.stage1PassedCount ?? 0}<span class="small muted"> 종목</span></div>
+        <div class="kpi-sub">추격방지(+2~+15%) 구간: <strong>${s.sweetSpotCount ?? 0}종목</strong> (적정 5~20)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">종합 점수 80점↑ 최우선</div>
+        <div class="kpi-val" style="color:#34d399;">${s.highScore80Count ?? 0}<span class="small muted"> 종목</span></div>
+        <div class="kpi-sub">수급·3대 지표·주도 테마·재료 고점수 합치</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">오늘의 주도 테마 TOP 10</div>
+        <div class="kpi-val">${Math.min(10, (data.topThemes || []).length)}<span class="small muted"> 테마</span></div>
+        <div class="kpi-sub">${data.topThemes?.[0] ? `1위 #${esc(data.topThemes[0].name)} (${fmtPct(data.topThemes[0].changeRate)})` : '집계 중'}</div>
+      </div>
+      <div class="kpi-card" id="buyExcludedKpiCard" style="cursor:pointer;" title="클릭하여 악재 공시로 자동 제외된 종목을 확인하세요">
+        <div class="kpi-label">악재 공시 자동 제외 🚫</div>
+        <div class="kpi-val" style="color:var(--warn);">${s.excludedBadCount ?? 0}<span class="small muted"> 종목</span></div>
+        <div class="kpi-sub">${(s.excludedBadCount ?? 0) > 0 ? '클릭하여 제외 사유 보기 ▾' : '최근 30일 치명적 악재 감지 없음'}</div>
+      </div>
+    `;
+    $('#buyExcludedKpiCard')?.addEventListener('click', () => {
+      if ((data.excludedStocks || []).length === 0) {
+        showToast('최근 30일 내 치명적 악재 공시로 제외된 종목이 없습니다.');
+        return;
+      }
+      $('#buyExcludedPanel')?.classList.toggle('hidden');
+    });
+  }
+
+  // Excluded bad disclosure panel
+  const exList = $('#buyExcludedList');
+  if (exList) {
+    const ex = data.excludedStocks || [];
+    if (!ex.length) {
+      exList.innerHTML = `<div class="muted small">제외된 종목이 없습니다.</div>`;
+    } else {
+      exList.innerHTML = ex.map((item) => `
+        <div class="buy-mat-row" style="border-color:rgba(240,68,82,0.45);">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <strong>${esc(item.name)} <span class="mono muted small">${esc(item.code)}</span></strong>
+            <span class="mono small ${dirClass(item.changeRate)}">${fmtNum(item.price)}원 (${fmtPct(item.changeRate)}) · 거래대금 ${item.tradingValueRatioPct}% (${fmtNum(item.tradingValueEok)}억)</span>
+          </div>
+          <div class="small" style="margin-top:3px;">
+            ${item.reasons.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:#fda4af; margin-right:10px;">🚫 [${esc(r.tag)}] ${esc(r.title)} (${esc(r.datetime)}) ↗</a>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Top Themes strip & Theme dropdown
+  const themes = (data.topThemes || []).slice(0, 10);
+  const stripEl = $('#buyTopThemesBar');
+  if (stripEl) {
+    if (!themes.length) {
+      stripEl.innerHTML = `<div class="muted small">주도 테마 데이터를 불러오지 못했습니다.</div>`;
+    } else {
+      stripEl.innerHTML = themes.map((t) => `
+        <button class="buy-theme-chip ${String(state.buyThemeFilter) === String(t.no) ? 'active' : ''}" data-buy-theme-no="${esc(t.no)}" title="거래대금 합계 약 ${fmtNum(t.totalValueEok)}억 · 상승비율 ${t.risingRatio}%">
+          <span class="buy-theme-rank">${t.rank}</span>
+          <span>#${esc(t.name)}</span>
+          <span class="mono ${dirClass(t.changeRate)}">${fmtPct(t.changeRate)}</span>
+        </button>
+      `).join('');
+    }
+  }
+
+  const themeSel = $('#buyThemeSelect');
+  if (themeSel) {
+    const prevVal = state.buyThemeFilter;
+    themeSel.innerHTML = `<option value="ALL">전체 테마 (${themes.length}개 주도 테마)</option>` +
+      themes.map((t) => `<option value="${esc(t.no)}">${t.rank}위 #${esc(t.name)} (${fmtPct(t.changeRate)})</option>`).join('');
+    themeSel.value = prevVal;
+  }
+
+  syncBuyFilterInputs();
+  renderBuyCandidatesListOnly();
+}
+
+function renderBuyCandidatesListOnly() {
+  const wrap = $('#buyCandidatesListWrap');
+  if (!wrap || !state.buyCandidatesData) return;
+
+  // Update theme chips active state
+  $$('[data-buy-theme-no]').forEach((el) => {
+    el.classList.toggle('active', String(el.dataset.buyThemeNo) === String(state.buyThemeFilter));
+  });
+  $('#buyClearThemeFilterBtn')?.classList.toggle('hidden', state.buyThemeFilter === 'ALL');
+
+  const items = getFilteredBuyCandidates(state.buyCandidatesData);
+  const countEl = $('#buyFilterCountText');
+  if (countEl) {
+    countEl.textContent = `${items.length}종목 표시 (전체 스캔 ${state.buyCandidatesData.candidates?.length ?? 0}종목)`;
+  }
+
+  if (!items.length) {
+    wrap.innerHTML = `
+      <div style="text-align:center; padding:34px 16px;">
+        <div style="font-size:15px; font-weight:700; margin-bottom:6px;">현재 필터 조건에 정확히 일치하는 종목이 없습니다.</div>
+        <div class="muted small" style="margin-bottom:14px;">장 초반이거나 약세장일 때는 <strong>추격 매수 방지(+2%~+15%)</strong> 또는 <strong>거래대금 150%↑</strong> 조건을 잠시 완화해 근접 후보를 확인해 보세요.</div>
+        <button id="buyRelaxEmptyBtn" class="btn btn-primary btn-sm">🔓 조건 완화하여 전체 후보 보기</button>
+      </div>
+    `;
+    $('#buyRelaxEmptyBtn')?.addEventListener('click', () => applyBuyPreset('all_relaxed'));
+    return;
+  }
+
+  if (state.buyViewMode === 'card') {
+    wrap.innerHTML = `<div class="buy-cards-grid">${items.map((item) => renderBuyCandidateCardHtml(item)).join('')}</div>`;
+  } else {
+    wrap.innerHTML = `
+      <div class="buy-table-wrap">
+        <table class="buy-table">
+          <thead>
+            <tr>
+              <th>종목명 / 현재가 / 등락률</th>
+              <th>종합 점수</th>
+              <th>거래대금 신호</th>
+              <th>3대 지표 신호등 (일목 · RSI · MACD)</th>
+              <th>소속 이슈 · 테마</th>
+              <th>최근 공시 · 뉴스</th>
+              <th>리스크 알림</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${items.map((item) => renderBuyCandidateRowHtml(item)).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+function renderBuyCandidateRowHtml(item) {
+  const tv = item.tradingValue || {};
+  const ratioText = tv.isIntradayAdjusted
+    ? `20일 평균 대비 <strong>${tv.projectedRatioPct}%</strong> <span class="muted small">(예상 ${fmtNum(tv.projectedEok)}억 · 현재 ${fmtNum(tv.actualEok)}억)</span>`
+    : `20일 평균 대비 <strong>${tv.projectedRatioPct}%</strong> <span class="muted small">(당일 ${fmtNum(tv.actualEok)}억 · 평균 ${tv.avg20Eok ?? '-'}억)</span>`;
+
+  const themeTagsHtml = (item.themes || []).length
+    ? item.themes.map((t) => `
+        <button type="button" class="buy-theme-tag ${t.isLeader ? 'leader' : ''}" data-click-theme="${esc(t.themeNo)}" title="클릭하여 #${esc(t.themeName)} 테마 종목 묶어보기">
+          #${esc(t.themeName)} <span>${t.isLeader ? '👑대장' : `${t.stockRankInTheme}위`}</span>
+        </button>
+      `).join('')
+    : `<span class="muted small">개별 수급</span>`;
+
+  const matParts = [];
+  if (item.latestDisclosure) {
+    matParts.push(`<a class="buy-mat-link" href="${esc(item.latestDisclosure.url)}" target="_blank" rel="noopener" data-stop-modal="1" title="${esc(item.latestDisclosure.title)}"><span class="mat-badge disc">공시</span>${esc(item.latestDisclosure.title)}</a>`);
+  }
+  if (item.latestNews) {
+    matParts.push(`<a class="buy-mat-link" href="${esc(item.latestNews.url)}" target="_blank" rel="noopener" data-stop-modal="1" title="${esc(item.latestNews.title)}"><span class="mat-badge news">뉴스</span>${esc(item.latestNews.title)}</a>`);
+  }
+  const matHtml = matParts.length ? matParts.join('') : `<span class="muted small">최근 특이 공시·뉴스 없음</span>`;
+
+  const riskHtml = (item.riskAlerts || []).length
+    ? item.riskAlerts.map((r) => `<span class="risk-badge ${r.level}">${esc(r.label)} ⚠️</span>`).join('')
+    : `<span class="risk-badge ok">이상 없음 ✅</span>`;
+
+  const b = item.scoreBreakdown || {};
+  return `
+    <tr class="buy-row ${item.passedStage1 ? '' : 'near-row'}" data-buy-open="${esc(item.code)}">
+      <td>
+        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+          <strong>${esc(item.name)}</strong>
+          <span class="mono muted small">${esc(item.code)}</span>
+          ${item.passedStage1 ? '<span class="pill pill-fact" style="font-size:10px; padding:1px 5px;">1단계통과</span>' : '<span class="pill" style="font-size:10px; padding:1px 5px;">근접</span>'}
+        </div>
+        <div class="mono" style="margin-top:3px;">
+          <strong>${fmtNum(item.price)}원</strong>
+          <span class="${dirClass(item.changeRate)}" style="font-weight:700; margin-left:4px;">${fmtPct(item.changeRate)}</span>
+        </div>
+      </td>
+      <td class="buy-score-cell">
+        <div class="buy-score-num ${esc(item.gradeCode)}">${item.score}점</div>
+        <div class="buy-score-bar"><div class="buy-score-fill ${esc(item.gradeCode)}" style="width:${item.score}%;"></div></div>
+        <div class="small muted">${esc(item.grade)}</div>
+        <div class="mono muted" style="font-size:10.5px; margin-top:2px;">수급${b.tradingValue?.score ?? 0}·지표${b.technicals?.score ?? 0}·테마${b.theme?.score ?? 0}·재료${b.materials?.score ?? 0}</div>
+      </td>
+      <td>
+        <div style="line-height:1.45;">${ratioText}</div>
+      </td>
+      <td>
+        <div class="buy-signals-stack">
+          <span class="sig-pill ${esc(item.ichimoku?.signal || 'gray')}">일목 ${esc(item.ichimoku?.label || '-')} ${signalEmoji(item.ichimoku?.signal)}</span>
+          <span class="sig-pill ${esc(item.rsi?.signal || 'gray')}">RSI ${esc(item.rsi?.label || '-')} ${signalEmoji(item.rsi?.signal)}</span>
+          <span class="sig-pill ${esc(item.macd?.signal || 'gray')}">MACD ${esc(item.macd?.label || '-')} ${signalEmoji(item.macd?.signal)}</span>
+        </div>
+      </td>
+      <td style="min-width:140px;">${themeTagsHtml}</td>
+      <td><div class="buy-material-cell">${matHtml}</div></td>
+      <td style="min-width:120px;">${riskHtml}</td>
+    </tr>
+  `;
+}
+
+function renderBuyCandidateCardHtml(item) {
+  const tv = item.tradingValue || {};
+  const themeTags = (item.themes || []).map((t) => `
+    <button type="button" class="buy-theme-tag ${t.isLeader ? 'leader' : ''}" data-click-theme="${esc(t.themeNo)}">
+      #${esc(t.themeName)} ${t.isLeader ? '👑대장' : `${t.stockRankInTheme}위`}
+    </button>
+  `).join('') || `<span class="muted small">개별 수급</span>`;
+
+  const riskHtml = (item.riskAlerts || []).length
+    ? item.riskAlerts.map((r) => `<span class="risk-badge ${r.level}">${esc(r.label)} ⚠️</span>`).join('')
+    : `<span class="risk-badge ok">이상 없음 ✅</span>`;
+
+  return `
+    <div class="buy-card" data-buy-open="${esc(item.code)}">
+      <div class="buy-card-top">
+        <div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong style="font-size:15px;">${esc(item.name)}</strong>
+            <span class="mono muted small">${esc(item.code)}</span>
+            ${item.passedStage1 ? '<span class="pill pill-fact" style="font-size:10px;">1단계통과</span>' : '<span class="pill" style="font-size:10px;">근접</span>'}
+          </div>
+          <div class="mono" style="margin-top:3px; font-size:14px;">
+            <strong>${fmtNum(item.price)}원</strong>
+            <span class="${dirClass(item.changeRate)}" style="font-weight:700; margin-left:6px;">${fmtPct(item.changeRate)}</span>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="buy-score-num ${esc(item.gradeCode)}">${item.score}점</div>
+          <div class="small muted">${esc(item.grade)}</div>
+        </div>
+      </div>
+
+      <div class="small" style="padding:7px 9px; background:var(--bg-card); border-radius:8px;">
+        💰 <strong>거래대금:</strong> 20일 평균 대비 <strong class="up">${tv.projectedRatioPct}%</strong>
+        (${tv.isIntradayAdjusted ? `예상 ${fmtNum(tv.projectedEok)}억 / 현재 ${fmtNum(tv.actualEok)}억` : `당일 ${fmtNum(tv.actualEok)}억`})
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:5px;">
+        <span class="sig-pill ${esc(item.ichimoku?.signal || 'gray')}">일목 ${esc(item.ichimoku?.label || '-')} ${signalEmoji(item.ichimoku?.signal)}</span>
+        <span class="sig-pill ${esc(item.rsi?.signal || 'gray')}">RSI ${esc(item.rsi?.label || '-')} ${signalEmoji(item.rsi?.signal)}</span>
+        <span class="sig-pill ${esc(item.macd?.signal || 'gray')}">MACD ${esc(item.macd?.label || '-')} ${signalEmoji(item.macd?.signal)}</span>
+      </div>
+
+      <div>${themeTags}</div>
+
+      <div class="small muted" style="line-height:1.45;">
+        ${(item.summaryLines || []).slice(0, 2).map((l) => `• ${esc(l)}`).join('<br/>')}
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; border-top:1px solid var(--border); padding-top:8px;">
+        <div>${riskHtml}</div>
+        <span class="small" style="color:var(--accent); font-weight:600;">차트·상세 보기 →</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderOverviewBuyCandidatesCard(data) {
+  const pill = $('#overviewBuyModePill');
+  const meta = $('#overviewBuyMeta');
+  const body = $('#overviewBuyBody');
+  if (!body || !data) return;
+
+  const s = data.summary || {};
+  const adj = data.intradayAdjustment || {};
+  if (pill) {
+    pill.textContent = `${adj.mode === 'INTRADAY_LIVE' ? '장중 실시간' : '익일 후보'} · 1단계 ${s.stage1PassedCount ?? 0}종목`;
+  }
+  if (meta) {
+    meta.textContent = `${adj.modeLabel || ''} · 80점↑ 최우선 ${s.highScore80Count ?? 0}종목 · 악재 공시 ${s.excludedBadCount ?? 0}종목 자동 제외`;
+  }
+
+  const topPicks = (data.candidates || []).filter((c) => c.passedStage1).slice(0, 3);
+  const picks = topPicks.length ? topPicks : (data.candidates || []).slice(0, 3);
+  if (!picks.length) {
+    body.innerHTML = `<div class="muted small">현재 조건을 충족하는 매수 후보가 없습니다. 상단 버튼을 눌러 필터를 조정해 보세요.</div>`;
+    return;
+  }
+
+  body.innerHTML = `
+    <div class="buy-overview-grid">
+      ${picks.map((item) => `
+        <div class="buy-overview-item" data-overview-buy-code="${esc(item.code)}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <div>
+              <strong>${esc(item.name)}</strong>
+              <span class="mono muted small"> ${esc(item.code)}</span>
+            </div>
+            <span class="buy-score-num ${esc(item.gradeCode)}" style="font-size:15px;">${item.score}점</span>
+          </div>
+          <div class="mono small" style="margin:4px 0;">
+            ${fmtNum(item.price)}원 <span class="${dirClass(item.changeRate)}" style="font-weight:700;">${fmtPct(item.changeRate)}</span>
+            · <span class="muted">거래대금 ${item.tradingValue?.projectedRatioPct ?? 0}%</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
+            <span class="sig-pill ${esc(item.ichimoku?.signal || 'gray')}" style="font-size:10.5px;">일목 ${signalEmoji(item.ichimoku?.signal)}</span>
+            <span class="sig-pill ${esc(item.rsi?.signal || 'gray')}" style="font-size:10.5px;">RSI ${item.rsi?.value ?? '-'} ${signalEmoji(item.rsi?.signal)}</span>
+            <span class="sig-pill ${esc(item.macd?.signal || 'gray')}" style="font-size:10.5px;">MACD ${signalEmoji(item.macd?.signal)}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ---------- 상세 팝업 모달 (차트 + 3줄 요약 + 7일 뉴스·공시 + 같은 테마 비교표) ----------
+function closeBuyCandidateModal() {
+  state.buyModalCode = null;
+  $('#buyCandidateModal')?.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+async function openBuyCandidateModal(code, tf = 'day') {
+  const modal = $('#buyCandidateModal');
+  if (!modal) return;
+  state.buyModalCode = code;
+  state.buyModalTf = tf;
+
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  $$('[data-buy-modal-tf]').forEach((b) => b.classList.toggle('active', b.dataset.buyModalTf === tf));
+
+  // 캐시된 후보로 헤더 즉시 표시
+  const cachedItem = state.buyCandidatesData?.candidates?.find((c) => c.code === code) || null;
+  if (cachedItem) {
+    renderBuyModalMeta(cachedItem);
+  } else {
+    $('#buyModalTitle').textContent = `불러오는 중... (${code})`;
+    $('#buyModalSummaryBox').innerHTML = `<div class="muted small">종목 데이터를 불러오는 중입니다...</div>`;
+  }
+
+  try {
+    const detail = await apiGet(`/api/buy-candidates/${encodeURIComponent(code)}?tf=${encodeURIComponent(tf)}`);
+    if (state.buyModalCode !== code) return; // 닫혔거나 다른 종목 열림
+    const item = detail.candidate || cachedItem;
+    if (item) renderBuyModalMeta(item);
+
+    // 일목균형표(구름대)·거래량·RSI·MACD 통합 차트 렌더링
+    requestAnimationFrame(() => {
+      renderInteractiveStockChart({
+        canvas: $('#buyModalChartCanvas'),
+        legendEl: $('#buyModalChartLegend'),
+        hoverEl: $('#buyModalChartHover'),
+        candles: detail.candles || [],
+        configs: BUY_MODAL_CHART_CONFIGS,
+        levels: detail.levels,
+        visibleCount: tf === 'week' ? 80 : 95,
+        bgColor: state.chartBgColor || '#111827'
+      });
+    });
+  } catch (err) {
+    showToast(`상세 정보 조회 실패: ${err.message}`);
+  }
+}
+
+function renderBuyModalMeta(item) {
+  $('#buyModalTitle').textContent = item.name || item.code;
+  $('#buyModalCode').textContent = `${item.code} · ${item.market || 'KRX'}`;
+  const scorePill = $('#buyModalScorePill');
+  scorePill.className = `pill ${item.score >= 80 ? 'pill-fact' : item.score >= 65 ? 'pill-analysis' : 'pill-forecast'}`;
+  scorePill.textContent = `종합 ${item.score}점 (${item.grade})`;
+
+  $('#buyModalPriceRow').innerHTML = `
+    <strong class="mono" style="font-size:17px;">${fmtNum(item.price)}원</strong>
+    <span class="mono ${dirClass(item.changeRate)}" style="font-weight:700;">${fmtPct(item.changeRate)}</span>
+    <span class="muted small">거래대금 20일 평균 대비 <strong>${item.tradingValue?.projectedRatioPct ?? 0}%</strong> (${fmtNum(item.tradingValue?.projectedEok ?? 0)}억 원)</span>
+    ${(item.riskAlerts || []).length
+      ? item.riskAlerts.map((r) => `<span class="risk-badge ${r.level}">${esc(r.label)} ⚠️</span>`).join('')
+      : '<span class="risk-badge ok">리스크 이상 없음 ✅</span>'}
+  `;
+
+  if ($('#buyModalNaverLink')) $('#buyModalNaverLink').href = item.links?.naver || `https://finance.naver.com/item/main.naver?code=${item.code}`;
+  if ($('#buyModalDartLink')) $('#buyModalDartLink').href = item.links?.dart || 'https://dart.fss.or.kr/';
+
+  // 3줄 선정 사유 요약
+  $('#buyModalSummaryBox').innerHTML = `
+    <h4>✨ 선정 사유 3줄 요약</h4>
+    <ol>
+      ${(item.summaryLines || []).map((line) => `<li>${esc(line)}</li>`).join('')}
+    </ol>
+  `;
+
+  // 4대 영역 점수 breakdown
+  const b = item.scoreBreakdown || {};
+  $('#buyModalScoreGrid').innerHTML = `
+    <div class="buy-score-card">
+      <div class="buy-score-card-head"><span>① 거래대금 강도</span><span class="buy-score-card-val">${b.tradingValue?.score ?? 0} / 25</span></div>
+      <div class="small muted">${esc(b.tradingValue?.reason || '-')}</div>
+    </div>
+    <div class="buy-score-card">
+      <div class="buy-score-card-head"><span>② 3대 기술적 지표</span><span class="buy-score-card-val">${b.technicals?.score ?? 0} / 35</span></div>
+      <div class="small muted">${esc(b.technicals?.reason || '-')}</div>
+    </div>
+    <div class="buy-score-card">
+      <div class="buy-score-card-head"><span>③ 테마·이슈 집중도</span><span class="buy-score-card-val">${b.theme?.score ?? 0} / 20</span></div>
+      <div class="small muted">${esc(b.theme?.reason || '-')}</div>
+    </div>
+    <div class="buy-score-card">
+      <div class="buy-score-card-head"><span>④ 뉴스·공시 재료</span><span class="buy-score-card-val">${b.materials?.score ?? 0} / 20</span></div>
+      <div class="small muted">${esc(b.materials?.reason || '-')}</div>
+    </div>
+  `;
+
+  // 최근 7일 공시·뉴스 목록
+  const discs = item.recentDisclosures7d || [];
+  const news = item.recentNews7d || [];
+  const matEl = $('#buyModalMaterials');
+  const matRows = [];
+  for (const d of discs.slice(0, 6)) {
+    matRows.push(`
+      <a class="buy-mat-row ${d.sentiment === 'positive' ? 'positive' : ''}" href="${esc(d.url)}" target="_blank" rel="noopener">
+        <div><span class="mat-badge disc">공시 · ${esc(d.tag)}</span><strong>${esc(d.title)}</strong></div>
+        <div class="muted small">${esc(d.source)} · ${esc(d.datetime)} ↗</div>
+      </a>
+    `);
+  }
+  for (const n of news.slice(0, 6)) {
+    matRows.push(`
+      <a class="buy-mat-row ${n.sentiment === 'positive' ? 'positive' : ''}" href="${esc(n.url)}" target="_blank" rel="noopener">
+        <div><span class="mat-badge news">뉴스 · ${esc(n.tag)}</span>${esc(n.title)}</div>
+        <div class="muted small">${esc(n.office)} · ${esc(n.datetime)} ↗</div>
+      </a>
+    `);
+  }
+  matEl.innerHTML = matRows.length
+    ? matRows.join('')
+    : `<div class="muted small">최근 7일 내 확인된 공시·뉴스가 없습니다. (수급·차트 지표 중심)</div>`;
+
+  // 같은 테마 비교표
+  const primaryTheme = item.themes?.[0];
+  const peers = item.themePeers || [];
+  $('#buyModalPeersTitle').textContent = primaryTheme
+    ? `🔥 같은 테마 비교표 — #${primaryTheme.themeName} (테마 ${fmtPct(primaryTheme.themeChangeRate)})`
+    : '🔥 같은 테마 내 다른 종목 비교표';
+
+  const peersEl = $('#buyModalPeers');
+  if (!peers.length) {
+    peersEl.innerHTML = `<div class="muted small">당일 상위 주도 테마에 속하지 않은 개별 종목입니다.</div>`;
+  } else {
+    peersEl.innerHTML = `
+      <table class="buy-table" style="font-size:12px;">
+        <thead>
+          <tr>
+            <th>순위/역할</th>
+            <th>종목명</th>
+            <th>현재가</th>
+            <th>등락률</th>
+            <th>거래대금</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${peers.map((p) => `
+            <tr class="buy-row" data-peer-code="${esc(p.code)}" style="${p.code === item.code ? 'background:rgba(56,189,248,0.14);' : ''}">
+              <td>${p.rank}위 <span class="pill" style="font-size:10px; padding:1px 5px;">${esc(p.role)}</span></td>
+              <td><strong>${esc(p.name)}</strong> ${p.code === item.code ? '<span class="small" style="color:var(--accent);">(현재)</span>' : ''}</td>
+              <td class="mono">${fmtNum(p.price)}원</td>
+              <td class="mono ${dirClass(p.changeRate)}" style="font-weight:700;">${fmtPct(p.changeRate)}</td>
+              <td class="mono">${fmtNum(p.tradingValueEok)}억</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+}
+
+function bindBuyCandidateEvents() {
+  $('#buyRefreshBtn')?.addEventListener('click', () => loadBuyCandidates(false, true));
+  $('#buyExcludedCloseBtn')?.addEventListener('click', () => $('#buyExcludedPanel')?.classList.add('hidden'));
+
+  $('#buyPresetGroup')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-buy-preset]');
+    if (!btn) return;
+    applyBuyPreset(btn.dataset.buyPreset);
+  });
+
+  $('#buyRatioSelect')?.addEventListener('change', (e) => {
+    state.buyRatioMin = Number(e.target.value) || 0;
+    state.buyPreset = 'custom';
+    syncBuyFilterInputs();
+    renderBuyCandidatesListOnly();
+  });
+  $('#buyMinValSelect')?.addEventListener('change', (e) => {
+    state.buyMinValEok = Number(e.target.value) || 0;
+    state.buyPreset = 'custom';
+    syncBuyFilterInputs();
+    renderBuyCandidatesListOnly();
+  });
+  $('#buyThemeSelect')?.addEventListener('change', (e) => {
+    state.buyThemeFilter = e.target.value || 'ALL';
+    renderBuyCandidatesListOnly();
+  });
+  $('#buySortSelect')?.addEventListener('change', (e) => {
+    state.buySortBy = e.target.value || 'score';
+    renderBuyCandidatesListOnly();
+  });
+  $('#buySearchInput')?.addEventListener('input', (e) => {
+    state.buyQuery = e.target.value || '';
+    renderBuyCandidatesListOnly();
+  });
+  $('#buySweetSpotToggle')?.addEventListener('change', (e) => {
+    state.buySweetSpotOnly = e.target.checked;
+    state.buyPreset = 'custom';
+    syncBuyFilterInputs();
+    renderBuyCandidatesListOnly();
+  });
+  $('#buyHideOverheatToggle')?.addEventListener('change', (e) => {
+    state.buyHideOverheat = e.target.checked;
+    state.buyPreset = 'custom';
+    syncBuyFilterInputs();
+    renderBuyCandidatesListOnly();
+  });
+  $('#buyIncludeNearToggle')?.addEventListener('change', (e) => {
+    state.buyIncludeNear = e.target.checked;
+    state.buyPreset = 'custom';
+    syncBuyFilterInputs();
+    renderBuyCandidatesListOnly();
+  });
+
+  $$('[data-buy-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.buyViewMode = btn.dataset.buyView;
+      syncBuyFilterInputs();
+      renderBuyCandidatesListOnly();
+    });
+  });
+
+  $('#buyTopThemesBar')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-buy-theme-no]');
+    if (!chip) return;
+    const no = chip.dataset.buyThemeNo;
+    state.buyThemeFilter = String(state.buyThemeFilter) === String(no) ? 'ALL' : no;
+    if ($('#buyThemeSelect')) $('#buyThemeSelect').value = state.buyThemeFilter;
+    // 테마 클릭 시 해당 테마 종목이 잘 보이도록 근접 후보도 함께 보여줄지 유지하되 즉시 렌더링
+    renderBuyCandidatesListOnly();
+  });
+
+  $('#buyClearThemeFilterBtn')?.addEventListener('click', () => {
+    state.buyThemeFilter = 'ALL';
+    if ($('#buyThemeSelect')) $('#buyThemeSelect').value = 'ALL';
+    renderBuyCandidatesListOnly();
+  });
+
+  // Table/Card clicks (theme tag filter vs row detail modal)
+  $('#buyCandidatesListWrap')?.addEventListener('click', (e) => {
+    if (e.target.closest('[data-stop-modal]')) return;
+    const themeTag = e.target.closest('[data-click-theme]');
+    if (themeTag) {
+      e.stopPropagation();
+      const no = themeTag.dataset.clickTheme;
+      state.buyThemeFilter = String(state.buyThemeFilter) === String(no) ? 'ALL' : no;
+      if ($('#buyThemeSelect')) $('#buyThemeSelect').value = state.buyThemeFilter;
+      renderBuyCandidatesListOnly();
+      showToast(state.buyThemeFilter === 'ALL' ? '테마 필터가 해제되었습니다.' : '선택한 테마 소속 종목으로 묶어봅니다.');
+      return;
+    }
+    const row = e.target.closest('[data-buy-open]');
+    if (row) {
+      openBuyCandidateModal(row.dataset.buyOpen, 'day');
+    }
+  });
+
+  // Overview summary card click
+  $('#overviewBuyBody')?.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-overview-buy-code]');
+    if (item) openBuyCandidateModal(item.dataset.overviewBuyCode, 'day');
+  });
+
+  // Modal events
+  $('#buyModalCloseBtn')?.addEventListener('click', closeBuyCandidateModal);
+  $('#buyCandidateModal')?.addEventListener('click', (e) => {
+    if (e.target === $('#buyCandidateModal')) closeBuyCandidateModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.buyModalCode) closeBuyCandidateModal();
+  });
+  $('#buyModalDeepBtn')?.addEventListener('click', () => {
+    const code = state.buyModalCode;
+    if (!code) return;
+    closeBuyCandidateModal();
+    openStockAnalyzer(code);
+  });
+  $$('[data-buy-modal-tf]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!state.buyModalCode) return;
+      openBuyCandidateModal(state.buyModalCode, btn.dataset.buyModalTf);
+    });
+  });
+  $('#buyModalPeers')?.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-peer-code]');
+    if (!row) return;
+    openBuyCandidateModal(row.dataset.peerCode, state.buyModalTf || 'day');
+  });
 }
 
 function updateAutoRefreshBadge() {
@@ -6279,6 +7118,8 @@ async function refreshActiveTab(silent = true) {
       if (!silent || isTabStale('premarket', 45_000)) jobs.push(loadPreMarket(silent));
       if (!silent || isTabStale('surge20', 45_000)) jobs.push(loadSurge20(silent));
       await Promise.all(jobs);
+    } else if (tab === 'buy-candidates') {
+      await loadBuyCandidates(silent, !silent);
     } else if (tab === 'global') {
       await loadGlobal(silent);
     } else if (tab === 'surge20') {
@@ -6327,6 +7168,7 @@ function startAutoRefreshTimer(sec = state.autoRefreshSec) {
     // Morning & Options tabs have their own dedicated live monitors when active
     if (state.activeTab === 'morning' && $('#morningAutoToggle')?.checked) return;
     if (state.activeTab === 'options' && $('#optionsAutoToggle')?.checked) return;
+    if (state.activeTab === 'buy-candidates') return; // Buy candidates uses 5-min intraday monitor
     refreshActiveTab(true);
   }, state.autoRefreshSec * 1000);
 }
@@ -6350,6 +7192,18 @@ function startBackgroundMonitors() {
       loadMorningWatch(true);
     }
   }, 30_000);
+
+  // 3) Buy Candidates Screener Intraday Auto-Refresh (every 5 minutes during 09:10~15:20 KST)
+  if (state.buyTimer) clearInterval(state.buyTimer);
+  state.buyTimer = setInterval(() => {
+    if (document.hidden || !$('#buyAutoToggle')?.checked) return;
+    const nowKst = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' });
+    const [hh, mm] = nowKst.split(' ')[1].split(':').map(Number);
+    const hhmm = hh * 100 + mm;
+    if (hhmm >= 910 && hhmm <= 1525 && (state.activeTab === 'buy-candidates' || state.activeTab === 'overview')) {
+      loadBuyCandidates(true, true);
+    }
+  }, 300_000);
 }
 
 async function boot() {
@@ -6359,6 +7213,7 @@ async function boot() {
   startBackgroundMonitors();
   // Initial load: Global + PreMarket + Surge20 first, plus After-Market 5%+, Export/Growth, Foreign-Buy & Options baseline in background
   await Promise.all([loadGlobal(), loadPreMarket(), loadSurge20()]);
+  loadBuyCandidates(true);
   loadAfterMarketSurge(true);
   loadExportGrowth();
   loadForeignBuy();

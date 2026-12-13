@@ -70,6 +70,11 @@
             <span class="nav-icon">◈</span>
             <span>통합 대시보드</span>
           </button>
+          <button class="nav-item" data-tab="buy-candidates">
+            <span class="nav-icon">💎</span>
+            <span>매수 후보 종목 발굴</span>
+            <span id="navBuyCandidatesCount" class="nav-badge">NEW</span>
+          </button>
           <button class="nav-item" data-tab="semi-longshort">
             <span class="nav-icon">⚖️</span>
             <span>삼성·하이닉스 · 지수 롱/숏</span>
@@ -175,6 +180,20 @@
 
           <!-- NXT Live Pre-Market (08:00~08:50) / After-Market (15:30~20:00) Live Banner -->
           <div id="overviewNxtLiveBanner" class="card nxt-live-banner hidden"></div>
+
+          <!-- Buy Candidates (2-Stage Filter + 100-Point Scoring) Quick Summary Card -->
+          <div id="overviewBuyCandidatesCard" class="card">
+            <div class="card-header">
+              <div>
+                <h2>💎 매수 후보 종목 발굴 (2단계 필터 · 100점 점수화) <span id="overviewBuyModePill" class="pill pill-fact">스캔 대기</span></h2>
+                <p id="overviewBuyMeta" class="muted small">20일 평균 거래대금 150%↑ · 일목균형표/RSI/MACD 상승 시점 · 주도 테마 대장주 · 호재 공시/악재 자동 제외</p>
+              </div>
+              <button class="btn btn-primary btn-sm" data-go="buy-candidates">매수 후보 전체 발굴 보기 →</button>
+            </div>
+            <div id="overviewBuyBody" class="stack-sm">
+              <div class="muted small">매수 후보 종목 발굴 엔진 스캔 중...</div>
+            </div>
+          </div>
 
           <!-- After-Market (15:30~20:00) +5% Surge Summary Card -->
           <div id="overviewAfterMarketCard" class="card">
@@ -1305,6 +1324,186 @@
           </div>
         </section>
 
+        <!-- TAB: BUY CANDIDATES SCREENER (매수 후보 종목 발굴) -->
+        <section id="tab-buy-candidates" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>💎 매수 후보 종목 발굴 <span id="buyModePill" class="pill pill-fact">스캔 준비</span></h1>
+              <p id="buyCandidatesTimestamp" class="muted">20일 평균 거래대금 150%↑ · 일목균형표/RSI/MACD 상승 시점 · 주도 테마 · 호재 공시 자동 발굴 (악재 공시 자동 제외)</p>
+            </div>
+            <div class="header-actions">
+              <label class="checkbox-label small" style="gap:6px; cursor:pointer; user-select:none;" title="장중(09:10~15:20) 5분마다 예상 거래대금 기준으로 자동 갱신합니다">
+                <input id="buyAutoToggle" type="checkbox" checked />
+                <span>장중 5분 자동갱신</span>
+              </label>
+              <button id="buyRefreshBtn" class="btn btn-primary btn-sm">↻ 매수 후보 즉시 재스캔</button>
+            </div>
+          </div>
+
+          <!-- Mode & Time-Adjustment Info Banner -->
+          <div id="buyModeBanner" class="buy-mode-banner"></div>
+
+          <!-- 4 KPI Summary Cards -->
+          <div id="buyKpiGrid" class="kpi-grid-4"></div>
+
+          <!-- Excluded Bad Disclosure Panel (Collapsible) -->
+          <div id="buyExcludedPanel" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h3>🚫 최근 30일 치명적 악재 공시 자동 제외 종목</h3>
+                <p class="muted small">거래대금이 급증했더라도 유상증자·전환사채(CB/BW)·불성실공시·관리종목 우려·최대주주 매도 공시가 감지된 종목은 안전을 위해 1단계에서 자동 제외됩니다.</p>
+              </div>
+              <button id="buyExcludedCloseBtn" class="btn btn-ghost btn-sm">접기</button>
+            </div>
+            <div id="buyExcludedList" class="stack-sm"></div>
+          </div>
+
+          <!-- Today's Leading Themes TOP 10 Strip -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>🔥 오늘의 시장 주도 테마 TOP 10 (평균 등락률 + 총 거래대금 기준)</h2>
+                <p class="muted small">테마를 클릭하면 해당 테마에 속한 매수 후보 종목만 바로 묶어볼 수 있습니다. (대장주 1~3위 / 후발주 자동 구분)</p>
+              </div>
+              <button id="buyClearThemeFilterBtn" class="btn btn-ghost btn-sm hidden">테마 필터 해제 ✕</button>
+            </div>
+            <div id="buyTopThemesBar" class="buy-themes-strip">
+              <div class="muted small">주도 테마 집계 중...</div>
+            </div>
+          </div>
+
+          <!-- ① Quick Filter Presets + Detailed Filters -->
+          <div class="card">
+            <div class="buy-filter-section">
+              <div class="buy-presets-row">
+                <span class="buy-filter-label">빠른 검색 프리셋</span>
+                <div id="buyPresetGroup" class="btn-group">
+                  <button class="btn btn-sm active" data-buy-preset="recommended">오늘의 추천 전체</button>
+                  <button class="btn btn-sm" data-buy-preset="score80">80점↑ 최우선</button>
+                  <button class="btn btn-sm" data-buy-preset="cloud">구름대 돌파·임박</button>
+                  <button class="btn btn-sm" data-buy-preset="catalyst">호재 공시+수급 폭발</button>
+                  <button class="btn btn-sm" data-buy-preset="no_overheat">과열 제외(RSI 70↓)</button>
+                  <button class="btn btn-sm" data-buy-preset="all_relaxed">전체 탐색(완화)</button>
+                </div>
+              </div>
+
+              <div class="buy-controls-row">
+                <label class="buy-ctrl">
+                  <span>거래대금 배수 (20일 평균 대비)</span>
+                  <select id="buyRatioSelect">
+                    <option value="0">전체 (근접 포함)</option>
+                    <option value="150" selected>150% 이상 (기본)</option>
+                    <option value="200">200% 이상</option>
+                    <option value="300">300% 이상</option>
+                    <option value="400">400% 이상 (폭발)</option>
+                  </select>
+                </label>
+
+                <label class="buy-ctrl">
+                  <span>최소 거래대금 하한</span>
+                  <select id="buyMinValSelect">
+                    <option value="0">제한 없음</option>
+                    <option value="50">50억 원 이상</option>
+                    <option value="100" selected>100억 원 이상 (기본)</option>
+                    <option value="300">300억 원 이상</option>
+                    <option value="500">500억 원 이상</option>
+                  </select>
+                </label>
+
+                <label class="buy-ctrl">
+                  <span>소속 주도 테마</span>
+                  <select id="buyThemeSelect">
+                    <option value="ALL">전체 테마</option>
+                  </select>
+                </label>
+
+                <label class="buy-ctrl">
+                  <span>정렬 기준</span>
+                  <select id="buySortSelect">
+                    <option value="score" selected>종합 점수순</option>
+                    <option value="ratio">거래대금 증가율순</option>
+                    <option value="value">당일 거래대금순</option>
+                    <option value="disclosure">최신 공시순</option>
+                  </select>
+                </label>
+
+                <label class="buy-ctrl buy-ctrl-search">
+                  <span>종목명/코드 검색</span>
+                  <input id="buySearchInput" type="text" placeholder="종목명·테마 필터..." />
+                </label>
+              </div>
+
+              <div class="buy-subcontrols-row">
+                <div class="buy-toggles-left">
+                  <label class="checkbox-label small" title="이미 상한가(+20~30%) 가까이 급등한 종목의 추격 매수를 방지합니다">
+                    <input id="buySweetSpotToggle" type="checkbox" checked />
+                    <span>추격 매수 방지 (등락률 +2% ~ +15% 구간만)</span>
+                  </label>
+                  <label class="checkbox-label small" title="RSI 75 이상 단기 과열 종목을 리스트에서 숨깁니다">
+                    <input id="buyHideOverheatToggle" type="checkbox" />
+                    <span>RSI 과열(75↑) 숨기기</span>
+                  </label>
+                  <label class="checkbox-label small" title="1단계 기본 조건을 일부 미달한 근접 후보군도 함께 확인합니다">
+                    <input id="buyIncludeNearToggle" type="checkbox" />
+                    <span>근접 후보(조건 일부 미달) 포함</span>
+                  </label>
+                </div>
+                <div class="buy-view-actions">
+                  <span id="buyFilterCountText" class="mono muted small">0종목 표시</span>
+                  <div class="btn-group">
+                    <button id="buyViewTableBtn" class="btn btn-sm active" data-buy-view="table">표 보기</button>
+                    <button id="buyViewCardBtn" class="btn btn-sm" data-buy-view="card">카드 보기</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ② Candidate List (Table / Card View) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>📋 발굴된 매수 후보 종목 리스트</h2>
+                <p class="muted small">종목 행(또는 카드)을 클릭하면 <strong>일목균형표·RSI·MACD 통합 차트 · 선정 사유 3줄 요약 · 최근 7일 뉴스·공시 · 같은 테마 비교표</strong> 상세 팝업이 열립니다.</p>
+              </div>
+            </div>
+            <div id="buyCandidatesListWrap">
+              <div class="muted small" style="padding:20px 0; text-align:center;">매수 후보 종목을 스캔하고 3대 지표·공시·테마를 계산하는 중입니다...</div>
+            </div>
+          </div>
+
+          <!-- ⑤ Operating Guide & Scoring Formula Reference -->
+          <details class="card buy-guide-details">
+            <summary class="buy-guide-summary">
+              <span>📘 2단계 필터 · 100점 점수화 기준 및 실전 운영·사전 검증 가이드 보기</span>
+              <span class="muted small">클릭하여 펼치기</span>
+            </summary>
+            <div class="buy-guide-body">
+              <div class="grid-2">
+                <div class="buy-guide-box">
+                  <h4>1단계 필수 거름망 &amp; 2단계 100점 배점 기준</h4>
+                  <ul>
+                    <li><strong>1단계 기본 통과:</strong> 당일(또는 장중 예상) 거래대금 ≥ 20일 평균 × 150% + 최소 거래대금 100억 원↑ + 최근 30일 치명적 악재 공시 없음 + 상승/양봉 흐름</li>
+                    <li><strong>① 거래대금 강도 (25점):</strong> 150%↑(10점) · 250%↑(18점) · 400%↑(25점)</li>
+                    <li><strong>② 기술적 지표 일치도 (35점):</strong> 일목균형표 구름대 돌파/정배열(+15) · MACD 골든크로스/확대(+10) · RSI 50~70 상승(+10, 75↑ 단기과열 시 -5점 감점)</li>
+                    <li><strong>③ 테마·이슈 집중도 (20점):</strong> 당일 주도 상위 10개 테마 소속(+10) + 테마 내 1~3위 대장주(+10)</li>
+                    <li><strong>④ 뉴스·공시 재료 (20점):</strong> 최근 3일 내 호재 공시(+12) + 호재/관련 뉴스 증가(+8)</li>
+                  </ul>
+                </div>
+                <div class="buy-guide-box">
+                  <h4>실전 운영 &amp; HTS 사전 검증 팁</h4>
+                  <ul>
+                    <li><strong>장중(09:10~15:20):</strong> 5분마다 자동 갱신되며 경과 시간 비례 <em>예상 거래대금</em>으로 환산해 오전장 수급 폭발 종목도 놓치지 않습니다.</li>
+                    <li><strong>장 마감 후(15:40 이후):</strong> 확정 종가 기준으로 <em>‘내일의 매수 관심 종목’</em> 리스트를 자동 생성합니다.</li>
+                    <li><strong>추격 매수 방지:</strong> 기본 필터로 당일 등락률 <code>+2% ~ +15%</code> 구간을 적용해 상한가 근접 추격 위험을 낮춥니다.</li>
+                    <li><strong>적정 종목 수:</strong> 하루 <code>5~20종목</code>이 추출되도록 거래대금 배수(150~300%)와 최소 거래대금(100~300억)을 시장 강도에 맞게 조절해 활용하세요.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
         <!-- TAB 7: INTEGRATIONS & SETTINGS -->
         <section id="tab-integrations" class="tab-panel">
           <div class="section-header">
@@ -1369,6 +1568,66 @@
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- Buy Candidate Detail Modal Popup -->
+  <div id="buyCandidateModal" class="buy-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="buyModalTitle">
+    <div class="buy-modal-dialog">
+      <div class="buy-modal-header">
+        <div>
+          <div class="buy-modal-title-row">
+            <h2 id="buyModalTitle">종목 상세 분석</h2>
+            <span id="buyModalCode" class="mono muted"></span>
+            <span id="buyModalScorePill" class="pill pill-fact"></span>
+          </div>
+          <div id="buyModalPriceRow" class="buy-modal-price-row"></div>
+        </div>
+        <div class="buy-modal-header-actions">
+          <button id="buyModalDeepBtn" class="btn btn-primary btn-sm">📊 종목 심층 분석에서 열기</button>
+          <a id="buyModalNaverLink" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">네이버 ↗</a>
+          <a id="buyModalDartLink" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">DART ↗</a>
+          <button id="buyModalCloseBtn" class="icon-btn" title="닫기 (ESC)">✕</button>
+        </div>
+      </div>
+
+      <div class="buy-modal-body">
+        <!-- 3-Line Selection Reason Summary -->
+        <div id="buyModalSummaryBox" class="buy-modal-summary-box"></div>
+
+        <!-- 4-Category Score Breakdown -->
+        <div id="buyModalScoreGrid" class="buy-modal-score-grid"></div>
+
+        <!-- Ichimoku + RSI + MACD Integrated Chart -->
+        <div class="buy-modal-chart-card">
+          <div class="buy-modal-chart-head">
+            <div>
+              <h3>📈 일목균형표(구름대) · 거래량 · RSI(14) · MACD(12·26·9) 통합 차트</h3>
+              <div id="buyModalChartLegend" class="chart-legend small"></div>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-sm active" data-buy-modal-tf="day">일봉</button>
+              <button class="btn btn-sm" data-buy-modal-tf="week">주봉</button>
+            </div>
+          </div>
+          <div id="buyModalChartHover" class="chart-hover-bar mono small muted">차트 위에 마우스를 올리면 일목균형표·RSI·MACD 수치가 표시됩니다.</div>
+          <div class="chart-canvas-wrap" style="position:relative; width:100%; border-radius:10px; overflow:hidden; border:1px solid var(--border);">
+            <canvas id="buyModalChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent 7D Disclosures/News + Same-Theme Peer Comparison -->
+        <div class="grid-2">
+          <div class="buy-modal-panel">
+            <h3>📰 최근 7일 공시 · 뉴스 목록</h3>
+            <div id="buyModalMaterials" class="stack-sm"></div>
+          </div>
+          <div class="buy-modal-panel">
+            <h3 id="buyModalPeersTitle">🔥 같은 테마 내 다른 종목 비교표</h3>
+            <div id="buyModalPeers"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 

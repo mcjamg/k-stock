@@ -41,6 +41,11 @@ import {
 } from './lib/marketTools.js';
 import { runSemiLongShortEngine } from './lib/semiFlowAnalyzer.js';
 import { runAfterMarketSurgeEngine } from './lib/afterMarketAnalyzer.js';
+import {
+  clearBuyCandidateCache,
+  getBuyCandidateDetail,
+  runBuyCandidateEngine
+} from './lib/buyCandidateAnalyzer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -249,6 +254,22 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, data);
       }
 
+      if (pathname === '/api/buy-candidates') {
+        const forceRefresh = urlObj.searchParams.get('refresh') === '1';
+        const data = await runBuyCandidateEngine({ forceRefresh });
+        return sendJson(res, 200, data);
+      }
+
+      if (pathname.startsWith('/api/buy-candidates/')) {
+        const code = pathname.split('/')[3];
+        const tf = urlObj.searchParams.get('tf') || 'day';
+        if (!/^[A-Za-z0-9]{5,8}$/.test(code)) {
+          return sendJson(res, 400, { error: '유효한 종목코드(6자리)를 입력해주세요.' });
+        }
+        const data = await getBuyCandidateDetail(code, tf);
+        return sendJson(res, 200, data);
+      }
+
       if (pathname === '/api/pullback-watch' && req.method === 'GET') {
         const data = await getUpperLimitPullbackMonitor();
         return sendJson(res, 200, data);
@@ -339,6 +360,7 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/api/refresh' && req.method === 'POST') {
         clearCache();
+        clearBuyCandidateCache();
         return sendJson(res, 200, { ok: true, message: '실시간 캐시가 초기화되었습니다.' });
       }
 
