@@ -96,7 +96,11 @@ const state = {
   // In-app Back/Forward navigation history
   navHistory: [{ tab: 'overview', stockCode: null, sectorName: null, label: '통합 대시보드', scrollY: 0 }],
   navIndex: 0,
-  isRestoringHistory: false
+  isRestoringHistory: false,
+  // Auth state
+  authUser: null,
+  appInitialized: false,
+  authBound: false
 };
 
 // ---------- Utilities ----------
@@ -162,6 +166,10 @@ function showToast(msg) {
 async function apiGet(url) {
   const res = await fetch(url);
   const data = await res.json();
+  if (res.status === 401 && data?.authRequired) {
+    showAuthGate('로그인 세션이 만료되었습니다. 다시 로그인해주세요.');
+    throw new Error(data.error || '로그인이 필요합니다.');
+  }
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
 }
@@ -173,6 +181,10 @@ async function apiPost(url, body = {}) {
     body: JSON.stringify(body)
   });
   const data = await res.json();
+  if (res.status === 401 && data?.authRequired) {
+    showAuthGate('로그인 세션이 만료되었습니다. 다시 로그인해주세요.');
+    throw new Error(data.error || '로그인이 필요합니다.');
+  }
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
 }
@@ -7206,10 +7218,82 @@ function startBackgroundMonitors() {
   }, 300_000);
 }
 
-async function boot() {
-  startClock();
-  initSearch();
-  bindEvents();
+function stopBackgroundMonitors() {
+  if (state.autoRefreshTimer) {
+    clearInterval(state.autoRefreshTimer);
+    state.autoRefreshTimer = null;
+  }
+  if (state.optionsTimer) {
+    clearInterval(state.optionsTimer);
+    state.optionsTimer = null;
+  }
+  if (state.morningTimer) {
+    clearInterval(state.morningTimer);
+    state.morningTimer = null;
+  }
+  if (state.buyTimer) {
+    clearInterval(state.buyTimer);
+    state.buyTimer = null;
+  }
+}
+
+function showAuthError(msg) {
+  const errEl = $('#loginError');
+  const card = $('#authCard');
+  if (!errEl) return;
+  if (!msg) {
+    errEl.textContent = '';
+    errEl.classList.add('hidden');
+    return;
+  }
+  errEl.textContent = msg;
+  errEl.classList.remove('hidden');
+  if (card) {
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+  }
+}
+
+function showAuthGate(errorMsg = '') {
+  stopBackgroundMonitors();
+  state.authUser = null;
+  $('#appShell')?.classList.add('hidden');
+  $('#authGate')?.classList.remove('hidden');
+  showAuthError(errorMsg);
+  const pwInput = $('#loginPassword');
+  if (pwInput) {
+    pwInput.value = '';
+    pwInput.type = 'password';
+  }
+  const eyeBtn = $('#togglePasswordBtn');
+  if (eyeBtn) {
+    eyeBtn.textContent = '👁';
+    eyeBtn.title = '비밀번호 보기';
+  }
+  const userInput = $('#loginUsername');
+  if (userInput) {
+    if (!userInput.value) userInput.focus();
+    else pwInput?.focus();
+  }
+}
+
+function showAppShell(username) {
+  state.authUser = username;
+  const badge = $('#authUserBadge');
+  if (badge) badge.textContent = `👤 ${username}`;
+  showAuthError('');
+  $('#authGate')?.classList.add('hidden');
+  $('#appShell')?.classList.remove('hidden');
+}
+
+async function startAuthenticatedApp() {
+  if (!state.appInitialized) {
+    startClock();
+    initSearch();
+    bindEvents();
+    state.appInitialized = true;
+  }
   startBackgroundMonitors();
   // Initial load: Global + PreMarket + Surge20 first, plus After-Market 5%+, Export/Growth, Foreign-Buy & Options baseline in background
   await Promise.all([loadGlobal(), loadPreMarket(), loadSurge20()]);
@@ -7220,6 +7304,100 @@ async function boot() {
   loadOptionsPosition(true);
   loadSemiLongShort(true);
   await loadHealthAndConfig();
+}
+
+function bindAuthEvents() {
+  if (state.authBound) return;
+  state.authBound = true;
+
+  const form = $('#loginForm');
+  const userInput = $('#loginUsername');
+  const pwInput = $('#loginPassword');
+  const submitBtn = $('#loginSubmitBtn');
+  const eyeBtn = $('#togglePasswordBtn');
+
+  eyeBtn?.addEventListener('click', () => {
+    if (!pwInput) return;
+    const isHidden = pwInput.type === 'password';
+    pwInput.type = isHidden ? 'text' : 'password';
+    eyeBtn.textContent = isHidden ? '🙈' : '👁';
+    eyeBtn.title = isHidden ? '비밀번호 숨기기' : '비밀번호 보기';
+    pwInput.focus();
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = (userInput?.value || '').trim();
+    const password = pwInput?.value || '';
+
+    if (!username || !password) {
+      showAuthError('아이디와 비밀번호를 모두 입력해주세요.');
+      (!username ? userInput : pwInput)?.focus();
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = '로그인 확인 중...';
+    }
+    showAuthError('');
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAuthError(data.error || '아이디 또는 비밀번호가 올바르지 않습니다.');
+        if (pwInput) {
+          pwInput.value = '';
+          pwInput.focus();
+        }
+        return;
+      }
+
+      if (pwInput) pwInput.value = '';
+      showAppShell(data.username || username);
+      showToast(`${data.username || username}님, 환영합니다.`);
+      await startAuthenticatedApp();
+    } catch {
+      showAuthError('서버와 연결할 수 없습니다. 잠시 후 다시 시도해주세요.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '로그인';
+      }
+    }
+  });
+
+  $('#logoutBtn')?.addEventListener('click', async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // ignore network error on logout
+    }
+    if (userInput) userInput.value = '';
+    showAuthGate();
+    showToast('로그아웃되었습니다.');
+  });
+}
+
+async function boot() {
+  bindAuthEvents();
+  try {
+    const res = await fetch('/api/auth/me');
+    const data = await res.json();
+    if (res.ok && data.authenticated) {
+      showAppShell(data.username);
+      await startAuthenticatedApp();
+      return;
+    }
+  } catch {
+    // Fall through to login screen
+  }
+  showAuthGate();
 }
 
 boot();

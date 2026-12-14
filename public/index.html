@@ -10,7 +10,39 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <!-- Login Gate Overlay (Shown on startup until authenticated) -->
+  <div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div id="authCard" class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge auth-badge">K</div>
+        <h1 id="authTitle" class="auth-title">K-STOCK MASTER</h1>
+        <p class="auth-sub">대한민국 주식시장 전문 투자분석 플랫폼</p>
+      </div>
+
+      <form id="loginForm" class="auth-form" autocomplete="on" novalidate>
+        <div class="auth-field">
+          <label for="loginUsername">아이디</label>
+          <input id="loginUsername" name="username" type="text" placeholder="아이디를 입력하세요" autocomplete="username" required autofocus />
+        </div>
+
+        <div class="auth-field">
+          <label for="loginPassword">비밀번호</label>
+          <div class="auth-password-wrap">
+            <input id="loginPassword" name="password" type="password" placeholder="비밀번호를 입력하세요" autocomplete="current-password" required />
+            <button id="togglePasswordBtn" type="button" class="auth-eye-btn" title="비밀번호 보기/숨기기" aria-label="비밀번호 보기">👁</button>
+          </div>
+        </div>
+
+        <div id="loginError" class="auth-error hidden" role="alert"></div>
+
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary auth-submit-btn">로그인</button>
+      </form>
+
+      <div class="auth-footer-note">승인된 계정으로 로그인해야 대시보드를 이용할 수 있습니다.</div>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
     <!-- Top Bar -->
     <header class="topbar">
       <div class="topbar-left">
@@ -44,6 +76,8 @@
           <span id="autoRefreshBadge" class="mono">자동 30초</span>
         </label>
         <button id="refreshAllBtn" class="btn btn-primary btn-sm" title="실시간 데이터 즉시 새로고침">↻ 실시간 갱신</button>
+        <span id="authUserBadge" class="auth-user-pill" title="현재 로그인된 계정">👤 min</span>
+        <button id="logoutBtn" class="btn btn-outline btn-sm" title="로그아웃하고 로그인 화면으로 돌아가기">로그아웃</button>
       </div>
     </header>
 

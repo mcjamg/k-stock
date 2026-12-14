@@ -4,6 +4,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -67,13 +68,80 @@ const MIME_TYPES = {
   '.md': 'text/markdown; charset=utf-8'
 };
 
-function sendJson(res, status, payload) {
+function sendJson(res, status, payload, extraHeaders = {}) {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store'
+    'Cache-Control': 'no-store',
+    ...extraHeaders
   });
   res.end(body);
+}
+
+// ---------- Authentication & Session Management ----------
+const AUTH_USERNAME = process.env.AUTH_USERNAME || 'min';
+const AUTH_PASSWORD_RAW = process.env.AUTH_PASSWORD || '#1234';
+const AUTH_SALT = crypto.randomBytes(16).toString('hex');
+const AUTH_PASSWORD_HASH = crypto.scryptSync(AUTH_PASSWORD_RAW, AUTH_SALT, 64);
+const SESSION_COOKIE_NAME = 'kstock_session';
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+const sessions = new Map();
+
+function verifyCredentials(username, password) {
+  if (typeof username !== 'string' || typeof password !== 'string') return false;
+  const userBuf = Buffer.from(username.trim(), 'utf8');
+  const expectedUserBuf = Buffer.from(AUTH_USERNAME, 'utf8');
+  const userMatch =
+    userBuf.length === expectedUserBuf.length &&
+    crypto.timingSafeEqual(userBuf, expectedUserBuf);
+  const passHash = crypto.scryptSync(password, AUTH_SALT, 64);
+  const passMatch = crypto.timingSafeEqual(passHash, AUTH_PASSWORD_HASH);
+  return userMatch && passMatch;
+}
+
+function parseCookies(req) {
+  const header = req.headers.cookie || '';
+  const cookies = {};
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key) cookies[key] = decodeURIComponent(val);
+  }
+  return cookies;
+}
+
+function getSession(req) {
+  const cookies = parseCookies(req);
+  const token = cookies[SESSION_COOKIE_NAME];
+  if (!token) return null;
+  const session = sessions.get(token);
+  if (!session) return null;
+  if (Date.now() > session.expiresAt) {
+    sessions.delete(token);
+    return null;
+  }
+  return { token, ...session };
+}
+
+function createSession(username) {
+  // Periodic cleanup of expired sessions
+  const now = Date.now();
+  for (const [k, v] of sessions.entries()) {
+    if (now > v.expiresAt) sessions.delete(k);
+  }
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions.set(token, {
+    username,
+    createdAt: now,
+    expiresAt: now + SESSION_TTL_MS
+  });
+  return token;
+}
+
+function makeSessionCookie(token, maxAgeSec = Math.floor(SESSION_TTL_MS / 1000)) {
+  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSec}`;
 }
 
 function readBody(req) {
@@ -176,6 +244,51 @@ const server = http.createServer(async (req, res) => {
   try {
     // API Routes
     if (pathname.startsWith('/api/')) {
+      // Auth Endpoints (public)
+      if (pathname === '/api/auth/me' && req.method === 'GET') {
+        const session = getSession(req);
+        return sendJson(res, 200, {
+          authenticated: Boolean(session),
+          username: session ? session.username : null
+        });
+      }
+
+      if (pathname === '/api/auth/login' && req.method === 'POST') {
+        const body = await readBody(req);
+        const username = typeof body.username === 'string' ? body.username.trim() : '';
+        const password = typeof body.password === 'string' ? body.password : '';
+        if (!username || !password) {
+          return sendJson(res, 400, { error: '아이디와 비밀번호를 모두 입력해주세요.' });
+        }
+        if (!verifyCredentials(username, password)) {
+          return sendJson(res, 401, { error: '아이디 또는 비밀번호가 올바르지 않습니다.' });
+        }
+        const token = createSession(AUTH_USERNAME);
+        return sendJson(
+          res,
+          200,
+          { ok: true, username: AUTH_USERNAME },
+          { 'Set-Cookie': makeSessionCookie(token) }
+        );
+      }
+
+      if (pathname === '/api/auth/logout' && req.method === 'POST') {
+        const session = getSession(req);
+        if (session) sessions.delete(session.token);
+        return sendJson(
+          res,
+          200,
+          { ok: true },
+          { 'Set-Cookie': makeSessionCookie('', 0) }
+        );
+      }
+
+      // Require valid login session for all other API routes
+      const session = getSession(req);
+      if (!session) {
+        return sendJson(res, 401, { error: '로그인이 필요합니다.', authRequired: true });
+      }
+
       if (pathname === '/api/health') {
         return sendJson(res, 200, {
           ok: true,
@@ -422,6 +535,7 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`\n=========================================================`);
   console.log(`  K-STOCK MASTER — 대한민국 주식시장 전문 투자분석 플랫폼`);
   console.log(`  접속 주소: http://localhost:${PORT}`);
+  console.log(`  로그인 보안: 활성화됨 (접속 시 아이디·비밀번호 인증 필요)`);
   console.log(`  연동 소스: 네이버 증권 · 다음 금융 · Yahoo · KRX 한국거래소 · KRX KIND · KOSIS · 국가데이터처(MODS) · OpenDART`);
   console.log(`=========================================================\n`);
 });
