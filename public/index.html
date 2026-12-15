@@ -22,13 +22,13 @@
       <form id="loginForm" class="auth-form" autocomplete="on" novalidate>
         <div class="auth-field">
           <label for="loginUsername">아이디</label>
-          <input id="loginUsername" name="username" type="text" placeholder="아이디를 입력하세요" autocomplete="username" required autofocus />
+          <input id="loginUsername" name="username" type="text" placeholder="아이디를 입력하세요" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus />
         </div>
 
         <div class="auth-field">
           <label for="loginPassword">비밀번호</label>
           <div class="auth-password-wrap">
-            <input id="loginPassword" name="password" type="password" placeholder="비밀번호를 입력하세요" autocomplete="current-password" required />
+            <input id="loginPassword" name="password" type="password" placeholder="비밀번호를 입력하세요" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required />
             <button id="togglePasswordBtn" type="button" class="auth-eye-btn" title="비밀번호 보기/숨기기" aria-label="비밀번호 보기">👁</button>
           </div>
         </div>
@@ -38,7 +38,7 @@
         <button id="loginSubmitBtn" type="submit" class="btn btn-primary auth-submit-btn">로그인</button>
       </form>
 
-      <div class="auth-footer-note">승인된 계정으로 로그인해야 대시보드를 이용할 수 있습니다.</div>
+      <div class="auth-footer-note">한 번 로그인하면 모든 메뉴와 분석 기능이 열리며 로그인 상태가 유지됩니다.</div>
     </div>
   </div>
 

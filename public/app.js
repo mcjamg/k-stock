@@ -99,9 +99,60 @@ const state = {
   isRestoringHistory: false,
   // Auth state
   authUser: null,
+  authToken: null,
   appInitialized: false,
   authBound: false
 };
+
+const AUTH_TOKEN_STORAGE_KEY = 'kstock_auth_token';
+
+function loadAuthToken() {
+  if (state.authToken) return state.authToken;
+  try {
+    const saved = localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+    if (saved) {
+      state.authToken = saved;
+      return saved;
+    }
+  } catch {
+    // ignore storage restriction
+  }
+  return null;
+}
+
+function saveAuthToken(token) {
+  state.authToken = token || null;
+  try {
+    if (token) localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    else localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage restriction
+  }
+}
+
+function clearAuthToken() {
+  saveAuthToken(null);
+}
+
+function buildAuthHeaders(extra = {}) {
+  const headers = { ...extra };
+  const token = loadAuthToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+    headers['X-Auth-Token'] = token;
+  }
+  return headers;
+}
+
+async function safeParseJson(res) {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { error: `서버 응답 오류 (HTTP ${res.status})` };
+  }
+}
 
 // ---------- Utilities ----------
 const $ = (sel) => document.querySelector(sel);
@@ -164,9 +215,13 @@ function showToast(msg) {
 }
 
 async function apiGet(url) {
-  const res = await fetch(url);
-  const data = await res.json();
+  const res = await fetch(url, {
+    credentials: 'same-origin',
+    headers: buildAuthHeaders()
+  });
+  const data = await safeParseJson(res);
   if (res.status === 401 && data?.authRequired) {
+    clearAuthToken();
     showAuthGate('로그인 세션이 만료되었습니다. 다시 로그인해주세요.');
     throw new Error(data.error || '로그인이 필요합니다.');
   }
@@ -177,11 +232,13 @@ async function apiGet(url) {
 async function apiPost(url, body = {}) {
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(body)
   });
-  const data = await res.json();
+  const data = await safeParseJson(res);
   if (res.status === 401 && data?.authRequired) {
+    clearAuthToken();
     showAuthGate('로그인 세션이 만료되었습니다. 다시 로그인해주세요.');
     throw new Error(data.error || '로그인이 필요합니다.');
   }
@@ -7342,13 +7399,15 @@ function bindAuthEvents() {
     }
     showAuthError('');
 
+    let loginResult = null;
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password })
       });
-      const data = await res.json();
+      const data = await safeParseJson(res);
       if (!res.ok) {
         showAuthError(data.error || '아이디 또는 비밀번호가 올바르지 않습니다.');
         if (pwInput) {
@@ -7357,46 +7416,82 @@ function bindAuthEvents() {
         }
         return;
       }
-
-      if (pwInput) pwInput.value = '';
-      showAppShell(data.username || username);
-      showToast(`${data.username || username}님, 환영합니다.`);
-      await startAuthenticatedApp();
+      loginResult = data;
     } catch {
       showAuthError('서버와 연결할 수 없습니다. 잠시 후 다시 시도해주세요.');
+      return;
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.textContent = '로그인';
       }
     }
+
+    if (loginResult?.token) {
+      saveAuthToken(loginResult.token);
+    }
+    if (pwInput) pwInput.value = '';
+    showAppShell(loginResult?.username || username);
+    showToast(`${loginResult?.username || username}님, 환영합니다. 전체 기능이 열렸습니다.`);
+    try {
+      await startAuthenticatedApp();
+    } catch (err) {
+      console.error('[App Init Error]', err);
+    }
   });
 
   $('#logoutBtn')?.addEventListener('click', async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: buildAuthHeaders()
+      });
     } catch {
       // ignore network error on logout
     }
+    clearAuthToken();
     if (userInput) userInput.value = '';
     showAuthGate();
     showToast('로그아웃되었습니다.');
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key !== AUTH_TOKEN_STORAGE_KEY) return;
+    if (e.newValue) {
+      state.authToken = e.newValue;
+      if (!state.authUser) {
+        boot();
+      }
+    } else if (state.authUser) {
+      state.authToken = null;
+      showAuthGate();
+    }
   });
 }
 
 async function boot() {
   bindAuthEvents();
   try {
-    const res = await fetch('/api/auth/me');
-    const data = await res.json();
+    const res = await fetch('/api/auth/me', {
+      credentials: 'same-origin',
+      headers: buildAuthHeaders()
+    });
+    const data = await safeParseJson(res);
     if (res.ok && data.authenticated) {
+      if (data.token) saveAuthToken(data.token);
       showAppShell(data.username);
-      await startAuthenticatedApp();
+      try {
+        await startAuthenticatedApp();
+      } catch (err) {
+        console.error('[Boot Init Error]', err);
+      }
       return;
     }
   } catch {
     // Fall through to login screen
   }
+  clearAuthToken();
   showAuthGate();
 }
 
