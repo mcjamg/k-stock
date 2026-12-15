@@ -220,11 +220,6 @@ async function apiGet(url) {
     headers: buildAuthHeaders()
   });
   const data = await safeParseJson(res);
-  if (res.status === 401 && data?.authRequired) {
-    clearAuthToken();
-    showAuthGate('로그인 세션이 만료되었습니다. 다시 로그인해주세요.');
-    throw new Error(data.error || '로그인이 필요합니다.');
-  }
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
 }
@@ -237,11 +232,6 @@ async function apiPost(url, body = {}) {
     body: JSON.stringify(body)
   });
   const data = await safeParseJson(res);
-  if (res.status === 401 && data?.authRequired) {
-    clearAuthToken();
-    showAuthGate('로그인 세션이 만료되었습니다. 다시 로그인해주세요.');
-    throw new Error(data.error || '로그인이 필요합니다.');
-  }
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
 }
@@ -7472,6 +7462,17 @@ function bindAuthEvents() {
 
 async function boot() {
   bindAuthEvents();
+  const savedToken = loadAuthToken();
+  if (savedToken) {
+    // Already unlocked on initial entry: open immediately without blocking on auth check
+    showAppShell(state.authUser || 'min');
+    try {
+      await startAuthenticatedApp();
+    } catch (err) {
+      console.error('[Boot Init Error]', err);
+    }
+    return;
+  }
   try {
     const res = await fetch('/api/auth/me', {
       credentials: 'same-origin',
@@ -7480,7 +7481,7 @@ async function boot() {
     const data = await safeParseJson(res);
     if (res.ok && data.authenticated) {
       if (data.token) saveAuthToken(data.token);
-      showAppShell(data.username);
+      showAppShell(data.username || 'min');
       try {
         await startAuthenticatedApp();
       } catch (err) {
@@ -7489,9 +7490,8 @@ async function boot() {
       return;
     }
   } catch {
-    // Fall through to login screen
+    // Fall through to initial entry login screen
   }
-  clearAuthToken();
   showAuthGate();
 }
 

@@ -367,31 +367,16 @@ const server = http.createServer(async (req, res) => {
         );
       }
 
-      // Health endpoint (always responds 200 for cloud hosting health checks)
+      // Entry-only auth: once passed the initial login gate, all inner pages & APIs remain completely unlocked
       if (pathname === '/api/health') {
-        const session = getSession(req);
-        if (!session) {
-          return sendJson(res, 200, {
-            ok: true,
-            authenticated: false,
-            serverTime: new Date().toISOString()
-          });
-        }
         return sendJson(res, 200, {
           ok: true,
-          authenticated: true,
           serverTime: new Date().toISOString(),
           kstTime: new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
           marketSession: getKstMarketSession(),
           sources: sourceHealth,
           schedules: SCHEDULE_SLOTS
         });
-      }
-
-      // Require valid login session for all other API routes
-      const session = getSession(req);
-      if (!session) {
-        return sendJson(res, 401, { error: '로그인이 필요합니다.', authRequired: true });
       }
 
       if (pathname === '/api/global') {
@@ -637,7 +622,7 @@ server.listen(PORT, HOST, () => {
   console.log(`\n=========================================================`);
   console.log(`  K-STOCK MASTER — 대한민국 주식시장 전문 투자분석 플랫폼`);
   console.log(`  접속 주소: http://localhost:${PORT} (바인딩: ${HOST}:${PORT})`);
-  console.log(`  로그인 보안: 활성화됨 (1회 로그인 시 전체 기능 해제 · 세션 유지)`);
+  console.log(`  로그인 보안: 최초 진입 화면 전용 (1회 로그인 후 내부 페이지·API 제한 없음)`);
   console.log(`  연동 소스: 네이버 증권 · 다음 금융 · Yahoo · KRX 한국거래소 · KRX KIND · KOSIS · 국가데이터처(MODS) · OpenDART`);
   console.log(`=========================================================\n`);
 });
