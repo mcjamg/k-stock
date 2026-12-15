@@ -19,6 +19,11 @@
         <p class="auth-sub">대한민국 주식시장 전문 투자분석 플랫폼</p>
       </div>
 
+      <div class="auth-disclaimer" role="note" aria-label="투자 유의 안내">
+        <div class="auth-disclaimer-title">⚠️ 투자 유의 안내</div>
+        <p>본 서비스에서 제공하는 모든 정보와 분석 내용은 <strong>특정 종목 추천이 아니며, 모든 투자 판단과 책임은 본인에게 있습니다.</strong></p>
+      </div>
+
       <form id="loginForm" class="auth-form" autocomplete="on" novalidate>
         <div class="auth-field">
           <label for="loginUsername">아이디</label>
@@ -80,6 +85,12 @@
         <button id="logoutBtn" class="btn btn-outline btn-sm" title="로그아웃하고 로그인 화면으로 돌아가기">로그아웃</button>
       </div>
     </header>
+
+    <!-- Global Investment Disclaimer Banner (Always visible on all pages) -->
+    <div class="disclaimer-strip" role="note" aria-label="투자 유의 및 면책 고지">
+      <span class="pill pill-disclaimer">⚠️ 투자 유의</span>
+      <span class="disclaimer-strip-text">본 서비스에서 제공하는 모든 정보·분석·지표는 <strong>특정 종목 추천이 아니며, 모든 투자 판단과 책임은 본인에게 있습니다.</strong></span>
+    </div>
 
     <!-- Principle Banner -->
     <div class="principle-strip">
@@ -190,7 +201,8 @@
             <div class="muted small">연결 확인 중...</div>
           </div>
           <div class="sidebar-disclaimer">
-            본 서비스는 네이버 증권·다음 금융·Yahoo Finance·KRX 한국거래소·KRX KIND·KOSIS·국가데이터처(MODS)·OpenDART 데이터를 실시간 연동해 제공하는 투자 참고 도구이며, 최종 매매 책임은 투자자 본인에게 있습니다.
+            <strong>특정 종목 추천이 아니며, 모든 투자 판단과 책임은 본인에게 있습니다.</strong><br />
+            본 서비스는 네이버 증권·다음 금융·Yahoo Finance·KRX 한국거래소·KRX KIND·KOSIS·국가데이터처(MODS)·OpenDART 데이터를 실시간 연동해 제공하는 투자 참고 도구입니다.
           </div>
         </div>
       </aside>
@@ -1601,6 +1613,12 @@
             </div>
           </div>
         </section>
+
+        <!-- Global Page Footer Disclaimer (Always visible at bottom of every page) -->
+        <footer class="global-disclaimer-footer" role="note" aria-label="투자 책임 고지">
+          <span class="pill pill-disclaimer">⚠️ 투자 책임 고지</span>
+          <p>본 사이트에서 제공하는 모든 시세·차트·지표·종목 분석·리포트는 투자 참고용 정보 제공을 목적으로 하며, <strong>특정 종목 추천이 아니며, 모든 투자 판단과 책임은 본인에게 있습니다.</strong></p>
+        </footer>
       </main>
     </div>
   </div>
@@ -1660,6 +1678,10 @@
             <h3 id="buyModalPeersTitle">🔥 같은 테마 내 다른 종목 비교표</h3>
             <div id="buyModalPeers"></div>
           </div>
+        </div>
+
+        <div class="modal-disclaimer-note" role="note">
+          ⚠️ 본 분석 자료는 투자 참고용 정보이며, <strong>특정 종목 추천이 아니며, 모든 투자 판단과 책임은 본인에게 있습니다.</strong>
         </div>
       </div>
     </div>
