@@ -47,6 +47,10 @@ import {
   getBuyCandidateDetail,
   runBuyCandidateEngine
 } from './lib/buyCandidateAnalyzer.js';
+import {
+  clearMacroIssuesCache,
+  runMacroIssuesEngine
+} from './lib/macroIssuesAnalyzer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -288,9 +292,12 @@ const SCHEDULE_SLOTS = [
 ];
 const triggeredToday = new Set();
 
+// Macro·Issues·Themes cache refresh schedule (08:30 / 15:45 / 20:00 KST)
+const MACRO_REFRESH_SLOTS = ['08:30', '15:45', '20:00'];
+const macroTriggeredToday = new Set();
+
 function checkSchedule() {
   const cfg = loadConfig();
-  if (!cfg.scheduleEnabled) return;
   const nowKst = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
   const day = nowKst.getDay(); // 0=Sun, 6=Sat
   if (day === 0 || day === 6) return;
@@ -298,6 +305,19 @@ function checkSchedule() {
   const hh = String(nowKst.getHours()).padStart(2, '0');
   const mm = String(nowKst.getMinutes()).padStart(2, '0');
   const hm = `${hh}:${mm}`;
+
+  if (MACRO_REFRESH_SLOTS.includes(hm)) {
+    const macroRunKey = `${dateKey}_macro_${hm}`;
+    if (!macroTriggeredToday.has(macroRunKey)) {
+      macroTriggeredToday.add(macroRunKey);
+      clearMacroIssuesCache();
+      runMacroIssuesEngine({ date: 'today', forceRefresh: true })
+        .then(() => console.log(`[MacroIssues Scheduler] Refreshed cache for ${hm} KST`))
+        .catch((err) => console.error('[MacroIssues Scheduler Error]', err.message));
+    }
+  }
+
+  if (!cfg.scheduleEnabled) return;
 
   for (const slot of SCHEDULE_SLOTS) {
     const runKey = `${dateKey}_${slot.key}`;
@@ -381,6 +401,13 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/api/global') {
         const data = await runGlobalEngine();
+        return sendJson(res, 200, data);
+      }
+
+      if (pathname === '/api/macro-issues' && req.method === 'GET') {
+        const dateParam = urlObj.searchParams.get('date') === 'yesterday' ? 'yesterday' : 'today';
+        const forceRefresh = urlObj.searchParams.get('refresh') === '1';
+        const data = await runMacroIssuesEngine({ date: dateParam, forceRefresh });
         return sendJson(res, 200, data);
       }
 
@@ -553,6 +580,7 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/api/refresh' && req.method === 'POST') {
         clearCache();
         clearBuyCandidateCache();
+        clearMacroIssuesCache();
         return sendJson(res, 200, { ok: true, message: '실시간 캐시가 초기화되었습니다.' });
       }
 

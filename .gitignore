@@ -6,6 +6,7 @@ node_modules/
 .env.*
 data/config.json
 data/aftermarket_history.json
+data/macro_issues_snapshot.json
 
 # Logs & OS files
 *.log

@@ -73,7 +73,14 @@ const state = {
   semiMatrixWindow: '5d',
   semiOppositeActor: 'foreign',
   semiFocusStock: 'samsung',
-  // Buy Candidate Screener (매수 후보 종목 발굴)
+  // Today's Macro · Issues · Themes Integrated Dashboard
+  macroIssuesData: null,
+  macroIssuesDateMode: 'today',
+  macroIssuesSelectedId: null,
+  macroIssuesRegionFilter: 'ALL',
+  macroIssuesLastSlotKey: null,
+  macroIssuesTimer: null,
+  // Buy Candidate Screener (매수 후보 종목 발굴 + 거래량 상위 무윗꼬리 정리)
   buyCandidatesData: null,
   buyPreset: 'recommended',
   buyRatioMin: 150,
@@ -81,10 +88,13 @@ const state = {
   buyThemeFilter: 'ALL',
   buySortBy: 'score',
   buyQuery: '',
+  buyVol60Only: true,
   buySweetSpotOnly: true,
   buyHideOverheat: false,
   buyIncludeNear: false,
   buyViewMode: 'table',
+  buyShadowFilter: 'ALL',
+  buyShadowSort: 'volume',
   buyModalCode: null,
   buyModalTf: 'day',
   buyTimer: null,
@@ -277,6 +287,7 @@ function startClock() {
 // ---------- Navigation & Back/Forward History ----------
 const TAB_LABELS = {
   overview: '통합 대시보드',
+  'macro-issues': '오늘의 매크로·이슈·테마',
   'buy-candidates': '매수 후보 종목 발굴',
   global: '글로벌 · 원자재 · 국채금리',
   morning: '아침 강세 · 테마 감시',
@@ -410,6 +421,10 @@ function switchTab(tab, opts = {}) {
     if (state.surgeData && isTabStale('surge20', 45_000)) loadSurge20(true);
     if (!state.buyCandidatesData) loadBuyCandidates(true);
     else if (isTabStale('buy-candidates', 180_000)) loadBuyCandidates(true);
+  }
+  if (tab === 'macro-issues') {
+    if (!state.macroIssuesData) loadMacroIssues(false, false);
+    else if (isTabStale('macro-issues', 180_000)) loadMacroIssues(true, false);
   }
   if (tab === 'buy-candidates') {
     if (!state.buyCandidatesData) loadBuyCandidates(false);
@@ -6347,15 +6362,15 @@ function bindEvents() {
 }
 
 // ============================================================
-// 매수 후보 종목 발굴 (2단계 필터 + 100점 점수화 + 상세 팝업)
+// 매수 후보 종목 발굴 (RSI 9 · MACD 6·13·4 · 60분봉 150%↑ + 무윗꼬리 분리 정리)
 // ============================================================
 const BUY_MODAL_CHART_CONFIGS = [
   { id: 'buy_sma5', type: 'SMA', enabled: true, period: 5, color: '#f59e0b' },
   { id: 'buy_sma20', type: 'SMA', enabled: true, period: 20, color: '#38bdf8' },
   { id: 'buy_ichi', type: 'ICHIMOKU', enabled: true, tenkan: 9, kijun: 26, spanB: 52, color: '#14b8a6' },
   { id: 'buy_vol', type: 'VOLUME', enabled: true, maPeriod: 20, color: '#38bdf8' },
-  { id: 'buy_rsi', type: 'RSI', enabled: true, period: 14, overbought: 70, oversold: 30, color: '#c084fc' },
-  { id: 'buy_macd', type: 'MACD', enabled: true, fast: 12, slow: 26, signal: 9, color: '#38bdf8' }
+  { id: 'buy_rsi', type: 'RSI', enabled: true, period: 9, overbought: 70, oversold: 30, color: '#c084fc' },
+  { id: 'buy_macd', type: 'MACD', enabled: true, fast: 6, slow: 13, signal: 4, color: '#38bdf8' }
 ];
 
 function signalEmoji(sig) {
@@ -6366,10 +6381,38 @@ function signalEmoji(sig) {
   return '⚪';
 }
 
+function fmtVolumeShares(v) {
+  const n = Number(v || 0);
+  if (!Number.isFinite(n) || n <= 0) return '-';
+  if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(2)}억주`;
+  if (n >= 10_000) return `${Math.round(n / 10_000).toLocaleString('ko-KR')}만주`;
+  return `${Math.round(n).toLocaleString('ko-KR')}주`;
+}
+
+function renderMiniCandleBar(trend) {
+  if (!trend || !trend.high || !trend.low || trend.high <= trend.low) {
+    return `<div class="candle-mini-wrap"><span class="muted small">-</span></div>`;
+  }
+  const range = Math.max(1, trend.high - trend.low);
+  const bodyLow = Math.min(trend.open, trend.close);
+  const bodyHigh = Math.max(trend.open, trend.close);
+  const lowPct = Math.max(0, Math.min(100, ((bodyLow - trend.low) / range) * 100));
+  const bodyWidthPct = Math.max(6, Math.min(100 - lowPct, ((bodyHigh - bodyLow) / range) * 100));
+  const cls = trend.isBullishCandle ? 'bull' : 'bear';
+  return `
+    <div class="candle-mini-wrap" title="저가 ${fmtNum(trend.low)} · 시가 ${fmtNum(trend.open)} · 종가 ${fmtNum(trend.close)} · 고가 ${fmtNum(trend.high)}">
+      <div class="candle-mini-track">
+        <div class="candle-mini-wick"></div>
+        <div class="candle-mini-body ${cls}" style="left:${lowPct.toFixed(1)}%; width:${bodyWidthPct.toFixed(1)}%;"></div>
+      </div>
+    </div>
+  `;
+}
+
 async function loadBuyCandidates(silent = false, forceRefresh = false) {
   const wrap = $('#buyCandidatesListWrap');
   if (!silent && wrap && !state.buyCandidatesData) {
-    wrap.innerHTML = `<div class="muted small" style="padding:26px 0; text-align:center;">🔍 전 시장 거래대금·일목균형표·RSI·MACD·주도 테마·공시/뉴스를 종합 스캔하는 중입니다 (약 4~8초 소요)...</div>`;
+    wrap.innerHTML = `<div class="muted small" style="padding:26px 0; text-align:center;">🔍 전 시장 거래대금·60분봉 거래량(20봉 평균)·일목·RSI(9)·MACD(6·13·4)·무윗꼬리·공시/뉴스를 종합 스캔하는 중입니다 (약 5~10초 소요)...</div>`;
   }
   try {
     const qs = forceRefresh ? '?refresh=1' : '';
@@ -6379,7 +6422,7 @@ async function loadBuyCandidates(silent = false, forceRefresh = false) {
     renderBuyCandidatesTab(data);
     renderOverviewBuyCandidatesCard(data);
     if (!silent && forceRefresh) {
-      showToast(`매수 후보 재스캔 완료 (${data.summary?.stage1PassedCount ?? 0}종목 1단계 통과)`);
+      showToast(`매수 후보 재스캔 완료 (선정 ${data.summary?.stage1PassedCount ?? 0}종목 · 무윗꼬리 ${data.summary?.noUpperShadowCount ?? 0}종목)`);
     }
   } catch (err) {
     if (!silent && wrap) {
@@ -6399,17 +6442,22 @@ function getFilteredBuyCandidates(data = state.buyCandidatesData) {
   const minVal = Number(state.buyMinValEok) || 0;
   const themeFilter = state.buyThemeFilter || 'ALL';
   const query = (state.buyQuery || '').trim().toLowerCase();
+  const vol60Only = Boolean(state.buyVol60Only);
   const sweetSpotOnly = Boolean(state.buySweetSpotOnly);
   const hideOverheat = Boolean(state.buyHideOverheat);
   const includeNear = Boolean(state.buyIncludeNear);
 
   const filtered = list.filter((item) => {
     if (!includeNear && !item.passedStage1) return false;
+    if (vol60Only && !item.vol60m?.pass150) return false;
     if (minRatio > 0 && (item.tradingValue?.projectedRatioPct ?? 0) < minRatio) return false;
     if (minVal > 0 && (item.tradingValue?.projectedEok ?? 0) < minVal) return false;
     if (sweetSpotOnly && ((item.changeRate ?? 0) < 2 || (item.changeRate ?? 0) > 15)) return false;
     if (hideOverheat && item.rsi?.value !== null && item.rsi.value >= 75) return false;
 
+    if (preset === 'vol60_no_shadow') {
+      if (!item.vol60m?.pass150 || !item.trend?.isNoUpperShadow) return false;
+    }
     if (preset === 'score80' && item.score < 80) return false;
     if (preset === 'cloud') {
       const okCloud = ['BREAKOUT', 'ALIGNED_ABOVE', 'ABOVE_CLOUD', 'NEAR_BREAKOUT'].includes(item.ichimoku?.statusCode);
@@ -6443,6 +6491,9 @@ function getFilteredBuyCandidates(data = state.buyCandidatesData) {
 
   const sortBy = state.buySortBy || 'score';
   filtered.sort((a, b) => {
+    if (sortBy === 'vol60') {
+      return (b.vol60m?.effectiveRatioPct ?? 0) - (a.vol60m?.effectiveRatioPct ?? 0);
+    }
     if (sortBy === 'ratio') {
       return (b.tradingValue?.projectedRatioPct ?? 0) - (a.tradingValue?.projectedRatioPct ?? 0);
     }
@@ -6459,7 +6510,7 @@ function getFilteredBuyCandidates(data = state.buyCandidatesData) {
       return b.score - a.score;
     }
     if (b.score !== a.score) return b.score - a.score;
-    return (b.tradingValue?.projectedRatioPct ?? 0) - (a.tradingValue?.projectedRatioPct ?? 0);
+    return (b.vol60m?.effectiveRatioPct ?? 0) - (a.vol60m?.effectiveRatioPct ?? 0);
   });
 
   return filtered;
@@ -6470,6 +6521,7 @@ function syncBuyFilterInputs() {
   if ($('#buyMinValSelect')) $('#buyMinValSelect').value = String(state.buyMinValEok);
   if ($('#buyThemeSelect')) $('#buyThemeSelect').value = state.buyThemeFilter;
   if ($('#buySortSelect')) $('#buySortSelect').value = state.buySortBy;
+  if ($('#buyVol60Toggle')) $('#buyVol60Toggle').checked = Boolean(state.buyVol60Only);
   if ($('#buySweetSpotToggle')) $('#buySweetSpotToggle').checked = Boolean(state.buySweetSpotOnly);
   if ($('#buyHideOverheatToggle')) $('#buyHideOverheatToggle').checked = Boolean(state.buyHideOverheat);
   if ($('#buyIncludeNearToggle')) $('#buyIncludeNearToggle').checked = Boolean(state.buyIncludeNear);
@@ -6484,13 +6536,23 @@ function applyBuyPreset(preset) {
   if (preset === 'recommended') {
     state.buyRatioMin = 150;
     state.buyMinValEok = 100;
+    state.buyVol60Only = true;
     state.buySweetSpotOnly = true;
     state.buyHideOverheat = false;
     state.buyIncludeNear = false;
     state.buySortBy = 'score';
+  } else if (preset === 'vol60_no_shadow') {
+    state.buyRatioMin = 150;
+    state.buyMinValEok = 100;
+    state.buyVol60Only = true;
+    state.buySweetSpotOnly = false;
+    state.buyHideOverheat = false;
+    state.buyIncludeNear = true;
+    state.buySortBy = 'vol60';
   } else if (preset === 'score80') {
     state.buyRatioMin = 150;
     state.buyMinValEok = 100;
+    state.buyVol60Only = true;
     state.buySweetSpotOnly = false;
     state.buyHideOverheat = false;
     state.buyIncludeNear = true;
@@ -6498,6 +6560,7 @@ function applyBuyPreset(preset) {
   } else if (preset === 'cloud') {
     state.buyRatioMin = 150;
     state.buyMinValEok = 50;
+    state.buyVol60Only = false;
     state.buySweetSpotOnly = false;
     state.buyHideOverheat = false;
     state.buyIncludeNear = true;
@@ -6505,6 +6568,7 @@ function applyBuyPreset(preset) {
   } else if (preset === 'catalyst') {
     state.buyRatioMin = 200;
     state.buyMinValEok = 50;
+    state.buyVol60Only = false;
     state.buySweetSpotOnly = false;
     state.buyHideOverheat = false;
     state.buyIncludeNear = true;
@@ -6512,6 +6576,7 @@ function applyBuyPreset(preset) {
   } else if (preset === 'no_overheat') {
     state.buyRatioMin = 150;
     state.buyMinValEok = 100;
+    state.buyVol60Only = true;
     state.buySweetSpotOnly = false;
     state.buyHideOverheat = true;
     state.buyIncludeNear = false;
@@ -6519,6 +6584,7 @@ function applyBuyPreset(preset) {
   } else if (preset === 'all_relaxed') {
     state.buyRatioMin = 0;
     state.buyMinValEok = 0;
+    state.buyVol60Only = false;
     state.buySweetSpotOnly = false;
     state.buyHideOverheat = false;
     state.buyIncludeNear = true;
@@ -6533,9 +6599,11 @@ function renderBuyCandidatesTab(data) {
   const s = data.summary || {};
   const adj = data.intradayAdjustment || {};
 
-  // Sidebar badge
+  // Sidebar badge & Section Nav badges
   const navBadge = $('#navBuyCandidatesCount');
   if (navBadge) navBadge.textContent = `${s.stage1PassedCount ?? 0}종목`;
+  if ($('#buySecScreenerCount')) $('#buySecScreenerCount').textContent = `${s.stage1PassedCount ?? 0}종목`;
+  if ($('#buySecShadowCount')) $('#buySecShadowCount').textContent = `${s.noUpperShadowCount ?? 0}종목`;
 
   // Header & Mode pill
   const modePill = $('#buyModePill');
@@ -6545,7 +6613,7 @@ function renderBuyCandidatesTab(data) {
   }
   const tsEl = $('#buyCandidatesTimestamp');
   if (tsEl) {
-    tsEl.textContent = `기준 시각: ${data.generatedAtKst || '-'} · 탐색 풀 ${s.universeCount ?? 0}종목 중 ${s.evaluatedCount ?? 0}종목 정밀 분석 (${((data.elapsedMs || 0) / 1000).toFixed(1)}초 소요${data.fromCache ? ' · 캐시' : ''})`;
+    tsEl.textContent = `기준 시각: ${data.generatedAtKst || '-'} · RSI(9) · MACD(6·13·4) · 60분봉 20봉 평균 150%↑ 기준 · ${s.evaluatedCount ?? 0}종목 정밀 분석 (${((data.elapsedMs || 0) / 1000).toFixed(1)}초${data.fromCache ? ' · 캐시' : ''})`;
   }
 
   // Mode banner
@@ -6554,11 +6622,12 @@ function renderBuyCandidatesTab(data) {
     banner.className = `buy-mode-banner ${adj.mode === 'INTRADAY_LIVE' ? 'intraday' : 'eod'}`;
     banner.innerHTML = `
       <div>
-        <strong>${adj.mode === 'INTRADAY_LIVE' ? '📈 장중 실시간 수급 스캔 모드' : '🌙 장 마감 종가 확정 · 내일의 매수 관심 종목 모드'}</strong>
-        <span class="muted"> — ${esc(adj.note || '')}</span>
+        <strong>${adj.mode === 'INTRADAY_LIVE' ? '📈 장중 실시간 수급·60분봉 스캔 모드' : '🌙 장 마감 종가 확정 · 내일의 매수 관심 종목 모드'}</strong>
+        <span class="muted"> — ${esc(adj.note || '')} (RSI 9 · MACD 6·13·4 · 60분봉 20봉 평균 150%↑ 적용)</span>
       </div>
-      <div class="mono small">
-        ${data.dartEnabled ? '<span class="pill pill-fact">OpenDART 연동됨</span>' : '<span class="pill">KRX KIND · 네이버/다음 공시 연동</span>'}
+      <div class="mono small" style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="pill pill-analysis">RSI 9 · MACD 6·13·4</span>
+        ${data.dartEnabled ? '<span class="pill pill-fact">OpenDART 연동됨</span>' : '<span class="pill">KRX KIND · 네이버/다음 공시</span>'}
       </div>
     `;
   }
@@ -6568,19 +6637,19 @@ function renderBuyCandidatesTab(data) {
   if (kpiEl) {
     kpiEl.innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">1단계 필수 통과 종목</div>
+        <div class="kpi-label">전체 기준 선정 종목 (기존+60분봉+지표)</div>
         <div class="kpi-val up">${s.stage1PassedCount ?? 0}<span class="small muted"> 종목</span></div>
-        <div class="kpi-sub">추격방지(+2~+15%) 구간: <strong>${s.sweetSpotCount ?? 0}종목</strong> (적정 5~20)</div>
+        <div class="kpi-sub">추격방지(+2~+15%): <strong>${s.sweetSpotCount ?? 0}종목</strong> · 기존기준: ${s.legacyStage1PassedCount ?? 0}종목</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">종합 점수 80점↑ 최우선</div>
-        <div class="kpi-val" style="color:#34d399;">${s.highScore80Count ?? 0}<span class="small muted"> 종목</span></div>
-        <div class="kpi-sub">수급·3대 지표·주도 테마·재료 고점수 합치</div>
+        <div class="kpi-label">60분봉 거래량 150%↑ 돌파</div>
+        <div class="kpi-val" style="color:#38bdf8;">${s.vol60mPassedCount ?? 0}<span class="small muted"> 종목</span></div>
+        <div class="kpi-sub">80점↑ 최우선 후보: <strong style="color:#34d399;">${s.highScore80Count ?? 0}종목</strong></div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">오늘의 주도 테마 TOP 10</div>
-        <div class="kpi-val">${Math.min(10, (data.topThemes || []).length)}<span class="small muted"> 테마</span></div>
-        <div class="kpi-sub">${data.topThemes?.[0] ? `1위 #${esc(data.topThemes[0].name)} (${fmtPct(data.topThemes[0].changeRate)})` : '집계 중'}</div>
+      <div class="kpi-card" id="buyShadowKpiCard" style="cursor:pointer;" title="클릭하여 오늘 거래량 상위 무윗꼬리 정리 섹션으로 바로 이동합니다">
+        <div class="kpi-label">거래량 상위 · 무윗꼬리 종목 🕯️</div>
+        <div class="kpi-val" style="color:#34d399;">${s.noUpperShadowCount ?? 0}<span class="small muted"> 종목</span></div>
+        <div class="kpi-sub">완전 무윗꼬리(종가=고가): <strong>${s.perfectNoUpperShadowCount ?? 0}종목</strong> · 바로보기 ▾</div>
       </div>
       <div class="kpi-card" id="buyExcludedKpiCard" style="cursor:pointer;" title="클릭하여 악재 공시로 자동 제외된 종목을 확인하세요">
         <div class="kpi-label">악재 공시 자동 제외 🚫</div>
@@ -6588,6 +6657,9 @@ function renderBuyCandidatesTab(data) {
         <div class="kpi-sub">${(s.excludedBadCount ?? 0) > 0 ? '클릭하여 제외 사유 보기 ▾' : '최근 30일 치명적 악재 감지 없음'}</div>
       </div>
     `;
+    $('#buyShadowKpiCard')?.addEventListener('click', () => {
+      $('#buyNoUpperShadowSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     $('#buyExcludedKpiCard')?.addEventListener('click', () => {
       if ((data.excludedStocks || []).length === 0) {
         showToast('최근 30일 내 치명적 악재 공시로 제외된 종목이 없습니다.');
@@ -6645,6 +6717,7 @@ function renderBuyCandidatesTab(data) {
 
   syncBuyFilterInputs();
   renderBuyCandidatesListOnly();
+  renderBuyNoUpperShadowSection(data);
 }
 
 function renderBuyCandidatesListOnly() {
@@ -6666,8 +6739,8 @@ function renderBuyCandidatesListOnly() {
   if (!items.length) {
     wrap.innerHTML = `
       <div style="text-align:center; padding:34px 16px;">
-        <div style="font-size:15px; font-weight:700; margin-bottom:6px;">현재 필터 조건에 정확히 일치하는 종목이 없습니다.</div>
-        <div class="muted small" style="margin-bottom:14px;">장 초반이거나 약세장일 때는 <strong>추격 매수 방지(+2%~+15%)</strong> 또는 <strong>거래대금 150%↑</strong> 조건을 잠시 완화해 근접 후보를 확인해 보세요.</div>
+        <div style="font-size:15px; font-weight:700; margin-bottom:6px;">현재 필터 조건(기존 기준 + 60분봉 150%↑ + RSI 9 · MACD 6·13·4)에 모두 일치하는 종목이 없습니다.</div>
+        <div class="muted small" style="margin-bottom:14px;">장 초반이거나 약세장일 때는 <strong>추격 매수 방지(+2%~+15%)</strong> 또는 <strong>근접 후보 포함</strong>을 켜서 조건에 근접한 종목을 확인해 보세요.</div>
         <button id="buyRelaxEmptyBtn" class="btn btn-primary btn-sm">🔓 조건 완화하여 전체 후보 보기</button>
       </div>
     `;
@@ -6685,11 +6758,11 @@ function renderBuyCandidatesListOnly() {
             <tr>
               <th>종목명 / 현재가 / 등락률</th>
               <th>종합 점수</th>
-              <th>거래대금 신호</th>
-              <th>3대 지표 신호등 (일목 · RSI · MACD)</th>
+              <th>일봉 거래대금 · 60분봉(20봉 평균)</th>
+              <th>3대 지표 (일목 · RSI 9 · MACD 6·13·4)</th>
               <th>소속 이슈 · 테마</th>
               <th>최근 공시 · 뉴스</th>
-              <th>리스크 알림</th>
+              <th>리스크 · 캔들</th>
             </tr>
           </thead>
           <tbody>
@@ -6703,9 +6776,14 @@ function renderBuyCandidatesListOnly() {
 
 function renderBuyCandidateRowHtml(item) {
   const tv = item.tradingValue || {};
+  const v60 = item.vol60m || {};
   const ratioText = tv.isIntradayAdjusted
-    ? `20일 평균 대비 <strong>${tv.projectedRatioPct}%</strong> <span class="muted small">(예상 ${fmtNum(tv.projectedEok)}억 · 현재 ${fmtNum(tv.actualEok)}억)</span>`
-    : `20일 평균 대비 <strong>${tv.projectedRatioPct}%</strong> <span class="muted small">(당일 ${fmtNum(tv.actualEok)}억 · 평균 ${tv.avg20Eok ?? '-'}억)</span>`;
+    ? `일봉 20일 대비 <strong>${tv.projectedRatioPct}%</strong> <span class="muted small">(예상 ${fmtNum(tv.projectedEok)}억)</span>`
+    : `일봉 20일 대비 <strong>${tv.projectedRatioPct}%</strong> <span class="muted small">(당일 ${fmtNum(tv.actualEok)}억)</span>`;
+
+  const vol60Badge = v60.available
+    ? `<div style="margin-top:4px;"><span class="vol60-pill ${v60.pass150 ? 'pass' : 'fail'}" title="최신 60분봉 ${v60.latestRatioPct}% · 당일 최대 ${v60.todayMaxRatioPct}% (${esc(v60.todayMaxBarTime || '')}) · 20봉 평균 ${fmtVolumeShares(v60.avg20Vol)}">${v60.pass150 ? '⚡' : '•'} ${esc(v60.label)}</span></div>`
+    : `<div style="margin-top:4px;"><span class="vol60-pill muted">60분봉 집계 대기</span></div>`;
 
   const themeTagsHtml = (item.themes || []).length
     ? item.themes.map((t) => `
@@ -6724,9 +6802,15 @@ function renderBuyCandidateRowHtml(item) {
   }
   const matHtml = matParts.length ? matParts.join('') : `<span class="muted small">최근 특이 공시·뉴스 없음</span>`;
 
+  const shadowTag = item.trend?.isPerfectNoUpperShadow
+    ? `<span class="shadow-badge perfect">🕯️ 완전 무윗꼬리</span>`
+    : item.trend?.isNoUpperShadow
+      ? `<span class="shadow-badge near">🕯️ 무윗꼬리급(${item.trend.upperShadowPct}%)</span>`
+      : '';
+
   const riskHtml = (item.riskAlerts || []).length
-    ? item.riskAlerts.map((r) => `<span class="risk-badge ${r.level}">${esc(r.label)} ⚠️</span>`).join('')
-    : `<span class="risk-badge ok">이상 없음 ✅</span>`;
+    ? `${shadowTag}${item.riskAlerts.map((r) => `<span class="risk-badge ${r.level}">${esc(r.label)} ⚠️</span>`).join('')}`
+    : `${shadowTag}<span class="risk-badge ok">이상 없음 ✅</span>`;
 
   const b = item.scoreBreakdown || {};
   return `
@@ -6735,7 +6819,7 @@ function renderBuyCandidateRowHtml(item) {
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
           <strong>${esc(item.name)}</strong>
           <span class="mono muted small">${esc(item.code)}</span>
-          ${item.passedStage1 ? '<span class="pill pill-fact" style="font-size:10px; padding:1px 5px;">1단계통과</span>' : '<span class="pill" style="font-size:10px; padding:1px 5px;">근접</span>'}
+          ${item.passedStage1 ? '<span class="pill pill-fact" style="font-size:10px; padding:1px 5px;">기준선정</span>' : '<span class="pill" style="font-size:10px; padding:1px 5px;">근접</span>'}
         </div>
         <div class="mono" style="margin-top:3px;">
           <strong>${fmtNum(item.price)}원</strong>
@@ -6750,32 +6834,40 @@ function renderBuyCandidateRowHtml(item) {
       </td>
       <td>
         <div style="line-height:1.45;">${ratioText}</div>
+        ${vol60Badge}
       </td>
       <td>
         <div class="buy-signals-stack">
           <span class="sig-pill ${esc(item.ichimoku?.signal || 'gray')}">일목 ${esc(item.ichimoku?.label || '-')} ${signalEmoji(item.ichimoku?.signal)}</span>
-          <span class="sig-pill ${esc(item.rsi?.signal || 'gray')}">RSI ${esc(item.rsi?.label || '-')} ${signalEmoji(item.rsi?.signal)}</span>
-          <span class="sig-pill ${esc(item.macd?.signal || 'gray')}">MACD ${esc(item.macd?.label || '-')} ${signalEmoji(item.macd?.signal)}</span>
+          <span class="sig-pill ${esc(item.rsi?.signal || 'gray')}">RSI(9) ${esc(item.rsi?.label || '-')} ${signalEmoji(item.rsi?.signal)}</span>
+          <span class="sig-pill ${esc(item.macd?.signal || 'gray')}">MACD(6·13·4) ${esc(item.macd?.label || '-')} ${signalEmoji(item.macd?.signal)}</span>
         </div>
       </td>
-      <td style="min-width:140px;">${themeTagsHtml}</td>
+      <td style="min-width:135px;">${themeTagsHtml}</td>
       <td><div class="buy-material-cell">${matHtml}</div></td>
-      <td style="min-width:120px;">${riskHtml}</td>
+      <td style="min-width:125px;"><div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start;">${riskHtml}</div></td>
     </tr>
   `;
 }
 
 function renderBuyCandidateCardHtml(item) {
   const tv = item.tradingValue || {};
+  const v60 = item.vol60m || {};
   const themeTags = (item.themes || []).map((t) => `
     <button type="button" class="buy-theme-tag ${t.isLeader ? 'leader' : ''}" data-click-theme="${esc(t.themeNo)}">
       #${esc(t.themeName)} ${t.isLeader ? '👑대장' : `${t.stockRankInTheme}위`}
     </button>
   `).join('') || `<span class="muted small">개별 수급</span>`;
 
+  const shadowTag = item.trend?.isPerfectNoUpperShadow
+    ? `<span class="shadow-badge perfect">🕯️ 완전 무윗꼬리</span>`
+    : item.trend?.isNoUpperShadow
+      ? `<span class="shadow-badge near">🕯️ 무윗꼬리급(${item.trend.upperShadowPct}%)</span>`
+      : '';
+
   const riskHtml = (item.riskAlerts || []).length
-    ? item.riskAlerts.map((r) => `<span class="risk-badge ${r.level}">${esc(r.label)} ⚠️</span>`).join('')
-    : `<span class="risk-badge ok">이상 없음 ✅</span>`;
+    ? `${shadowTag}${item.riskAlerts.map((r) => `<span class="risk-badge ${r.level}">${esc(r.label)} ⚠️</span>`).join('')}`
+    : `${shadowTag}<span class="risk-badge ok">이상 없음 ✅</span>`;
 
   return `
     <div class="buy-card" data-buy-open="${esc(item.code)}">
@@ -6784,7 +6876,7 @@ function renderBuyCandidateCardHtml(item) {
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <strong style="font-size:15px;">${esc(item.name)}</strong>
             <span class="mono muted small">${esc(item.code)}</span>
-            ${item.passedStage1 ? '<span class="pill pill-fact" style="font-size:10px;">1단계통과</span>' : '<span class="pill" style="font-size:10px;">근접</span>'}
+            ${item.passedStage1 ? '<span class="pill pill-fact" style="font-size:10px;">기준선정</span>' : '<span class="pill" style="font-size:10px;">근접</span>'}
           </div>
           <div class="mono" style="margin-top:3px; font-size:14px;">
             <strong>${fmtNum(item.price)}원</strong>
@@ -6797,15 +6889,16 @@ function renderBuyCandidateCardHtml(item) {
         </div>
       </div>
 
-      <div class="small" style="padding:7px 9px; background:var(--bg-card); border-radius:8px;">
-        💰 <strong>거래대금:</strong> 20일 평균 대비 <strong class="up">${tv.projectedRatioPct}%</strong>
-        (${tv.isIntradayAdjusted ? `예상 ${fmtNum(tv.projectedEok)}억 / 현재 ${fmtNum(tv.actualEok)}억` : `당일 ${fmtNum(tv.actualEok)}억`})
+      <div class="small" style="padding:7px 9px; background:var(--bg-card); border-radius:8px; display:flex; flex-direction:column; gap:4px;">
+        <div>💰 <strong>일봉 거래대금:</strong> 20일 평균 대비 <strong class="up">${tv.projectedRatioPct}%</strong>
+        (${tv.isIntradayAdjusted ? `예상 ${fmtNum(tv.projectedEok)}억 / 현재 ${fmtNum(tv.actualEok)}억` : `당일 ${fmtNum(tv.actualEok)}억`})</div>
+        <div>${v60.available ? `<span class="vol60-pill ${v60.pass150 ? 'pass' : 'fail'}">${v60.pass150 ? '⚡' : '•'} ${esc(v60.label)} (20봉 평균 대비)</span>` : '<span class="muted">60분봉 집계 대기</span>'}</div>
       </div>
 
       <div style="display:flex; flex-wrap:wrap; gap:5px;">
         <span class="sig-pill ${esc(item.ichimoku?.signal || 'gray')}">일목 ${esc(item.ichimoku?.label || '-')} ${signalEmoji(item.ichimoku?.signal)}</span>
-        <span class="sig-pill ${esc(item.rsi?.signal || 'gray')}">RSI ${esc(item.rsi?.label || '-')} ${signalEmoji(item.rsi?.signal)}</span>
-        <span class="sig-pill ${esc(item.macd?.signal || 'gray')}">MACD ${esc(item.macd?.label || '-')} ${signalEmoji(item.macd?.signal)}</span>
+        <span class="sig-pill ${esc(item.rsi?.signal || 'gray')}">RSI(9) ${esc(item.rsi?.label || '-')} ${signalEmoji(item.rsi?.signal)}</span>
+        <span class="sig-pill ${esc(item.macd?.signal || 'gray')}">MACD(6·13·4) ${esc(item.macd?.label || '-')} ${signalEmoji(item.macd?.signal)}</span>
       </div>
 
       <div>${themeTags}</div>
@@ -6815,9 +6908,167 @@ function renderBuyCandidateCardHtml(item) {
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; border-top:1px solid var(--border); padding-top:8px;">
-        <div>${riskHtml}</div>
-        <span class="small" style="color:var(--accent); font-weight:600;">차트·상세 보기 →</span>
+        <div style="display:flex; flex-wrap:wrap; gap:4px;">${riskHtml}</div>
+        <span class="small" style="color:var(--accent); font-weight:600;">60분봉·일봉 차트 →</span>
       </div>
+    </div>
+  `;
+}
+
+// ---------- 오늘 거래량 상위 중 윗꼬리 없는(무윗꼬리) 종목 분리 정리 섹션 ----------
+function renderBuyNoUpperShadowSection(data = state.buyCandidatesData) {
+  const wrap = $('#buyNoUpperShadowWrap');
+  const summaryEl = $('#buyShadowSummaryStrip');
+  const countPill = $('#buyShadowCountPill');
+  if (!wrap || !data) return;
+
+  const vs = data.volumeShadowSummary || {};
+  const allItems = data.noUpperShadowVolumeStocks || [];
+
+  if (countPill) {
+    countPill.textContent = `무윗꼬리 ${allItems.length}종목 (완전 ${vs.perfectNoUpperShadowCount ?? 0})`;
+  }
+
+  if (summaryEl) {
+    summaryEl.innerHTML = `
+      <div class="shadow-stat-box">
+        <span class="shadow-stat-label">거래량 상위 스캔</span>
+        <strong class="mono">${vs.scannedVolumeTopCount ?? 0}종목</strong>
+      </div>
+      <div class="shadow-stat-box accent-perfect">
+        <span class="shadow-stat-label">🔥 완전 무윗꼬리 (종가=고가)</span>
+        <strong class="mono">${vs.perfectNoUpperShadowCount ?? 0}종목</strong>
+      </div>
+      <div class="shadow-stat-box accent-near">
+        <span class="shadow-stat-label">🕯️ 무윗꼬리급 (윗꼬리 10%↓)</span>
+        <strong class="mono">${vs.nearZeroUpperShadowCount ?? 0}종목</strong>
+      </div>
+      <div class="shadow-stat-box muted-box">
+        <span class="shadow-stat-label">윗꼬리 발생 (분리 제외)</span>
+        <strong class="mono">${vs.withUpperShadowCount ?? 0}종목</strong>
+      </div>
+      <div class="shadow-stat-box muted-box">
+        <span class="shadow-stat-label">음봉 · 보합/하락 (분리 제외)</span>
+        <strong class="mono">${vs.bearishOrFlatCount ?? 0}종목</strong>
+      </div>
+    `;
+  }
+
+  // Filter & Sort
+  const fMode = state.buyShadowFilter || 'ALL';
+  const sMode = state.buyShadowSort || 'volume';
+  $$('[data-shadow-filter]').forEach((b) => b.classList.toggle('active', b.dataset.shadowFilter === fMode));
+  if ($('#buyShadowSortSelect')) $('#buyShadowSortSelect').value = sMode;
+
+  let filtered = allItems.filter((item) => {
+    if (fMode === 'PERFECT') return Boolean(item.trend?.isPerfectNoUpperShadow);
+    if (fMode === 'NO_LIMIT') return !item.isUpperLimit && (item.changeRate ?? 0) < 28.5;
+    if (fMode === 'VOL60') return Boolean(item.vol60m?.pass150);
+    if (fMode === 'STAGE1') return Boolean(item.passedStage1);
+    return true;
+  });
+
+  filtered = [...filtered].sort((a, b) => {
+    if (sMode === 'value') return (b.tradingValueEok ?? 0) - (a.tradingValueEok ?? 0);
+    if (sMode === 'rate') return (b.changeRate ?? -999) - (a.changeRate ?? -999);
+    if (sMode === 'shadow') {
+      const diff = (a.trend?.upperShadowPct ?? 999) - (b.trend?.upperShadowPct ?? 999);
+      if (Math.abs(diff) > 0.01) return diff;
+      return (b.volume ?? 0) - (a.volume ?? 0);
+    }
+    if (sMode === 'vol60') return (b.vol60m?.effectiveRatioPct ?? 0) - (a.vol60m?.effectiveRatioPct ?? 0);
+    return (b.volume ?? 0) - (a.volume ?? 0);
+  });
+
+  if (!filtered.length) {
+    wrap.innerHTML = `
+      <div style="text-align:center; padding:26px 14px;">
+        <div style="font-weight:700; margin-bottom:4px;">선택한 조건에 해당하는 무윗꼬리 거래량 상위 종목이 없습니다.</div>
+        <div class="muted small">장중 변동성이 커서 윗꼬리가 형성된 종목이 많거나 필터가 엄격할 수 있습니다. <strong>전체 무윗꼬리(10%↓)</strong>로 전환해 보세요.</div>
+      </div>
+    `;
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="buy-table-wrap">
+      <table class="buy-table">
+        <thead>
+          <tr>
+            <th>거래량 순위</th>
+            <th>종목명 / 현재가 / 등락률</th>
+            <th>오늘 거래량 · 거래대금</th>
+            <th>당일 캔들 · 윗꼬리 분석</th>
+            <th>60분봉 거래량 (20봉 평균)</th>
+            <th>RSI(9) · MACD(6·13·4) · 일목</th>
+            <th>발굴기준 · 테마</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map((item) => {
+            const t = item.trend || {};
+            const v60 = item.vol60m || {};
+            const tv = item.tradingValue || {};
+            const shadowBadge = t.isPerfectNoUpperShadow
+              ? `<span class="shadow-badge perfect">🔥 완전 무윗꼬리 (종가=고가)</span>`
+              : `<span class="shadow-badge near">🕯️ 무윗꼬리급 (윗꼬리 ${t.upperShadowPct ?? 0}%)</span>`;
+            const themeText = (item.themes || []).slice(0, 1).map((th) => `#${esc(th.themeName)}`).join('') || '개별 수급';
+
+            return `
+              <tr class="buy-row" data-buy-open="${esc(item.code)}">
+                <td class="mono" style="text-align:center; font-weight:700; width:74px;">
+                  <span class="vol-rank-pill">${item.volumeRank}위</span>
+                </td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                    <strong>${esc(item.name)}</strong>
+                    <span class="mono muted small">${esc(item.code)}</span>
+                    <span class="muted small">${esc(item.market || '')}</span>
+                    ${item.isUpperLimit ? '<span class="pill pill-up" style="font-size:10px; padding:1px 5px;">상한가</span>' : ''}
+                  </div>
+                  <div class="mono" style="margin-top:3px;">
+                    <strong>${fmtNum(item.price)}원</strong>
+                    <span class="${dirClass(item.changeRate)}" style="font-weight:700; margin-left:4px;">${fmtPct(item.changeRate)}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="mono"><strong>${fmtVolumeShares(item.volume)}</strong></div>
+                  <div class="small muted mono">대금 ${fmtNum(item.tradingValueEok)}억 · 20일 대비 ${tv.volumeRatio20dPct ?? tv.projectedRatioPct ?? '-'}%</div>
+                </td>
+                <td style="min-width:195px;">
+                  <div>${shadowBadge}</div>
+                  ${renderMiniCandleBar(t)}
+                  <div class="mono muted" style="font-size:10.5px;">
+                    시 ${fmtNum(t.open)} · 고 ${fmtNum(t.high)} · 종 ${fmtNum(t.close)} (고가대비 -${t.highToCloseDropPct ?? 0}%)
+                  </div>
+                </td>
+                <td>
+                  ${v60.available
+                    ? `<span class="vol60-pill ${v60.pass150 ? 'pass' : 'fail'}">${v60.pass150 ? '⚡' : '•'} ${esc(v60.label)}</span>`
+                    : `<span class="muted small">60분봉 집계 없음</span>`}
+                </td>
+                <td>
+                  <div class="buy-signals-stack">
+                    <span class="sig-pill ${esc(item.rsi?.signal || 'gray')}">RSI(9) ${esc(item.rsi?.label || '-')} ${signalEmoji(item.rsi?.signal)}</span>
+                    <span class="sig-pill ${esc(item.macd?.signal || 'gray')}">MACD(6·13·4) ${esc(item.macd?.label || '-')} ${signalEmoji(item.macd?.signal)}</span>
+                    <span class="sig-pill ${esc(item.ichimoku?.signal || 'gray')}">일목 ${esc(item.ichimoku?.label || '-')} ${signalEmoji(item.ichimoku?.signal)}</span>
+                  </div>
+                </td>
+                <td style="min-width:120px;">
+                  <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start;">
+                    ${item.passedStage1
+                      ? `<span class="pill pill-fact" style="font-size:10.5px;">💎 매수후보 일치 (${item.score}점)</span>`
+                      : item.score !== null
+                        ? `<span class="pill" style="font-size:10.5px;">근접 (${item.score}점)</span>`
+                        : `<span class="pill" style="font-size:10.5px;">거래량 특화</span>`}
+                    <span class="small muted">${themeText}</span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
     </div>
   `;
 }
@@ -6831,16 +7082,16 @@ function renderOverviewBuyCandidatesCard(data) {
   const s = data.summary || {};
   const adj = data.intradayAdjustment || {};
   if (pill) {
-    pill.textContent = `${adj.mode === 'INTRADAY_LIVE' ? '장중 실시간' : '익일 후보'} · 1단계 ${s.stage1PassedCount ?? 0}종목`;
+    pill.textContent = `${adj.mode === 'INTRADAY_LIVE' ? '장중 실시간' : '익일 후보'} · 선정 ${s.stage1PassedCount ?? 0}종목`;
   }
   if (meta) {
-    meta.textContent = `${adj.modeLabel || ''} · 80점↑ 최우선 ${s.highScore80Count ?? 0}종목 · 악재 공시 ${s.excludedBadCount ?? 0}종목 자동 제외`;
+    meta.textContent = `RSI(9) · MACD(6·13·4) · 60분봉 150%↑ ${s.vol60mPassedCount ?? 0}종목 · 거래량 상위 무윗꼬리 ${s.noUpperShadowCount ?? 0}종목 · 악재 ${s.excludedBadCount ?? 0}종목 제외`;
   }
 
   const topPicks = (data.candidates || []).filter((c) => c.passedStage1).slice(0, 3);
   const picks = topPicks.length ? topPicks : (data.candidates || []).slice(0, 3);
   if (!picks.length) {
-    body.innerHTML = `<div class="muted small">현재 조건을 충족하는 매수 후보가 없습니다. 상단 버튼을 눌러 필터를 조정해 보세요.</div>`;
+    body.innerHTML = `<div class="muted small">현재 조건을 충족하는 매수 후보가 없습니다. 상단 버튼을 눌러 필터와 무윗꼬리 섹션을 확인해 보세요.</div>`;
     return;
   }
 
@@ -6857,11 +7108,12 @@ function renderOverviewBuyCandidatesCard(data) {
           </div>
           <div class="mono small" style="margin:4px 0;">
             ${fmtNum(item.price)}원 <span class="${dirClass(item.changeRate)}" style="font-weight:700;">${fmtPct(item.changeRate)}</span>
-            · <span class="muted">거래대금 ${item.tradingValue?.projectedRatioPct ?? 0}%</span>
+            · <span class="muted">일봉 ${item.tradingValue?.projectedRatioPct ?? 0}%</span>
+            ${item.vol60m?.available ? `· <span class="${item.vol60m.pass150 ? 'up' : 'muted'}">60분 ${item.vol60m.effectiveRatioPct}%</span>` : ''}
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
             <span class="sig-pill ${esc(item.ichimoku?.signal || 'gray')}" style="font-size:10.5px;">일목 ${signalEmoji(item.ichimoku?.signal)}</span>
-            <span class="sig-pill ${esc(item.rsi?.signal || 'gray')}" style="font-size:10.5px;">RSI ${item.rsi?.value ?? '-'} ${signalEmoji(item.rsi?.signal)}</span>
+            <span class="sig-pill ${esc(item.rsi?.signal || 'gray')}" style="font-size:10.5px;">RSI9 ${item.rsi?.value ?? '-'} ${signalEmoji(item.rsi?.signal)}</span>
             <span class="sig-pill ${esc(item.macd?.signal || 'gray')}" style="font-size:10.5px;">MACD ${signalEmoji(item.macd?.signal)}</span>
           </div>
         </div>
@@ -6870,7 +7122,7 @@ function renderOverviewBuyCandidatesCard(data) {
   `;
 }
 
-// ---------- 상세 팝업 모달 (차트 + 3줄 요약 + 7일 뉴스·공시 + 같은 테마 비교표) ----------
+// ---------- 상세 팝업 모달 (일봉·60분봉·주봉 차트 + 3줄 요약 + 7일 뉴스·공시 + 같은 테마 비교표) ----------
 function closeBuyCandidateModal() {
   state.buyModalCode = null;
   $('#buyCandidateModal')?.classList.add('hidden');
@@ -6888,13 +7140,16 @@ async function openBuyCandidateModal(code, tf = 'day') {
 
   $$('[data-buy-modal-tf]').forEach((b) => b.classList.toggle('active', b.dataset.buyModalTf === tf));
 
-  // 캐시된 후보로 헤더 즉시 표시
-  const cachedItem = state.buyCandidatesData?.candidates?.find((c) => c.code === code) || null;
-  if (cachedItem) {
+  // 캐시된 후보(발굴 후보 또는 무윗꼬리 목록)로 헤더 즉시 표시
+  const cachedItem =
+    state.buyCandidatesData?.candidates?.find((c) => c.code === code) ||
+    state.buyCandidatesData?.noUpperShadowVolumeStocks?.find((c) => c.code === code) ||
+    null;
+  if (cachedItem && cachedItem.scoreBreakdown) {
     renderBuyModalMeta(cachedItem);
   } else {
-    $('#buyModalTitle').textContent = `불러오는 중... (${code})`;
-    $('#buyModalSummaryBox').innerHTML = `<div class="muted small">종목 데이터를 불러오는 중입니다...</div>`;
+    $('#buyModalTitle').textContent = cachedItem ? `${cachedItem.name} (상세 분석 중...)` : `불러오는 중... (${code})`;
+    $('#buyModalSummaryBox').innerHTML = `<div class="muted small">종목의 RSI(9)·MACD(6·13·4)·60분봉 거래량·공시·뉴스 데이터를 불러오는 중입니다...</div>`;
   }
 
   try {
@@ -6903,7 +7158,7 @@ async function openBuyCandidateModal(code, tf = 'day') {
     const item = detail.candidate || cachedItem;
     if (item) renderBuyModalMeta(item);
 
-    // 일목균형표(구름대)·거래량·RSI·MACD 통합 차트 렌더링
+    // 일목균형표(구름대)·거래량(20봉 이평)·RSI(9)·MACD(6·13·4) 통합 차트 렌더링
     requestAnimationFrame(() => {
       renderInteractiveStockChart({
         canvas: $('#buyModalChartCanvas'),
@@ -6912,7 +7167,7 @@ async function openBuyCandidateModal(code, tf = 'day') {
         candles: detail.candles || [],
         configs: BUY_MODAL_CHART_CONFIGS,
         levels: detail.levels,
-        visibleCount: tf === 'week' ? 80 : 95,
+        visibleCount: tf === 'min60' ? 68 : (tf === 'week' ? 80 : 95),
         bgColor: state.chartBgColor || '#111827'
       });
     });
@@ -6926,12 +7181,23 @@ function renderBuyModalMeta(item) {
   $('#buyModalCode').textContent = `${item.code} · ${item.market || 'KRX'}`;
   const scorePill = $('#buyModalScorePill');
   scorePill.className = `pill ${item.score >= 80 ? 'pill-fact' : item.score >= 65 ? 'pill-analysis' : 'pill-forecast'}`;
-  scorePill.textContent = `종합 ${item.score}점 (${item.grade})`;
+  scorePill.textContent = item.score !== null && item.score !== undefined
+    ? `종합 ${item.score}점 (${item.grade || '-'})`
+    : '상세 분석';
+
+  const v60 = item.vol60m || {};
+  const shadowChip = item.trend?.isPerfectNoUpperShadow
+    ? `<span class="shadow-badge perfect">🔥 완전 무윗꼬리</span>`
+    : item.trend?.isNoUpperShadow
+      ? `<span class="shadow-badge near">🕯️ 무윗꼬리급(${item.trend.upperShadowPct}%)</span>`
+      : '';
 
   $('#buyModalPriceRow').innerHTML = `
     <strong class="mono" style="font-size:17px;">${fmtNum(item.price)}원</strong>
     <span class="mono ${dirClass(item.changeRate)}" style="font-weight:700;">${fmtPct(item.changeRate)}</span>
-    <span class="muted small">거래대금 20일 평균 대비 <strong>${item.tradingValue?.projectedRatioPct ?? 0}%</strong> (${fmtNum(item.tradingValue?.projectedEok ?? 0)}억 원)</span>
+    <span class="muted small">일봉 거래대금 20일 대비 <strong>${item.tradingValue?.projectedRatioPct ?? 0}%</strong> (${fmtNum(item.tradingValue?.projectedEok ?? 0)}억)</span>
+    ${v60.available ? `<span class="vol60-pill ${v60.pass150 ? 'pass' : 'fail'}">${v60.pass150 ? '⚡' : '•'} ${esc(v60.label)}</span>` : ''}
+    ${shadowChip}
     ${(item.riskAlerts || []).length
       ? item.riskAlerts.map((r) => `<span class="risk-badge ${r.level}">${esc(r.label)} ⚠️</span>`).join('')
       : '<span class="risk-badge ok">리스크 이상 없음 ✅</span>'}
@@ -6942,7 +7208,7 @@ function renderBuyModalMeta(item) {
 
   // 3줄 선정 사유 요약
   $('#buyModalSummaryBox').innerHTML = `
-    <h4>✨ 선정 사유 3줄 요약</h4>
+    <h4>✨ 선정 사유 3줄 요약 (RSI 9 · MACD 6·13·4 · 60분봉 기준)</h4>
     <ol>
       ${(item.summaryLines || []).map((line) => `<li>${esc(line)}</li>`).join('')}
     </ol>
@@ -6952,11 +7218,11 @@ function renderBuyModalMeta(item) {
   const b = item.scoreBreakdown || {};
   $('#buyModalScoreGrid').innerHTML = `
     <div class="buy-score-card">
-      <div class="buy-score-card-head"><span>① 거래대금 강도</span><span class="buy-score-card-val">${b.tradingValue?.score ?? 0} / 25</span></div>
+      <div class="buy-score-card-head"><span>① 거래대금 · 60분봉 수급</span><span class="buy-score-card-val">${b.tradingValue?.score ?? 0} / 25</span></div>
       <div class="small muted">${esc(b.tradingValue?.reason || '-')}</div>
     </div>
     <div class="buy-score-card">
-      <div class="buy-score-card-head"><span>② 3대 기술적 지표</span><span class="buy-score-card-val">${b.technicals?.score ?? 0} / 35</span></div>
+      <div class="buy-score-card-head"><span>② 3대 지표 (일목·RSI9·MACD)</span><span class="buy-score-card-val">${b.technicals?.score ?? 0} / 35</span></div>
       <div class="small muted">${esc(b.technicals?.reason || '-')}</div>
     </div>
     <div class="buy-score-card">
@@ -7036,6 +7302,16 @@ function bindBuyCandidateEvents() {
   $('#buyRefreshBtn')?.addEventListener('click', () => loadBuyCandidates(false, true));
   $('#buyExcludedCloseBtn')?.addEventListener('click', () => $('#buyExcludedPanel')?.classList.add('hidden'));
 
+  // Quick Section Jump Tabs
+  $('#buyJumpScreenerBtn')?.addEventListener('click', () => {
+    $$('[data-buy-sec]').forEach((b) => b.classList.toggle('active', b.dataset.buySec === 'screener'));
+    $('#buyScreenerAnchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#buyJumpShadowBtn')?.addEventListener('click', () => {
+    $$('[data-buy-sec]').forEach((b) => b.classList.toggle('active', b.dataset.buySec === 'shadow'));
+    $('#buyNoUpperShadowSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   $('#buyPresetGroup')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-buy-preset]');
     if (!btn) return;
@@ -7064,6 +7340,12 @@ function bindBuyCandidateEvents() {
   });
   $('#buySearchInput')?.addEventListener('input', (e) => {
     state.buyQuery = e.target.value || '';
+    renderBuyCandidatesListOnly();
+  });
+  $('#buyVol60Toggle')?.addEventListener('change', (e) => {
+    state.buyVol60Only = e.target.checked;
+    state.buyPreset = 'custom';
+    syncBuyFilterInputs();
     renderBuyCandidatesListOnly();
   });
   $('#buySweetSpotToggle')?.addEventListener('change', (e) => {
@@ -7099,7 +7381,6 @@ function bindBuyCandidateEvents() {
     const no = chip.dataset.buyThemeNo;
     state.buyThemeFilter = String(state.buyThemeFilter) === String(no) ? 'ALL' : no;
     if ($('#buyThemeSelect')) $('#buyThemeSelect').value = state.buyThemeFilter;
-    // 테마 클릭 시 해당 테마 종목이 잘 보이도록 근접 후보도 함께 보여줄지 유지하되 즉시 렌더링
     renderBuyCandidatesListOnly();
   });
 
@@ -7126,6 +7407,22 @@ function bindBuyCandidateEvents() {
     if (row) {
       openBuyCandidateModal(row.dataset.buyOpen, 'day');
     }
+  });
+
+  // No-Upper-Shadow Volume Section events
+  $('#buyShadowFilterBar')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-shadow-filter]');
+    if (!chip) return;
+    state.buyShadowFilter = chip.dataset.shadowFilter || 'ALL';
+    renderBuyNoUpperShadowSection();
+  });
+  $('#buyShadowSortSelect')?.addEventListener('change', (e) => {
+    state.buyShadowSort = e.target.value || 'volume';
+    renderBuyNoUpperShadowSection();
+  });
+  $('#buyNoUpperShadowWrap')?.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-buy-open]');
+    if (row) openBuyCandidateModal(row.dataset.buyOpen, 'day');
   });
 
   // Overview summary card click
@@ -7159,6 +7456,366 @@ function bindBuyCandidateEvents() {
     if (!row) return;
     openBuyCandidateModal(row.dataset.peerCode, state.buyModalTf || 'day');
   });
+
+  // Today's Macro · Issues · Themes Dashboard Events
+  $$('[data-macro-date]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextMode = btn.dataset.macroDate === 'yesterday' ? 'yesterday' : 'today';
+      if (state.macroIssuesDateMode === nextMode && state.macroIssuesData?.dateMode === nextMode) return;
+      state.macroIssuesDateMode = nextMode;
+      state.macroIssuesSelectedId = null;
+      syncMacroDateButtons();
+      loadMacroIssues(false, false);
+    });
+  });
+
+  $('#macroIssuesRefreshBtn')?.addEventListener('click', () => {
+    loadMacroIssues(false, true);
+  });
+
+  const handleIssueCardClick = (e) => {
+    const card = e.target.closest('[data-issue-id]');
+    if (!card) return;
+    const id = card.dataset.issueId;
+    state.macroIssuesSelectedId = state.macroIssuesSelectedId === id ? null : id;
+    renderMacroIssueColumns();
+    renderMacroLinkTable();
+    if (state.macroIssuesSelectedId) {
+      $('#macroLinkTableSection')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+  $('#domesticIssuesTop5')?.addEventListener('click', handleIssueCardClick);
+  $('#globalIssuesTop5')?.addEventListener('click', handleIssueCardClick);
+
+  $$('[data-link-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.macroIssuesRegionFilter = btn.dataset.linkFilter || 'ALL';
+      state.macroIssuesSelectedId = null;
+      $$('[data-link-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+      renderMacroIssueColumns();
+      renderMacroLinkTable();
+    });
+  });
+
+  $('#macroClearIssueFilterBtn')?.addEventListener('click', () => {
+    state.macroIssuesSelectedId = null;
+    renderMacroIssueColumns();
+    renderMacroLinkTable();
+  });
+
+  $('#macroLinkTableBody')?.addEventListener('click', (e) => {
+    const stockBtn = e.target.closest('[data-macro-stock-code]');
+    if (stockBtn) {
+      e.preventDefault();
+      openStockAnalyzer(stockBtn.dataset.macroStockCode);
+    }
+  });
+}
+
+// ---------- Today's Macro · Issues · Themes Integrated Dashboard ----------
+function syncMacroDateButtons() {
+  $$('[data-macro-date]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.macroDate === state.macroIssuesDateMode);
+  });
+}
+
+function fmtMacroVal(item, val) {
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return '-';
+  const num = Number(val);
+  if (item.isNetFlow) {
+    const sign = num > 0 ? '+' : '';
+    return `${sign}${Math.round(num).toLocaleString('ko-KR')}억`;
+  }
+  const d = item.decimals ?? 2;
+  const formatted = num.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  if (item.unit === '%') return `${formatted}%`;
+  if (item.unit === '원') return `${formatted}원`;
+  if (item.unit === 'USD') return `$${formatted}`;
+  return formatted;
+}
+
+function fmtMacroDeltaBadge(item) {
+  if (item.isNetFlow) {
+    const curr = item.currValue;
+    const prev = item.prevValue;
+    if (curr === null || curr === undefined) return { cls: 'flat', text: '─ 데이터 없음' };
+    const delta = prev !== null && prev !== undefined ? curr - prev : null;
+    const cls = curr > 0 ? 'up' : curr < 0 ? 'down' : 'flat';
+    const arrow = curr > 0 ? '▲' : curr < 0 ? '▼' : '─';
+    const deltaStr = delta !== null ? `전일비 ${delta > 0 ? '+' : ''}${Math.round(delta).toLocaleString('ko-KR')}억` : '당일 합산';
+    return { cls, text: `${arrow} ${deltaStr}` };
+  }
+  if (item.changeRate === null || item.changeRate === undefined) {
+    return { cls: 'flat', text: '─ 변동 없음' };
+  }
+  const rate = Number(item.changeRate);
+  const cls = rate > 0 ? 'up' : rate < 0 ? 'down' : 'flat';
+  const arrow = rate > 0 ? '▲' : rate < 0 ? '▼' : '─';
+  const sign = rate > 0 ? '+' : '';
+  if (item.isYieldBp && item.subText) {
+    return { cls, text: `${arrow} ${sign}${rate.toFixed(2)}% (${item.subText})` };
+  }
+  return { cls, text: `${arrow} ${sign}${rate.toFixed(2)}%` };
+}
+
+function renderMacroCompareBar() {
+  const data = state.macroIssuesData;
+  const grid = $('#macroCompareGrid');
+  if (!data || !grid) return;
+
+  const macroBar = data.macroBar || {};
+  const modeBadge = $('#macroModeBadge');
+  if (modeBadge) modeBadge.textContent = macroBar.dateModeLabel || (data.dateMode === 'yesterday' ? '어제 기준' : '오늘 기준');
+
+  const summaryEl = $('#macroSummaryLine');
+  if (summaryEl) summaryEl.textContent = macroBar.summaryLine || '매크로 비교 요약을 불러왔습니다.';
+
+  const slotPill = $('#macroIssuesSlotPill');
+  if (slotPill) {
+    slotPill.textContent = data.cacheSlot?.slotLabel || '실시간 기준';
+  }
+
+  // Highlight active schedule slot chip (08:30 / 15:45 / 20:00)
+  const slotId = data.cacheSlot?.slotId || '';
+  $$('[data-slot-mark]').forEach((chip) => {
+    const mark = chip.dataset.slotMark;
+    const isActive =
+      (mark === '0830' && slotId === 'SLOT_0830') ||
+      (mark === '1545' && slotId === 'SLOT_1545') ||
+      (mark === '2000' && (slotId === 'SLOT_2000' || slotId === 'PRE_0830'));
+    chip.classList.toggle('active', isActive);
+  });
+
+  const items = macroBar.items || [];
+  if (!items.length) {
+    grid.innerHTML = '<div class="muted small">표시할 매크로 지표가 없습니다.</div>';
+    return;
+  }
+
+  grid.innerHTML = items.map((item) => {
+    const delta = fmtMacroDeltaBadge(item);
+    const borderCls = delta.cls === 'up' ? 'up-border' : delta.cls === 'down' ? 'down-border' : 'flat-border';
+    const currCls = item.isNetFlow
+      ? (item.currValue > 0 ? 'up' : item.currValue < 0 ? 'down' : '')
+      : (delta.cls === 'up' ? 'up' : delta.cls === 'down' ? 'down' : '');
+    const subInfo = item.isYieldBp
+      ? (item.currDate ? `기준일 ${item.currDate}` : item.source)
+      : (item.subText || (item.currDate ? `기준 ${item.currDate}` : item.source));
+
+    return `
+      <div class="macro-card ${borderCls}">
+        <div class="macro-card-top">
+          <span class="macro-card-name">${esc(item.name)}</span>
+          <span class="macro-card-src">${esc(item.source || '')}</span>
+        </div>
+        <div class="macro-card-values">
+          <div class="macro-val-col">
+            <span class="macro-val-label">${esc(item.prevLabel || '어제')}</span>
+            <span class="macro-val-prev">${esc(fmtMacroVal(item, item.prevValue))}</span>
+          </div>
+          <span class="macro-val-arrow">→</span>
+          <div class="macro-val-col right">
+            <span class="macro-val-label">${esc(item.currLabel || '오늘')}</span>
+            <span class="macro-val-curr ${currCls}">${esc(fmtMacroVal(item, item.currValue))}</span>
+          </div>
+        </div>
+        <div class="macro-card-bottom">
+          <span class="macro-delta-badge ${delta.cls}">${esc(delta.text)}</span>
+          <span class="macro-card-sub" title="${esc(subInfo || '')}">${esc(subInfo || '')}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSingleIssueList(container, issues) {
+  if (!container) return;
+  if (!issues || !issues.length) {
+    container.innerHTML = '<div class="muted small">집계된 이슈가 없습니다.</div>';
+    return;
+  }
+
+  container.innerHTML = issues.map((iss) => {
+    const selected = state.macroIssuesSelectedId === iss.id ? 'selected' : '';
+    const rankCls = iss.rank <= 3 ? `rank-${iss.rank}` : '';
+    const sentCls = iss.sentimentCode === 'positive' ? 'positive' : iss.sentimentCode === 'negative' ? 'negative' : 'mixed';
+    const sentIcon = iss.sentimentCode === 'positive' ? '▲' : iss.sentimentCode === 'negative' ? '▼' : '◆';
+    const dupLabel = iss.articleCount >= 2 ? `관련 보도 ${iss.articleCount}건 통합` : '핵심 이슈';
+    const themeRateHtml = iss.linkedThemeName
+      ? `<span class="mono ${dirClass(iss.linkedThemeRate)}">${esc(iss.linkedThemeName)} ${fmtPct(iss.linkedThemeRate)}</span>`
+      : '';
+
+    return `
+      <article class="issue-card ${selected}" data-issue-id="${esc(iss.id)}" tabindex="0" role="button" aria-pressed="${selected ? 'true' : 'false'}">
+        <div class="issue-card-head">
+          <div class="issue-rank-title-wrap">
+            <span class="issue-rank-badge ${rankCls}">${iss.rank}</span>
+            <h3 class="issue-title">${esc(iss.title)}</h3>
+          </div>
+          <span class="sentiment-pill ${sentCls}">${sentIcon} ${esc(iss.sentiment)}</span>
+        </div>
+        <p class="issue-summary">${esc(iss.impactSummary)}</p>
+        <div class="issue-card-foot">
+          <div class="issue-tags">
+            ${(iss.tags || []).map((t) => `<span class="issue-tag">#${esc(t)}</span>`).join('')}
+          </div>
+          <div class="issue-meta-mini">
+            <span>${esc(dupLabel)}</span>
+            ${themeRateHtml}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderMacroIssueColumns() {
+  const data = state.macroIssuesData;
+  if (!data) return;
+  renderSingleIssueList($('#domesticIssuesTop5'), data.domesticTop5 || []);
+  renderSingleIssueList($('#globalIssuesTop5'), data.globalTop5 || []);
+  const domBadge = $('#domesticIssuesCountBadge');
+  const gloBadge = $('#globalIssuesCountBadge');
+  if (domBadge) domBadge.textContent = `국내 ${(data.domesticTop5 || []).length}건`;
+  if (gloBadge) gloBadge.textContent = `해외 ${(data.globalTop5 || []).length}건`;
+}
+
+function renderMacroLinkTable() {
+  const data = state.macroIssuesData;
+  const tbody = $('#macroLinkTableBody');
+  const clearBtn = $('#macroClearIssueFilterBtn');
+  const banner = $('#macroSelectedIssueBanner');
+  if (!data || !tbody) return;
+
+  const allLinks = data.issueThemeLinks || [];
+  let rows = allLinks;
+
+  if (state.macroIssuesSelectedId) {
+    rows = allLinks.filter((r) => r.issueId === state.macroIssuesSelectedId);
+    clearBtn?.classList.remove('hidden');
+    if (banner && rows[0]) {
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <span>선택된 이슈: <strong>[${esc(rows[0].regionLabel)} #${rows[0].rank}] ${esc(rows[0].issueTitle)}</strong> → 연결 테마 <strong>${esc(rows[0].themeName)}</strong> (${fmtPct(rows[0].themeAvgChangeRate)})</span>
+        <span class="muted small">상단 이슈 카드를 다시 누르거나 [선택 이슈 해제]를 누르면 전체 TOP 10을 볼 수 있습니다.</span>
+      `;
+    }
+  } else {
+    clearBtn?.classList.add('hidden');
+    banner?.classList.add('hidden');
+    if (state.macroIssuesRegionFilter !== 'ALL') {
+      rows = allLinks.filter((r) => r.region === state.macroIssuesRegionFilter);
+    }
+  }
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="muted small" style="text-align:center; padding:24px;">조건에 맞는 이슈-테마 연결 데이터가 없습니다.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map((row) => {
+    const sentCls = row.sentimentCode === 'positive' ? 'positive' : row.sentimentCode === 'negative' ? 'negative' : 'mixed';
+    const rateCls = dirClass(row.themeAvgChangeRate);
+    const rateArrow = row.themeAvgChangeRate > 0 ? '▲' : row.themeAvgChangeRate < 0 ? '▼' : '─';
+    const highlighted = state.macroIssuesSelectedId === row.issueId ? 'highlighted' : '';
+
+    const stocksHtml = (row.stocks || []).map((st) => {
+      const stCls = dirClass(st.changeRate);
+      return `
+        <button type="button" class="link-stock-pill" data-macro-stock-code="${esc(st.code)}" title="${esc(st.name)} (${esc(st.code)}) 심층 분석 열기">
+          <span class="link-stock-name">${esc(st.name)}</span>
+          <span class="link-stock-rate ${stCls}">${fmtPct(st.changeRate)}</span>
+          <span class="link-stock-val">${esc(st.tradingValueText || `${st.tradingValueEok ?? 0}억`)}</span>
+        </button>
+      `;
+    }).join('');
+
+    return `
+      <tr class="macro-link-row ${highlighted}">
+        <td>
+          <div class="link-issue-cell">
+            <div class="link-issue-badges">
+              <span class="region-chip ${row.region}">${esc(row.regionLabel)} #${row.rank}</span>
+              <span class="sentiment-pill ${sentCls}">${esc(row.sentiment)}</span>
+            </div>
+            <div class="link-issue-title">${esc(row.issueTitle)}</div>
+          </div>
+        </td>
+        <td>
+          <div class="link-theme-cell">
+            <a class="link-theme-name" href="${esc(row.themeSourceUrl || '#')}" target="_blank" rel="noopener">${esc(row.themeName)} ↗</a>
+            <span class="link-theme-breadth">상승 ${row.themeRiseCount ?? 0} · 하락 ${row.themeFallCount ?? 0} (총 ${row.themeTotalCount ?? 0})</span>
+          </div>
+        </td>
+        <td style="text-align:right;">
+          <span class="link-rate-val ${rateCls}">${rateArrow} ${fmtPct(row.themeAvgChangeRate)}</span>
+        </td>
+        <td>
+          <div class="link-stocks-wrap">
+            ${stocksHtml || '<span class="muted small">연결 종목 집계 중</span>'}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderMacroIssues() {
+  const data = state.macroIssuesData;
+  if (!data) return;
+
+  syncMacroDateButtons();
+  renderMacroCompareBar();
+  renderMacroIssueColumns();
+  renderMacroLinkTable();
+
+  const updatedEl = $('#macroUpdatedAtText');
+  if (updatedEl) updatedEl.textContent = data.updatedAtKst || fmtTime(data.updatedAt);
+
+  const slotEl = $('#macroCacheSlotText');
+  if (slotEl) slotEl.textContent = data.cacheSlot?.slotLabel || '실시간 기준';
+
+  const navBadge = $('#navMacroIssuesBadge');
+  if (navBadge) {
+    const domCnt = data.domesticTop5?.length || 0;
+    const gloCnt = data.globalTop5?.length || 0;
+    navBadge.textContent = `${domCnt}+${gloCnt}`;
+  }
+}
+
+async function loadMacroIssues(silent = false, forceRefresh = false) {
+  const btn = $('#macroIssuesRefreshBtn');
+  if (!silent && btn) {
+    btn.disabled = true;
+    btn.textContent = '↻ 갱신 중...';
+  }
+  if (!silent && !state.macroIssuesData) {
+    const grid = $('#macroCompareGrid');
+    if (grid) grid.innerHTML = '<div class="loading-box"><div class="spinner"></div>어제 vs 오늘 매크로·이슈·테마 통합 데이터 수집 중...</div>';
+  }
+
+  try {
+    const qs = new URLSearchParams({ date: state.macroIssuesDateMode });
+    if (forceRefresh) qs.set('refresh', '1');
+    const data = await apiGet(`/api/macro-issues?${qs.toString()}`);
+    state.macroIssuesData = data;
+    state.macroIssuesLastSlotKey = data.cacheSlot?.slotKey || null;
+    state.lastLoadedAt['macro-issues'] = Date.now();
+    renderMacroIssues();
+    if (forceRefresh && !silent) {
+      showToast(`매크로·이슈·테마 데이터가 최신 기준으로 갱신되었습니다 (${data.updatedAtKst || ''}).`);
+    }
+  } catch (err) {
+    console.error('[MacroIssues Error]', err);
+    if (!silent) {
+      showToast(`매크로·이슈 데이터 조회 실패: ${err.message}`);
+    }
+  } finally {
+    if (!silent && btn) {
+      btn.disabled = false;
+      btn.textContent = '↻ 즉시 갱신';
+    }
+  }
 }
 
 function updateAutoRefreshBadge() {
@@ -7177,6 +7834,8 @@ async function refreshActiveTab(silent = true) {
       if (!silent || isTabStale('premarket', 45_000)) jobs.push(loadPreMarket(silent));
       if (!silent || isTabStale('surge20', 45_000)) jobs.push(loadSurge20(silent));
       await Promise.all(jobs);
+    } else if (tab === 'macro-issues') {
+      await loadMacroIssues(silent, !silent);
     } else if (tab === 'buy-candidates') {
       await loadBuyCandidates(silent, !silent);
     } else if (tab === 'global') {
@@ -7228,6 +7887,7 @@ function startAutoRefreshTimer(sec = state.autoRefreshSec) {
     if (state.activeTab === 'morning' && $('#morningAutoToggle')?.checked) return;
     if (state.activeTab === 'options' && $('#optionsAutoToggle')?.checked) return;
     if (state.activeTab === 'buy-candidates') return; // Buy candidates uses 5-min intraday monitor
+    if (state.activeTab === 'macro-issues') return; // Macro-Issues uses 08:30 / 15:45 / 20:00 & dedicated auto monitor
     refreshActiveTab(true);
   }, state.autoRefreshSec * 1000);
 }
@@ -7263,6 +7923,26 @@ function startBackgroundMonitors() {
       loadBuyCandidates(true, true);
     }
   }, 300_000);
+  // 4) Macro · Issues · Themes Scheduled Slot Monitor (08:30 / 15:45 / 20:00 KST + 5-min active refresh)
+  if (state.macroIssuesTimer) clearInterval(state.macroIssuesTimer);
+  state.macroIssuesTimer = setInterval(() => {
+    if (document.hidden || !$('#macroIssuesAutoToggle')?.checked) return;
+    const nowKst = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' });
+    const [dPart, tPart] = nowKst.split(' ');
+    const [hh, mm] = tPart.split(':').map(Number);
+    const hhmm = hh * 100 + mm;
+    const expectedSlot = hhmm < 830
+      ? `${dPart}_PRE0830`
+      : hhmm < 1545
+        ? `${dPart}_0830`
+        : hhmm < 2000
+          ? `${dPart}_1545`
+          : `${dPart}_2000`;
+    const slotChanged = Boolean(state.macroIssuesLastSlotKey && state.macroIssuesLastSlotKey !== expectedSlot);
+    if (slotChanged || (state.activeTab === 'macro-issues' && isTabStale('macro-issues', 300_000))) {
+      loadMacroIssues(true, slotChanged);
+    }
+  }, 60_000);
 }
 
 function stopBackgroundMonitors() {
@@ -7281,6 +7961,10 @@ function stopBackgroundMonitors() {
   if (state.buyTimer) {
     clearInterval(state.buyTimer);
     state.buyTimer = null;
+  }
+  if (state.macroIssuesTimer) {
+    clearInterval(state.macroIssuesTimer);
+    state.macroIssuesTimer = null;
   }
 }
 
@@ -7344,6 +8028,7 @@ async function startAuthenticatedApp() {
   startBackgroundMonitors();
   // Initial load: Global + PreMarket + Surge20 first, plus After-Market 5%+, Export/Growth, Foreign-Buy & Options baseline in background
   await Promise.all([loadGlobal(), loadPreMarket(), loadSurge20()]);
+  loadMacroIssues(true, false);
   loadBuyCandidates(true);
   loadAfterMarketSurge(true);
   loadExportGrowth();
