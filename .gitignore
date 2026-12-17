@@ -7,6 +7,8 @@ node_modules/
 data/config.json
 data/aftermarket_history.json
 data/macro_issues_snapshot.json
+data/daily_observation_history.json
+data/daily_observation_records.json
 
 # Logs & OS files
 *.log

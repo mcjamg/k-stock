@@ -80,6 +80,19 @@ const state = {
   macroIssuesRegionFilter: 'ALL',
   macroIssuesLastSlotKey: null,
   macroIssuesTimer: null,
+  // Today's Daily Observation (오늘의 관찰 종목)
+  dailyObsData: null,
+  dailyObsDate: 'today',
+  dailyObsThemeFilter: 'ALL',
+  dailyObsStatusFilter: 'ALL',
+  dailyObsQuery: '',
+  dailyObsSort: 'priority',
+  dailyObsSelectedCode: null,
+  dailyObsDetail: null,
+  dailyObsTf: 'day',
+  dailyObsRecordsData: null,
+  dailyObsRecordFilter: 'ALL',
+  dailyObsDecision: '관망',
   // Buy Candidate Screener (매수 후보 종목 발굴 + 거래량 상위 무윗꼬리 정리)
   buyCandidatesData: null,
   buyPreset: 'recommended',
@@ -288,6 +301,7 @@ function startClock() {
 const TAB_LABELS = {
   overview: '통합 대시보드',
   'macro-issues': '오늘의 매크로·이슈·테마',
+  'daily-observation': '오늘의 관찰 종목',
   'buy-candidates': '매수 후보 종목 발굴',
   global: '글로벌 · 원자재 · 국채금리',
   morning: '아침 강세 · 테마 감시',
@@ -425,6 +439,11 @@ function switchTab(tab, opts = {}) {
   if (tab === 'macro-issues') {
     if (!state.macroIssuesData) loadMacroIssues(false, false);
     else if (isTabStale('macro-issues', 180_000)) loadMacroIssues(true, false);
+  }
+  if (tab === 'daily-observation') {
+    if (!state.dailyObsData) loadDailyObservation(false, false);
+    else if (isTabStale('daily-observation', 300_000)) loadDailyObservation(true, false);
+    if (!state.dailyObsRecordsData) loadDailyObservationRecords(true);
   }
   if (tab === 'buy-candidates') {
     if (!state.buyCandidatesData) loadBuyCandidates(false);
@@ -3386,13 +3405,21 @@ function renderMorningWatch(data) {
 
   renderMorningStocksTable();
 
-  // Today's Strong Theme Rankings TOP 20 (with rank medals + leader/strong stock badges + click for ALL stocks!)
+  // Today's Strong Theme Rankings TOP 20 (with rank medals + leader/strong stock badges + similar/common issue badges!)
   const cards = data.strongThemeCards || [];
+  const macroThemeMap = new Map(
+    (state.macroIssuesData?.strongThemeRankings || []).map((mt) => [String(mt.no), mt])
+  );
   $('#morningThemesAtGlance').innerHTML = cards.length
     ? cards.map((t) => {
       const medalCls = t.rank === 1 ? 'r1' : t.rank === 2 ? 'r2' : t.rank === 3 ? 'r3' : '';
       const medalText = t.rank === 1 ? '🥇 1위' : t.rank === 2 ? '🥈 2위' : t.rank === 3 ? '🥉 3위' : `${t.rank}위`;
       const isSelected = String(state.selectedMorningThemeNo) === String(t.no);
+      const macroSync = macroThemeMap.get(String(t.no));
+      const commonIssueLabel = t.commonIssueLabel || macroSync?.commonIssueLabel || '';
+      const relatedThemes = (t.relatedThemes && t.relatedThemes.length ? t.relatedThemes : macroSync?.relatedThemes) || [];
+      const overlapStocks = (t.overlapStocks && t.overlapStocks.length ? t.overlapStocks : macroSync?.overlapStocks) || [];
+      const hasRelationBadges = Boolean(commonIssueLabel || relatedThemes.length);
       return `
         <div class="morning-theme-box ${isSelected ? 'active' : ''}" data-morning-theme-no="${esc(t.no)}" data-morning-theme-name="${esc(t.name)}" data-morning-theme-rank="${t.rank}">
           <div class="morning-theme-head">
@@ -3402,6 +3429,12 @@ function renderMorningWatch(data) {
             </div>
             <span class="mono ${dirClass(t.changeRate)}" style="font-weight:800; flex-shrink:0;">${fmtPct(t.changeRate)}</span>
           </div>
+          ${hasRelationBadges ? `
+            <div class="theme-relation-badges">
+              ${commonIssueLabel ? `<span class="theme-common-issue-badge" title="${esc(commonIssueLabel)}">🔗 공통 이슈: ${esc(commonIssueLabel)}</span>` : ''}
+              ${relatedThemes.length ? `<span class="theme-related-badge" title="공통 대장주: ${esc(overlapStocks.join(', '))}">🧩 연관 테마: ${relatedThemes.slice(0, 2).map((r) => `${esc(r.name)}${r.rank ? `(#${r.rank})` : ''}`).join(' · ')}${overlapStocks.length ? ` · ${esc(overlapStocks.slice(0, 2).join('·'))}` : ''}</span>` : ''}
+            </div>
+          ` : ''}
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px;" class="muted">
               <span>상승 <strong class="up">${t.riseCount}</strong> · 하락 ${t.fallCount} (총 ${t.totalCount}종목)</span>
@@ -6144,6 +6177,8 @@ function bindEvents() {
     renderEtfTable();
   });
 
+  bindDailyObservationEvents();
+
   $('#etfCategoryBar')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-etf-cat]');
     if (!btn) return;
@@ -7474,12 +7509,20 @@ function bindBuyCandidateEvents() {
   });
 
   const handleIssueCardClick = (e) => {
+    const stockBtn = e.target.closest('[data-macro-stock-code]');
+    if (stockBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openStockAnalyzer(stockBtn.dataset.macroStockCode);
+      return;
+    }
     const card = e.target.closest('[data-issue-id]');
     if (!card) return;
     const id = card.dataset.issueId;
     state.macroIssuesSelectedId = state.macroIssuesSelectedId === id ? null : id;
     renderMacroIssueColumns();
     renderMacroLinkTable();
+    renderMacroStrongThemes();
     if (state.macroIssuesSelectedId) {
       $('#macroLinkTableSection')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -7494,6 +7537,7 @@ function bindBuyCandidateEvents() {
       $$('[data-link-filter]').forEach((b) => b.classList.toggle('active', b === btn));
       renderMacroIssueColumns();
       renderMacroLinkTable();
+      renderMacroStrongThemes();
     });
   });
 
@@ -7501,6 +7545,7 @@ function bindBuyCandidateEvents() {
     state.macroIssuesSelectedId = null;
     renderMacroIssueColumns();
     renderMacroLinkTable();
+    renderMacroStrongThemes();
   });
 
   $('#macroLinkTableBody')?.addEventListener('click', (e) => {
@@ -7508,6 +7553,26 @@ function bindBuyCandidateEvents() {
     if (stockBtn) {
       e.preventDefault();
       openStockAnalyzer(stockBtn.dataset.macroStockCode);
+    }
+  });
+
+  $('#macroStrongThemesGrid')?.addEventListener('click', (e) => {
+    const stockBtn = e.target.closest('[data-macro-stock-code]');
+    if (stockBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openStockAnalyzer(stockBtn.dataset.macroStockCode);
+      return;
+    }
+    const card = e.target.closest('[data-strong-theme-issue-id]');
+    const linkedId = card?.dataset.strongThemeIssueId;
+    if (linkedId) {
+      state.macroIssuesSelectedId = state.macroIssuesSelectedId === linkedId ? null : linkedId;
+      renderMacroIssueColumns();
+      renderMacroLinkTable();
+      renderMacroStrongThemes();
+      const targetCard = document.querySelector(`[data-issue-id="${CSS.escape(linkedId)}"]`);
+      targetCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   });
 }
@@ -7641,12 +7706,27 @@ function renderSingleIssueList(container, issues) {
     const sentCls = iss.sentimentCode === 'positive' ? 'positive' : iss.sentimentCode === 'negative' ? 'negative' : 'mixed';
     const sentIcon = iss.sentimentCode === 'positive' ? '▲' : iss.sentimentCode === 'negative' ? '▼' : '◆';
     const dupLabel = iss.articleCount >= 2 ? `관련 보도 ${iss.articleCount}건 통합` : '핵심 이슈';
+    const strongRankBadge = iss.linkedThemeRank
+      ? `<span class="issue-strong-rank-badge">🔥 강세 테마 #${iss.linkedThemeRank}</span>`
+      : '';
+    const sourceBadgesHtml = (iss.sourceBadges || [])
+      .filter((b) => !b.startsWith('강세 테마'))
+      .slice(0, 2)
+      .map((b) => `<span class="issue-source-badge">${esc(b)}</span>`)
+      .join('');
+    const relatedNames = (iss.relatedThemes || []).slice(0, 2).map((r) => r.name);
     const themeRateHtml = iss.linkedThemeName
       ? `<span class="mono ${dirClass(iss.linkedThemeRate)}">${esc(iss.linkedThemeName)} ${fmtPct(iss.linkedThemeRate)}</span>`
       : '';
+    const repStocksHtml = (iss.representativeStocks || []).slice(0, 3).map((st) => `
+      <button type="button" class="issue-mini-stock" data-macro-stock-code="${esc(st.code)}" title="${esc(st.name)} 심층 분석">
+        <span>${esc(st.name)}</span>
+        <span class="mono ${dirClass(st.changeRate)}">${fmtPct(st.changeRate)}</span>
+      </button>
+    `).join('');
 
     return `
-      <article class="issue-card ${selected}" data-issue-id="${esc(iss.id)}" tabindex="0" role="button" aria-pressed="${selected ? 'true' : 'false'}">
+      <article class="issue-card ${selected} ${iss.isStrongThemeBacktrack ? 'strong-theme-linked' : ''}" data-issue-id="${esc(iss.id)}" tabindex="0" role="button" aria-pressed="${selected ? 'true' : 'false'}">
         <div class="issue-card-head">
           <div class="issue-rank-title-wrap">
             <span class="issue-rank-badge ${rankCls}">${iss.rank}</span>
@@ -7654,7 +7734,15 @@ function renderSingleIssueList(container, issues) {
           </div>
           <span class="sentiment-pill ${sentCls}">${sentIcon} ${esc(iss.sentiment)}</span>
         </div>
+        ${(strongRankBadge || sourceBadgesHtml || relatedNames.length) ? `
+          <div class="issue-context-badges">
+            ${strongRankBadge}
+            ${sourceBadgesHtml}
+            ${relatedNames.length ? `<span class="theme-related-badge">🧩 연관 테마: ${esc(relatedNames.join(' · '))}</span>` : ''}
+          </div>
+        ` : ''}
         <p class="issue-summary">${esc(iss.impactSummary)}</p>
+        ${repStocksHtml ? `<div class="issue-mini-stocks">${repStocksHtml}</div>` : ''}
         <div class="issue-card-foot">
           <div class="issue-tags">
             ${(iss.tags || []).map((t) => `<span class="issue-tag">#${esc(t)}</span>`).join('')}
@@ -7695,8 +7783,11 @@ function renderMacroLinkTable() {
     clearBtn?.classList.remove('hidden');
     if (banner && rows[0]) {
       banner.classList.remove('hidden');
+      const relStr = (rows[0].relatedThemes || []).length
+        ? ` · 연관 테마: ${rows[0].relatedThemes.slice(0, 2).map((x) => x.name).join(', ')}`
+        : '';
       banner.innerHTML = `
-        <span>선택된 이슈: <strong>[${esc(rows[0].regionLabel)} #${rows[0].rank}] ${esc(rows[0].issueTitle)}</strong> → 연결 테마 <strong>${esc(rows[0].themeName)}</strong> (${fmtPct(rows[0].themeAvgChangeRate)})</span>
+        <span>선택된 이슈: <strong>[${esc(rows[0].regionLabel)} #${rows[0].rank}] ${esc(rows[0].issueTitle)}</strong> → 연결 테마 <strong>${esc(rows[0].themeName)}</strong> (${fmtPct(rows[0].themeAvgChangeRate)})${esc(relStr)}</span>
         <span class="muted small">상단 이슈 카드를 다시 누르거나 [선택 이슈 해제]를 누르면 전체 TOP 10을 볼 수 있습니다.</span>
       `;
     }
@@ -7715,9 +7806,11 @@ function renderMacroLinkTable() {
 
   tbody.innerHTML = rows.map((row) => {
     const sentCls = row.sentimentCode === 'positive' ? 'positive' : row.sentimentCode === 'negative' ? 'negative' : 'mixed';
+    const sentIcon = row.sentimentCode === 'positive' ? '▲' : row.sentimentCode === 'negative' ? '▼' : '◆';
     const rateCls = dirClass(row.themeAvgChangeRate);
     const rateArrow = row.themeAvgChangeRate > 0 ? '▲' : row.themeAvgChangeRate < 0 ? '▼' : '─';
     const highlighted = state.macroIssuesSelectedId === row.issueId ? 'highlighted' : '';
+    const relThemes = (row.relatedThemes || []).slice(0, 2);
 
     const stocksHtml = (row.stocks || []).map((st) => {
       const stCls = dirClass(st.changeRate);
@@ -7736,7 +7829,8 @@ function renderMacroLinkTable() {
           <div class="link-issue-cell">
             <div class="link-issue-badges">
               <span class="region-chip ${row.region}">${esc(row.regionLabel)} #${row.rank}</span>
-              <span class="sentiment-pill ${sentCls}">${esc(row.sentiment)}</span>
+              <span class="sentiment-pill ${sentCls}">${sentIcon} ${esc(row.sentiment)}</span>
+              ${row.themeRank ? `<span class="issue-strong-rank-badge">강세 #${row.themeRank}</span>` : ''}
             </div>
             <div class="link-issue-title">${esc(row.issueTitle)}</div>
           </div>
@@ -7745,6 +7839,7 @@ function renderMacroLinkTable() {
           <div class="link-theme-cell">
             <a class="link-theme-name" href="${esc(row.themeSourceUrl || '#')}" target="_blank" rel="noopener">${esc(row.themeName)} ↗</a>
             <span class="link-theme-breadth">상승 ${row.themeRiseCount ?? 0} · 하락 ${row.themeFallCount ?? 0} (총 ${row.themeTotalCount ?? 0})</span>
+            ${relThemes.length ? `<span class="theme-related-badge">🧩 연관: ${relThemes.map((r) => `${esc(r.name)}${r.rank ? `(#${r.rank})` : ''}`).join(' · ')}</span>` : ''}
           </div>
         </td>
         <td style="text-align:right;">
@@ -7760,6 +7855,76 @@ function renderMacroLinkTable() {
   }).join('');
 }
 
+function renderMacroStrongThemes() {
+  const data = state.macroIssuesData;
+  const grid = $('#macroStrongThemesGrid');
+  if (!data || !grid) return;
+
+  const themes = data.strongThemeRankings || [];
+  const metaEl = $('#macroStrongThemesMeta');
+  if (metaEl) {
+    const linkedCnt = themes.filter((t) => (t.linkedIssueIds || []).length > 0).length;
+    const groupedCnt = themes.filter((t) => (t.relatedThemes || []).length > 0).length;
+    metaEl.textContent = `이슈 매칭 ${linkedCnt}개 · 유사 테마 연결 ${groupedCnt}개`;
+  }
+
+  if (!themes.length) {
+    grid.innerHTML = '<div class="muted small">오늘 강세 테마 순위 데이터가 없습니다.</div>';
+    return;
+  }
+
+  // Find selected issue's linked themeNo / themeGroupId for bidirectional highlight
+  const allIssues = [...(data.domesticTop5 || []), ...(data.globalTop5 || [])];
+  const selectedIss = state.macroIssuesSelectedId
+    ? allIssues.find((x) => x.id === state.macroIssuesSelectedId)
+    : null;
+
+  grid.innerHTML = themes.map((th) => {
+    const medalCls = th.rank === 1 ? 'r1' : th.rank === 2 ? 'r2' : th.rank === 3 ? 'r3' : '';
+    const medalText = th.rank === 1 ? '🥇 1위' : th.rank === 2 ? '🥈 2위' : th.rank === 3 ? '🥉 3위' : `${th.rank}위`;
+    const isLinkedSelected = Boolean(
+      selectedIss && (
+        (th.linkedIssueIds || []).includes(selectedIss.id) ||
+        (selectedIss.linkedThemeNo && String(selectedIss.linkedThemeNo) === String(th.no)) ||
+        (selectedIss.themeGroupId && th.themeGroupId && selectedIss.themeGroupId === th.themeGroupId)
+      )
+    );
+    const primaryIssueId = th.commonIssueId || (th.linkedIssueIds || [])[0] || '';
+    const relThemes = (th.relatedThemes || []).slice(0, 2);
+    const overlapStocks = (th.overlapStocks || []).slice(0, 3);
+
+    return `
+      <div class="macro-strong-theme-card ${isLinkedSelected ? 'linked-highlight' : ''} ${primaryIssueId ? 'clickable' : ''}" ${primaryIssueId ? `data-strong-theme-issue-id="${esc(primaryIssueId)}"` : ''}>
+        <div class="macro-strong-theme-head">
+          <div class="macro-strong-theme-title-wrap">
+            <span class="rank-medal ${medalCls}">${medalText}</span>
+            <strong class="macro-strong-theme-name">${esc(th.name)}</strong>
+          </div>
+          <span class="mono ${dirClass(th.changeRate)}" style="font-weight:800; font-size:13.5px; flex-shrink:0;">${fmtPct(th.changeRate)}</span>
+        </div>
+        <div class="macro-strong-theme-breadth muted small">
+          <span>상승 <strong class="up">${th.riseCount}</strong> · 하락 ${th.fallCount} (총 ${th.totalCount}종목)</span>
+          ${primaryIssueId ? '<span class="macro-issue-jump-hint">연결 이슈 보기 ↑</span>' : ''}
+        </div>
+        ${(th.commonIssueLabel || relThemes.length) ? `
+          <div class="theme-relation-badges">
+            ${th.commonIssueLabel ? `<span class="theme-common-issue-badge" title="${esc(th.commonIssueLabel)}">🔗 공통 이슈: ${esc(th.commonIssueLabel)}</span>` : ''}
+            ${relThemes.length ? `<span class="theme-related-badge" title="공통 대장주: ${esc(overlapStocks.join(', '))}">🧩 연관 테마: ${relThemes.map((r) => `${esc(r.name)}(#${r.rank})`).join(' · ')}${overlapStocks.length ? ` · ${esc(overlapStocks.slice(0, 2).join('·'))}` : ''}</span>` : ''}
+          </div>
+        ` : ''}
+        <div class="macro-strong-theme-stocks">
+          ${(th.stocks || []).slice(0, 4).map((st) => `
+            <button type="button" class="issue-mini-stock" data-macro-stock-code="${esc(st.code)}" title="${esc(st.name)} 심층 분석">
+              <span>${esc(st.name)}</span>
+              <span class="mono ${dirClass(st.changeRate)}">${fmtPct(st.changeRate)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 function renderMacroIssues() {
   const data = state.macroIssuesData;
   if (!data) return;
@@ -7768,6 +7933,12 @@ function renderMacroIssues() {
   renderMacroCompareBar();
   renderMacroIssueColumns();
   renderMacroLinkTable();
+  renderMacroStrongThemes();
+
+  // Keep Morning Watch's Strong Theme Cards synced with latest common issue labels
+  if (state.morningData) {
+    renderMorningWatch(state.morningData);
+  }
 
   const updatedEl = $('#macroUpdatedAtText');
   if (updatedEl) updatedEl.textContent = data.updatedAtKst || fmtTime(data.updatedAt);
@@ -7836,6 +8007,9 @@ async function refreshActiveTab(silent = true) {
       await Promise.all(jobs);
     } else if (tab === 'macro-issues') {
       await loadMacroIssues(silent, !silent);
+    } else if (tab === 'daily-observation') {
+      await loadDailyObservation(silent, !silent);
+      await loadDailyObservationRecords(true);
     } else if (tab === 'buy-candidates') {
       await loadBuyCandidates(silent, !silent);
     } else if (tab === 'global') {
@@ -7888,6 +8062,7 @@ function startAutoRefreshTimer(sec = state.autoRefreshSec) {
     if (state.activeTab === 'options' && $('#optionsAutoToggle')?.checked) return;
     if (state.activeTab === 'buy-candidates') return; // Buy candidates uses 5-min intraday monitor
     if (state.activeTab === 'macro-issues') return; // Macro-Issues uses 08:30 / 15:45 / 20:00 & dedicated auto monitor
+    if (state.activeTab === 'daily-observation') return; // Daily observation refreshes on demand / tab switch
     refreshActiveTab(true);
   }, state.autoRefreshSec * 1000);
 }
@@ -8178,6 +8353,1119 @@ async function boot() {
     // Fall through to initial entry login screen
   }
   showAuthGate();
+}
+
+// ============================================================
+// 오늘의 관찰 종목 (주도 테마 내 A등급 최대 20개 · 변화감지 · 분석카드 · 기록/성적표 · 유튜브 변환)
+// ============================================================
+const OBS_CHART_CONFIGS = [
+  { id: 'obs_sma5', type: 'SMA', enabled: true, period: 5, color: '#f59e0b' },
+  { id: 'obs_sma20', type: 'SMA', enabled: true, period: 20, color: '#38bdf8' },
+  { id: 'obs_sma60', type: 'SMA', enabled: true, period: 60, color: '#a855f7' },
+  { id: 'obs_sma120', type: 'SMA', enabled: true, period: 120, color: '#10b981' },
+  { id: 'obs_vol', type: 'VOLUME', enabled: true, maPeriod: 20, color: '#38bdf8' },
+  { id: 'obs_rsi', type: 'RSI', enabled: true, period: 14, overbought: 70, oversold: 30, color: '#c084fc' }
+];
+
+const OBS_SOURCE_LABELS = {
+  buy_candidates: '매수후보',
+  premarket: '장전후보',
+  export_growth: '수출성장',
+  foreign_buy: '외인수급'
+};
+
+async function copyTextToClipboard(text, label = '내용') {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showToast(`${label}이(가) 클립보드에 복사되었습니다.`);
+  } catch {
+    showToast('복사에 실패했습니다. 텍스트 영역에서 직접 복사해주세요.');
+  }
+}
+
+function getLatestRecordMapByCode() {
+  const map = new Map();
+  const list = state.dailyObsRecordsData?.records || [];
+  for (const r of list) {
+    if (!map.has(r.code)) map.set(r.code, r);
+  }
+  return map;
+}
+
+async function loadDailyObservation(silent = false, forceRefresh = false) {
+  const btn = $('#obsRefreshBtn');
+  if (!silent && btn) {
+    btn.disabled = true;
+    btn.textContent = '↻ 집계 중...';
+  }
+  if (!silent && !state.dailyObsData) {
+    const grid = $('#obsLeadingThemesGrid');
+    if (grid) {
+      grid.innerHTML = '<div class="loading-box"><div class="spinner"></div>1단계 주도 테마 선정 → 2단계 네 메뉴 통합 → A등급 최대 20개 추출 중...</div>';
+    }
+  }
+
+  try {
+    const qs = new URLSearchParams({ date: state.dailyObsDate || 'today' });
+    if (forceRefresh) qs.set('refresh', '1');
+    const [obsRes] = await Promise.all([
+      apiGet(`/api/daily-observation?${qs.toString()}`),
+      state.dailyObsRecordsData ? Promise.resolve(null) : loadDailyObservationRecords(true)
+    ]);
+
+    state.dailyObsData = obsRes;
+    state.lastLoadedAt['daily-observation'] = Date.now();
+    renderDailyObservation();
+
+    // 선택된 종목이 없으면 첫 번째 종목을 자동 열어 바로 분석 카드를 확인 가능하게 함
+    const items = obsRes.items || [];
+    if (items.length > 0) {
+      const keepSelected = state.dailyObsSelectedCode && items.some((x) => x.code === state.dailyObsSelectedCode);
+      const targetCode = keepSelected ? state.dailyObsSelectedCode : items[0].code;
+      if (!state.dailyObsDetail || state.dailyObsDetail.code !== targetCode || forceRefresh) {
+        selectDailyObservationStock(targetCode, state.dailyObsTf || 'day', false);
+      }
+    }
+
+    if (forceRefresh && !silent) {
+      showToast(`오늘의 관찰 종목이 최신 기준으로 재집계되었습니다 (${obsRes.updatedAtKst || ''}).`);
+    }
+  } catch (err) {
+    console.error('[DailyObservation Error]', err);
+    if (!silent) {
+      showToast(`오늘의 관찰 종목 조회 실패: ${err.message}`);
+    }
+    const grid = $('#obsLeadingThemesGrid');
+    if (grid && !state.dailyObsData) {
+      grid.innerHTML = `<div class="muted small" style="padding:18px;">데이터 조회 중 오류가 발생했습니다: ${esc(err.message)}</div>`;
+    }
+  } finally {
+    if (!silent && btn) {
+      btn.disabled = false;
+      btn.textContent = '↻ 실시간 재집계';
+    }
+  }
+}
+
+function renderDailyObservation() {
+  const data = state.dailyObsData;
+  if (!data) return;
+
+  // 1) 헤더 & 날짜 선택기
+  const metaEl = $('#obsHeaderMeta');
+  if (metaEl) {
+    metaEl.textContent = `${data.date} 기준 (${data.updatedAtKst || '-'}) · 주도 테마 내 A등급 최대 20개 관찰 · ${data.comparedDate ? `비교 기준: ${data.comparedDate}` : '첫 저장일 (내일부터 신규/이탈/등급변화 비교)'}`;
+  }
+
+  const cmpBadge = $('#obsComparedBadge');
+  if (cmpBadge) {
+    cmpBadge.textContent = data.comparedDate ? `${data.comparedDate} 대비 변화 감지` : '첫 기록일 (기준 스냅샷 저장됨)';
+  }
+
+  const navBadge = $('#navDailyObsBadge');
+  if (navBadge) {
+    const cnt = data.items?.length ?? 0;
+    const newCnt = data.summary?.newCount ?? 0;
+    navBadge.textContent = newCnt > 0 ? `${cnt}·신규${newCnt}` : `A·${cnt}`;
+  }
+
+  const dateSelect = $('#obsDateSelect');
+  if (dateSelect && Array.isArray(data.availableDates)) {
+    const curVal = state.dailyObsDate || 'today';
+    const opts = ['<option value="today">오늘 (실시간)</option>'];
+    for (const d of data.availableDates) {
+      opts.push(`<option value="${esc(d)}">${esc(d)} 저장 기록</option>`);
+    }
+    dateSelect.innerHTML = opts.join('');
+    dateSelect.value = curVal;
+  }
+
+  // 2) 상단 KPI 요약 스트립
+  const s = data.summary || {};
+  const sc = state.dailyObsRecordsData?.scorecard || {};
+  const kpiEl = $('#obsSummaryKpi');
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">오늘 주도 테마</span>
+        <span class="obs-kpi-value">${s.leadingThemeCount ?? 0}개</span>
+        <span class="obs-kpi-sub">1위: ${esc(s.topThemeName || '-')}</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">A등급 관찰 대상</span>
+        <span class="obs-kpi-value up">${s.totalCount ?? 0} <span class="small muted">/ 20</span></span>
+        <span class="obs-kpi-sub">B등급 전체 제외</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">🆕 오늘 신규 진입</span>
+        <span class="obs-kpi-value up">${s.newCount ?? 0}개</span>
+        <span class="obs-kpi-sub">B→A 승격 ${s.upgradedBtoACount ?? 0}개 포함</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">🔗 교집합 (2개+ 메뉴)</span>
+        <span class="obs-kpi-value" style="color:#a5b4fc;">${s.intersectionCount ?? 0}개</span>
+        <span class="obs-kpi-sub">우선순위 상단 배치</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">📉 오늘 이탈 / A→B</span>
+        <span class="obs-kpi-value down">${s.droppedCount ?? 0}개</span>
+        <span class="obs-kpi-sub">등급 하락 A→B ${s.downgradedAtoBCount ?? 0}개</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">📝 내 기록 · 유튜브</span>
+        <span class="obs-kpi-value">${sc.totalCount ?? 0}건</span>
+        <span class="obs-kpi-sub">유튜브 ${sc.youtubeCount ?? 0}편 · 적중률 ${sc.overallHitRatePct !== null && sc.overallHitRatePct !== undefined ? `${sc.overallHitRatePct}%` : '-'}</span>
+      </div>
+    `;
+  }
+
+  // 3) 상단: 오늘 주도 테마와 강도 카드
+  const themesGrid = $('#obsLeadingThemesGrid');
+  const themes = data.leadingThemes || [];
+  const itemsAll = data.items || [];
+  if (themesGrid) {
+    if (!themes.length) {
+      themesGrid.innerHTML = '<div class="muted small" style="padding:14px;">오늘 주도 테마 데이터가 아직 없습니다. 실시간 재집계를 눌러주세요.</div>';
+    } else {
+      themesGrid.innerHTML = themes.map((th) => {
+        const aCount = itemsAll.filter((it) => it.themeName === th.name || (it.matchedThemes || []).some((m) => m.themeName === th.name)).length;
+        const isActive = state.dailyObsThemeFilter === th.name;
+        const rateCls = dirClass(th.changeRate);
+        const strengthBadgeCls = th.strengthScore >= 80 ? 'obs-badge-new' : th.strengthScore >= 65 ? 'obs-badge-upgrade' : 'obs-badge-keep';
+        return `
+          <div class="obs-theme-card ${isActive ? 'active' : ''}" data-obs-theme="${esc(th.name)}">
+            <div class="obs-theme-head">
+              <span class="obs-theme-rank">#${th.rank}</span>
+              <span class="obs-theme-name" title="${esc(th.name)}">${esc(th.name)}</span>
+              <span class="obs-badge ${strengthBadgeCls}">강도 ${th.strengthScore}</span>
+            </div>
+            <div class="obs-strength-bar-wrap">
+              <div class="obs-strength-bar" style="width:${Math.max(8, Math.min(100, th.strengthScore || 0))}%;"></div>
+            </div>
+            <div class="obs-theme-meta">
+              <span class="mono ${rateCls}"><strong>${fmtPct(th.changeRate)}</strong> · 상승 ${th.riseRatioPct ?? 0}%</span>
+              <span class="small"><strong>A등급 ${aCount}종목</strong></span>
+            </div>
+            <div class="obs-theme-issue" title="${esc(th.commonIssueLabel || '')}">
+              ${th.commonIssueLabel ? `📌 ${esc(th.commonIssueLabel)}` : `강도 등급: ${esc(th.strengthLevel || '-')}`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  // 4) 네 메뉴 연동 상태 칩
+  const srcRow = $('#obsSourceStatusRow');
+  if (srcRow && data.sourceStats) {
+    const keys = ['buy_candidates', 'premarket', 'export_growth', 'foreign_buy'];
+    srcRow.innerHTML = keys.map((k) => {
+      const st = data.sourceStats[k] || {};
+      return `<span class="obs-source-pill ${st.ok ? 'ok' : ''}">${st.ok ? '●' : '○'} ${OBS_SOURCE_LABELS[k]} (${st.count ?? 0})</span>`;
+    }).join('');
+  }
+
+  // 5) 중단: A등급 관찰 목록 테이블 렌더링
+  renderDailyObservationTable();
+
+  // 6) 등급 변화 (B→A / A→B) & 이탈 종목
+  renderDailyObservationDiffPanels();
+}
+
+function renderDailyObservationTable() {
+  const data = state.dailyObsData;
+  const tbody = $('#obsTableBody');
+  if (!data || !tbody) return;
+
+  let list = [...(data.items || [])];
+
+  if (state.dailyObsThemeFilter && state.dailyObsThemeFilter !== 'ALL') {
+    list = list.filter((it) =>
+      it.themeName === state.dailyObsThemeFilter ||
+      (it.matchedThemes || []).some((m) => m.themeName === state.dailyObsThemeFilter)
+    );
+  }
+  if (state.dailyObsStatusFilter === 'NEW') {
+    list = list.filter((it) => it.isNew);
+  } else if (state.dailyObsStatusFilter === 'INTERSECTION') {
+    list = list.filter((it) => it.isIntersection);
+  } else if (state.dailyObsStatusFilter === 'B_TO_A') {
+    list = list.filter((it) => it.gradeChange === 'B→A');
+  }
+
+  const q = (state.dailyObsQuery || '').trim().toLowerCase();
+  if (q) {
+    list = list.filter((it) =>
+      String(it.name || '').toLowerCase().includes(q) ||
+      String(it.code || '').toLowerCase().includes(q) ||
+      String(it.themeName || '').toLowerCase().includes(q)
+    );
+  }
+
+  if (state.dailyObsSort === 'new') {
+    list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (b.priorityScore || 0) - (a.priorityScore || 0));
+  } else if (state.dailyObsSort === 'changeRate') {
+    list.sort((a, b) => (b.changeRate ?? -999) - (a.changeRate ?? -999));
+  } else if (state.dailyObsSort === 'themeStrength') {
+    list.sort((a, b) => (b.themeStrengthScore || 0) - (a.themeStrengthScore || 0) || (b.priorityScore || 0) - (a.priorityScore || 0));
+  } else {
+    list.sort((a, b) => (a.rank || 99) - (b.rank || 99));
+  }
+
+  const countPill = $('#obsListCountPill');
+  if (countPill) {
+    const themeTag = state.dailyObsThemeFilter !== 'ALL' ? ` · ${state.dailyObsThemeFilter}` : '';
+    countPill.textContent = `${list.length} / 20개${themeTag}`;
+  }
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="muted" style="text-align:center; padding:26px;">조건에 맞는 주도 테마 내 A등급 종목이 없습니다. (B등급 전체는 표시하지 않습니다)</td></tr>`;
+    return;
+  }
+
+  const recMap = getLatestRecordMapByCode();
+
+  tbody.innerHTML = list.map((it) => {
+    const isSel = state.dailyObsSelectedCode === it.code;
+    const rateCls = dirClass(it.changeRate);
+    const rec = recMap.get(it.code) || null;
+
+    const statusBadges = [];
+    statusBadges.push(`<span class="obs-badge obs-badge-grade-a">A등급</span>`);
+    if (it.gradeChange === 'B→A') {
+      statusBadges.push(`<span class="obs-badge obs-badge-upgrade">⬆️ B→A 신규</span>`);
+    } else if (it.isNew) {
+      statusBadges.push(`<span class="obs-badge obs-badge-new">🆕 신규</span>`);
+    } else if (it.changeStatus === '연속 관찰') {
+      statusBadges.push(`<span class="obs-badge obs-badge-keep">유지</span>`);
+    }
+
+    const menuChips = (it.sources || []).map((src) =>
+      `<span class="obs-menu-chip" title="${esc(src.reason || '')}">${esc(src.shortLabel || OBS_SOURCE_LABELS[src.key] || src.key)} <b>${esc(src.grade)}</b></span>`
+    ).join('');
+
+    const interBadge = it.isIntersection
+      ? `<span class="obs-badge obs-badge-inter">🔗 교집합 ${it.sourceCount}/4</span>`
+      : '';
+
+    const recCell = rec
+      ? `<div class="obs-menu-chips">
+          <span class="obs-badge ${rec.decision === '매수' ? 'obs-badge-grade-a' : rec.decision === '제외' ? 'obs-badge-keep' : 'obs-badge-upgrade'}">${esc(rec.decision)}</span>
+          ${rec.youtubeUploaded ? '<span class="obs-badge obs-badge-new">🎬 YT</span>' : ''}
+        </div>`
+      : `<span class="muted small">미기록</span>`;
+
+    return `
+      <tr class="${isSel ? 'obs-row-selected' : ''}" data-obs-code="${esc(it.code)}">
+        <td class="mono"><strong>#${it.rank}</strong></td>
+        <td>
+          <div><strong>${esc(it.name)}</strong></div>
+          <div class="mono small muted">${esc(it.code)} · ${esc(it.market || 'KRX')}</div>
+        </td>
+        <td>
+          <div><strong>${esc(it.themeName)}</strong></div>
+          <div class="small muted">강도 ${it.themeStrengthScore || '-'} (${esc(it.themeStrengthLevel || '-')})</div>
+        </td>
+        <td>
+          <div class="obs-menu-chips">${statusBadges.join('')}</div>
+          ${it.promotedByIntersection ? '<div class="small muted" style="margin-top:2px;">교집합 시너지 A</div>' : ''}
+        </td>
+        <td class="right mono">
+          <div><strong>${it.price ? `${fmtNum(it.price)}원` : esc(it.priceText || '-')}</strong></div>
+          <div class="small ${rateCls}">${fmtPct(it.changeRate)}</div>
+        </td>
+        <td>
+          <div class="obs-menu-chips">${interBadge}${menuChips}</div>
+        </td>
+        <td>${recCell}</td>
+        <td>
+          <button type="button" class="btn btn-outline btn-sm obs-open-card-btn" data-obs-code="${esc(it.code)}">카드 보기</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderDailyObservationDiffPanels() {
+  const data = state.dailyObsData;
+  if (!data) return;
+
+  const gc = data.gradeChanges || { upgradedBtoA: [], downgradedAtoB: [], totalCount: 0 };
+  const gcCount = $('#obsGradeChangeCount');
+  if (gcCount) gcCount.textContent = `${gc.totalCount || 0}건`;
+
+  const gcBox = $('#obsGradeChangesBox');
+  if (gcBox) {
+    if (!data.comparedDate) {
+      gcBox.innerHTML = '<div class="muted small">오늘이 첫 저장 기준일입니다. 내일(다음 거래일)부터 어제 대비 B→A 승격 및 A→B 하락 종목이 자동 표시됩니다.</div>';
+    } else if (!gc.upgradedBtoA.length && !gc.downgradedAtoB.length) {
+      gcBox.innerHTML = `<div class="muted small">${esc(data.comparedDate)} 대비 등급 변화(B→A, A→B) 종목이 없습니다.</div>`;
+    } else {
+      const upHtml = (gc.upgradedBtoA || []).map((x) => `
+        <div class="obs-diff-row clickable" data-obs-code="${esc(x.code)}">
+          <div>
+            <span class="obs-badge obs-badge-upgrade">⬆️ B→A 신규</span>
+            <strong style="margin-left:6px;">${esc(x.name)}</strong>
+            <span class="mono small muted">${esc(x.code)}</span>
+            <span class="small muted">· ${esc(x.themeName || '-')}</span>
+          </div>
+          <div class="mono ${dirClass(x.changeRate)}">${x.price ? `${fmtNum(x.price)}원` : '-'} (${fmtPct(x.changeRate)})</div>
+        </div>
+      `).join('');
+
+      const downHtml = (gc.downgradedAtoB || []).map((x) => `
+        <div class="obs-diff-row clickable" data-obs-code="${esc(x.code)}">
+          <div>
+            <span class="obs-badge obs-badge-downgrade">⬇️ A→B 하락</span>
+            <strong style="margin-left:6px;">${esc(x.name)}</strong>
+            <span class="mono small muted">${esc(x.code)}</span>
+            <span class="small muted">· ${esc(x.themeName || '-')}</span>
+          </div>
+          <div class="mono ${dirClass(x.changeRate)}">${x.price ? `${fmtNum(x.price)}원` : '-'} (${fmtPct(x.changeRate)})</div>
+        </div>
+      `).join('');
+
+      gcBox.innerHTML = upHtml + downHtml;
+    }
+  }
+
+  const dropped = data.droppedItems || [];
+  const dropCount = $('#obsDroppedCount');
+  if (dropCount) dropCount.textContent = `${dropped.length}건`;
+
+  const dropBox = $('#obsDroppedBox');
+  if (dropBox) {
+    if (!data.comparedDate) {
+      dropBox.innerHTML = '<div class="muted small">오늘 스냅샷이 저장되었습니다. 다음 거래일부터 어제 A등급 20개에서 빠진 이탈 종목이 기록됩니다.</div>';
+    } else if (!dropped.length) {
+      dropBox.innerHTML = `<div class="muted small">${esc(data.comparedDate)} A등급 목록에서 이탈한 종목이 없습니다.</div>`;
+    } else {
+      dropBox.innerHTML = dropped.map((d) => `
+        <div class="obs-diff-row clickable" data-obs-code="${esc(d.code)}">
+          <div>
+            <span class="obs-badge obs-badge-downgrade">이탈</span>
+            <strong style="margin-left:6px;">${esc(d.name)}</strong>
+            <span class="mono small muted">${esc(d.code)}</span>
+            <span class="small muted">· ${esc(d.dropReason || '-')}</span>
+          </div>
+          <div class="small muted mono">
+            전일 #${d.prevRank || '-'} → 현재 ${esc(d.currentGrade || '-')}
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+async function selectDailyObservationStock(code, tf = 'day', scrollToCard = true) {
+  if (!code) return;
+  state.dailyObsSelectedCode = code;
+  state.dailyObsTf = tf;
+
+  // 테이블 하이라이트 즉시 갱신
+  $$('#obsTableBody tr[data-obs-code]').forEach((tr) => {
+    tr.classList.toggle('obs-row-selected', tr.dataset.obsCode === code);
+  });
+  $$('[data-obs-tf]').forEach((b) => b.classList.toggle('active', b.dataset.obsTf === tf));
+
+  const emptyEl = $('#obsDetailEmpty');
+  const contentEl = $('#obsDetailContent');
+  if (emptyEl) emptyEl.classList.add('hidden');
+  if (contentEl) contentEl.classList.remove('hidden');
+
+  $('#obsDetailTitle').textContent = `📊 분석 카드 불러오는 중... (${code})`;
+
+  if (scrollToCard) {
+    $('#obsDetailCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  try {
+    const detail = await apiGet(`/api/daily-observation/stock/${encodeURIComponent(code)}?tf=${encodeURIComponent(tf)}`);
+    if (state.dailyObsSelectedCode !== code) return;
+    state.dailyObsDetail = detail;
+    renderDailyObservationDetail(detail);
+    renderDailyObservationYoutube(detail);
+    syncRecordFormTarget(detail);
+  } catch (err) {
+    showToast(`종목 분석 카드 조회 실패: ${err.message}`);
+    $('#obsDetailTitle').textContent = `📊 종목 분석 카드 오류 (${code})`;
+  }
+}
+
+function renderDailyObservationDetail(detail) {
+  const obs = detail.observation || {};
+  const rateCls = dirClass(detail.changeRate);
+
+  $('#obsDetailTitle').textContent = `${detail.name}`;
+  $('#obsDetailCodeBadge').textContent = `${detail.code} · ${detail.market || 'KRX'}`;
+
+  const gradePill = $('#obsDetailGradePill');
+  if (gradePill) {
+    gradePill.textContent = `${detail.grade || 'A'}등급`;
+    gradePill.classList.remove('hidden');
+  }
+
+  const themePill = $('#obsDetailThemePill');
+  if (themePill) {
+    themePill.textContent = `주도 테마: ${detail.themeName || '-'}${obs.themeStrengthScore ? ` (강도 ${obs.themeStrengthScore})` : ''}`;
+    themePill.classList.remove('hidden');
+  }
+
+  const chgPill = $('#obsDetailChangePill');
+  if (chgPill) {
+    if (obs.gradeChange === 'B→A') {
+      chgPill.textContent = '⬆️ B→A 신규 진입';
+      chgPill.classList.remove('hidden');
+    } else if (obs.isNew) {
+      chgPill.textContent = '🆕 오늘 신규 진입';
+      chgPill.classList.remove('hidden');
+    } else {
+      chgPill.classList.add('hidden');
+    }
+  }
+
+  const priceBar = $('#obsDetailPriceBar');
+  if (priceBar) {
+    priceBar.innerHTML = `
+      <strong class="mono" style="font-size:18px; color:var(--text);">${detail.price ? `${fmtNum(detail.price)}원` : esc(detail.priceText)}</strong>
+      <span class="mono ${rateCls}" style="font-size:15px; font-weight:700;">${fmtPct(detail.changeRate)}</span>
+      <span class="small muted">시가총액 ${esc(detail.marketCapText || '-')}</span>
+      <span class="small muted">거래대금 ${esc(detail.tradingValueText || '-')}</span>
+      <span class="small muted">업종 ${esc(detail.wicsSector || '-')}</span>
+    `;
+  }
+
+  const ytBtn = $('#obsOpenYoutubeBtn');
+  if (ytBtn) ytBtn.disabled = false;
+  const deepBtn = $('#obsOpenDeepStockBtn');
+  if (deepBtn) {
+    deepBtn.disabled = false;
+    deepBtn.dataset.code = detail.code;
+  }
+  const naverLink = $('#obsNaverLink');
+  if (naverLink && detail.links?.naverMain) {
+    naverLink.href = detail.links.naverMain;
+    naverLink.classList.remove('hidden');
+  }
+  const dartLink = $('#obsDartLink');
+  if (dartLink && detail.links?.dartSearch) {
+    dartLink.href = detail.links.dartSearch;
+    dartLink.classList.remove('hidden');
+  }
+
+  // 선정 출처 4개 메뉴 카드 + 교집합 여부
+  const sourcesEl = $('#obsDetailSources');
+  if (sourcesEl) {
+    const srcMap = new Map((obs.sources || []).map((s) => [s.key, s]));
+    const allMenus = [
+      { key: 'buy_candidates', label: '매수 후보 종목 발굴' },
+      { key: 'premarket', label: '장전 후보·테마·공시' },
+      { key: 'export_growth', label: '수출·성장섹터·YoY/QoQ' },
+      { key: 'foreign_buy', label: '외국인 순매수·매수이유' }
+    ];
+    sourcesEl.innerHTML = allMenus.map((m) => {
+      const hit = srcMap.get(m.key);
+      return `
+        <div class="obs-source-card ${hit ? 'matched' : ''}">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
+            <strong>${hit ? '✅' : '○'} ${esc(m.label)}</strong>
+            ${hit ? `<span class="obs-badge obs-badge-grade-a">${esc(hit.grade)}등급${hit.score != null ? ` · ${hit.score}점` : ''}</span>` : '<span class="small muted">미포함</span>'}
+          </div>
+          <div class="small muted">${hit ? esc(hit.reason || '조건 충족') : '해당 메뉴 상위 목록 미등장'}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 차트 렌더링 (캔들 + 5/20/60/120 이동평균선 + 거래량 + RSI 14)
+  requestAnimationFrame(() => {
+    renderInteractiveStockChart({
+      canvas: $('#obsDetailChartCanvas'),
+      legendEl: $('#obsDetailChartLegend'),
+      hoverEl: $('#obsDetailChartHover'),
+      candles: detail.candles || [],
+      configs: OBS_CHART_CONFIGS,
+      levels: detail.chartLevels,
+      visibleCount: detail.tf === 'min60' ? 68 : (detail.tf === 'week' ? 80 : 95),
+      bgColor: state.chartBgColor || '#111827'
+    });
+  });
+
+  // ① 눌림목 여부 판정과 근거
+  const pb = detail.pullbackAnalysis || {};
+  const pbEl = $('#obsDetailPullback');
+  if (pbEl) {
+    const pbBadgeCls = pb.statusCode === 'PULLBACK'
+      ? 'obs-badge-grade-a'
+      : pb.statusCode === 'NEAR_PULLBACK'
+        ? 'obs-badge-upgrade'
+        : pb.statusCode === 'EXTENDED'
+          ? 'obs-badge-new'
+          : 'obs-badge-downgrade';
+    pbEl.innerHTML = `
+      <div class="obs-analysis-head">
+        <h3>📍 눌림목 여부 판정과 근거</h3>
+        <span class="obs-badge ${pbBadgeCls}">${esc(pb.status || '판정 불가')}</span>
+      </div>
+      <div class="small muted mono">
+        20일 고점(${pb.high20 ? `${fmtNum(pb.high20)}원` : '-'}) 대비 <strong>${pb.pullbackFromHighPct !== null && pb.pullbackFromHighPct !== undefined ? `${pb.pullbackFromHighPct}%` : '-'}</strong>
+        · RSI(14) <strong>${detail.technicals?.rsi14 ?? '-'}</strong>
+        · ${esc(detail.technicals?.alignment || '-')}
+      </div>
+      <ul class="obs-reason-list">
+        ${(pb.reasons || []).map((r) => `<li>${esc(r)}</li>`).join('')}
+      </ul>
+    `;
+  }
+
+  // ② 하락할 수 있는 지점 (지지선, 손절 참고 가격)
+  const ds = detail.downsideLevels || {};
+  const dsEl = $('#obsDetailDownside');
+  if (dsEl) {
+    dsEl.innerHTML = `
+      <div class="obs-analysis-head">
+        <h3>🛡️ 하락할 수 있는 지점 (지지선 · 손절 참고)</h3>
+        <span class="obs-badge obs-badge-downgrade">리스크 체크</span>
+      </div>
+      <div class="obs-level-grid">
+        <div class="obs-level-box">
+          <span class="small muted">1차 지지선</span>
+          <strong class="mono">${ds.support1 ? `${fmtNum(ds.support1)}원` : '-'}</strong>
+          <span class="small down mono">${ds.support1Pct != null ? `${ds.support1Pct}%` : '-'} · ${esc(ds.support1Basis || '-')}</span>
+        </div>
+        <div class="obs-level-box">
+          <span class="small muted">2차 지지선</span>
+          <strong class="mono">${ds.support2 ? `${fmtNum(ds.support2)}원` : '-'}</strong>
+          <span class="small down mono">${ds.support2Pct != null ? `${ds.support2Pct}%` : '-'} · ${esc(ds.support2Basis || '-')}</span>
+        </div>
+        <div class="obs-level-box danger">
+          <span class="small muted">손절 참고 가격</span>
+          <strong class="mono up">${ds.stopLossRef ? `${fmtNum(ds.stopLossRef)}원` : '-'}</strong>
+          <span class="small up mono">${ds.stopLossPct != null ? `${ds.stopLossPct}%` : '-'} (이탈 주의)</span>
+        </div>
+      </div>
+      <div class="small muted">${esc(ds.cautionText || '')}</div>
+      <div class="small muted mono">참고 상단 저항: 1차 ${ds.resistance1 ? `${fmtNum(ds.resistance1)}원` : '-'} / 2차 ${ds.resistance2 ? `${fmtNum(ds.resistance2)}원` : '-'}</div>
+    `;
+  }
+
+  // ③ 거래량이 붙고 있는지 여부
+  const vf = detail.volumeAnalysis || {};
+  const vfEl = $('#obsDetailVolume');
+  if (vfEl) {
+    const vfBadgeCls = vf.statusCode === 'STRONG_INFLOW'
+      ? 'obs-badge-new'
+      : vf.statusCode === 'INFLOW'
+        ? 'obs-badge-grade-a'
+        : vf.statusCode === 'LOW'
+          ? 'obs-badge-downgrade'
+          : 'obs-badge-keep';
+    vfEl.innerHTML = `
+      <div class="obs-analysis-head">
+        <h3>📊 거래량이 붙고 있는지 여부</h3>
+        <span class="obs-badge ${vfBadgeCls}">${esc(vf.status || '-')}</span>
+      </div>
+      <div class="small muted mono">
+        20일 평균 대비 <strong>${vf.ratio != null ? `${vf.ratio}배 (${vf.ratioPct}%)` : '-'}</strong>
+        ${vf.vol60RatioPct != null ? ` · 60분봉 <strong>${vf.vol60RatioPct}%</strong>` : ''}
+      </div>
+      <ul class="obs-reason-list">
+        ${(vf.details || []).map((d) => `<li>${esc(d)}</li>`).join('')}
+      </ul>
+    `;
+  }
+
+  // ④ 외국인·기관 수급
+  const fl = detail.investorFlow || {};
+  const flEl = $('#obsDetailFlow');
+  if (flEl) {
+    const f5 = fl.cum5d?.foreign;
+    const i5 = fl.cum5d?.institution;
+    const f20 = fl.cum20d?.foreign;
+    const i20 = fl.cum20d?.institution;
+    flEl.innerHTML = `
+      <div class="obs-analysis-head">
+        <h3>🌏 외국인 · 기관 수급</h3>
+        <span class="obs-badge ${(f5 > 0 && i5 > 0) ? 'obs-badge-grade-a' : 'obs-badge-keep'}">${esc(fl.status || '-')}</span>
+      </div>
+      <div class="small muted mono">
+        5일 누적: 외국인 <strong class="${dirClass(f5)}">${fmtSigned(f5)}주</strong> · 기관 <strong class="${dirClass(i5)}">${fmtSigned(i5)}주</strong>
+        ${fl.foreignStreak >= 2 ? ` · 외국인 ${fl.foreignStreak}일 연속 순매수` : ''}
+      </div>
+      <div class="small muted mono">
+        20일 누적: 외국인 <strong class="${dirClass(f20)}">${fmtSigned(f20)}주</strong> · 기관 <strong class="${dirClass(i20)}">${fmtSigned(i20)}주</strong>
+        ${fl.foreignRatio != null ? ` · 외인보유 ${fl.foreignRatio}%` : ''}
+      </div>
+      ${(fl.daily || []).length ? `
+        <table class="obs-flow-mini-table mono">
+          <thead>
+            <tr><th>일자</th><th>외국인(주)</th><th>기관(주)</th></tr>
+          </thead>
+          <tbody>
+            ${fl.daily.map((r) => `
+              <tr>
+                <td>${esc(r.date || '-')}</td>
+                <td class="${dirClass(r.foreign)}">${fmtSigned(r.foreign)}</td>
+                <td class="${dirClass(r.institution)}">${fmtSigned(r.institution)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '<div class="small muted">일별 수급 데이터가 없습니다.</div>'}
+    `;
+  }
+}
+
+function renderDailyObservationYoutube(detail) {
+  const yt = detail?.youtubePack;
+  if (!yt) return;
+
+  const tag = $('#obsYoutubeStockTag');
+  if (tag) tag.textContent = `${detail.name} (${detail.code})`;
+  const safety = $('#obsYoutubeSafetyBadge');
+  if (safety) {
+    safety.textContent = yt.safetyVerified ? '✅ 추천 표현 차단 검증 완료' : '⚠️ 표현 재검토 필요';
+  }
+
+  const titlesEl = $('#obsYoutubeTitlesList');
+  if (titlesEl) {
+    titlesEl.innerHTML = (yt.titles || []).map((t, idx) => `
+      <div class="obs-yt-title-item">
+        <span><strong class="mono muted" style="margin-right:6px;">#${idx + 1}</strong>${esc(t)}</span>
+        <button type="button" class="btn btn-ghost btn-sm obs-copy-title-btn" data-copy-idx="${idx}">복사</button>
+      </div>
+    `).join('');
+  }
+
+  const longEl = $('#obsYoutubeLongText');
+  if (longEl) longEl.value = yt.longFormOutline || '';
+
+  const shortsEl = $('#obsYoutubeShortsText');
+  if (shortsEl) shortsEl.value = yt.shorts45s || '';
+}
+
+function syncRecordFormTarget(detail) {
+  if (!detail) return;
+  const editId = $('#obsRecordEditId')?.value;
+  if (editId) return; // 기존 기록 수정 중일 때는 덮어쓰지 않음
+  const lbl = $('#obsRecordStockLabel');
+  if (lbl) {
+    lbl.className = '';
+    lbl.textContent = `${detail.name} (${detail.code}) · ${detail.themeName || '-'} · 기록 기준가 ${detail.price ? `${fmtNum(detail.price)}원` : '-'}`;
+  }
+}
+
+function setObsDecision(decision) {
+  state.dailyObsDecision = decision;
+  $$('#obsRecordForm .obs-decision-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.decision === decision);
+  });
+}
+
+function resetObsRecordForm() {
+  if ($('#obsRecordEditId')) $('#obsRecordEditId').value = '';
+  if ($('#obsRecordReason')) $('#obsRecordReason').value = '';
+  if ($('#obsRecordYoutubeCheck')) $('#obsRecordYoutubeCheck').checked = false;
+  if ($('#obsRecordYoutubeTitle')) $('#obsRecordYoutubeTitle').value = '';
+  setObsDecision('관망');
+  $('#obsRecordCancelEditBtn')?.classList.add('hidden');
+  if ($('#obsRecordSaveBtn')) $('#obsRecordSaveBtn').textContent = '💾 판단 기록 저장';
+  if (state.dailyObsDetail) syncRecordFormTarget(state.dailyObsDetail);
+}
+
+async function loadDailyObservationRecords(silent = false) {
+  try {
+    const res = await apiGet('/api/daily-observation/records');
+    state.dailyObsRecordsData = res;
+    renderDailyObservationRecords();
+    if (state.dailyObsData) renderDailyObservation();
+    if (!silent) showToast('기록된 종목의 실시간 등락률과 성적표가 갱신되었습니다.');
+  } catch (err) {
+    console.error('[DailyObs Records Error]', err);
+    if (!silent) showToast(`성적표 조회 실패: ${err.message}`);
+  }
+}
+
+function renderDailyObservationRecords() {
+  const data = state.dailyObsRecordsData;
+  if (!data) return;
+
+  const sc = data.scorecard || {};
+  const scEl = $('#obsScorecardSummary');
+  if (scEl) {
+    const buyRateStr = sc.buyHitRatePct != null ? `${sc.buyHitRatePct}%` : '-';
+    const exRateStr = sc.excludeHitRatePct != null ? `${sc.excludeHitRatePct}%` : '-';
+    scEl.innerHTML = `
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">전체 기록 (맞음/틀림 투명 집계)</span>
+        <span class="obs-kpi-value">${sc.totalCount ?? 0}건</span>
+        <span class="obs-kpi-sub">맞음 ${sc.overallHits ?? 0} · 틀림 ${sc.overallMisses ?? 0}</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">🟢 매수 판단 성적표</span>
+        <span class="obs-kpi-value ${dirClass(sc.buyAvgReturnPct)}">${sc.buyAvgReturnPct != null ? fmtPct(sc.buyAvgReturnPct) : '-'}</span>
+        <span class="obs-kpi-sub">${sc.buyCount ?? 0}건 · 맞음 ${sc.buyHits ?? 0} / 틀림 ${sc.buyMisses ?? 0} (${buyRateStr})</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">⚪ 제외 판단 회피 성적표</span>
+        <span class="obs-kpi-value">${exRateStr}</span>
+        <span class="obs-kpi-sub">${sc.excludeCount ?? 0}건 · 회피 ${sc.excludeHits ?? 0} / 놓침 ${sc.excludeMisses ?? 0}</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">🟡 관망 기록</span>
+        <span class="obs-kpi-value">${sc.watchCount ?? 0}건</span>
+        <span class="obs-kpi-sub">전체 평균 등락 ${sc.allAvgReturnPct != null ? fmtPct(sc.allAvgReturnPct) : '-'}</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">🎬 유튜브 제작 완료</span>
+        <span class="obs-kpi-value up">${sc.youtubeCount ?? 0}편</span>
+        <span class="obs-kpi-sub">업로드 여부 추적 중</span>
+      </div>
+    `;
+  }
+
+  const upd = $('#obsRecordsUpdatedText');
+  if (upd) upd.textContent = data.updatedAtKst ? `실시간 추적 기준: ${data.updatedAtKst}` : '';
+
+  const tbody = $('#obsRecordsTableBody');
+  if (!tbody) return;
+
+  let records = [...(data.records || [])];
+  const f = state.dailyObsRecordFilter || 'ALL';
+  if (f === '매수' || f === '관망' || f === '제외') {
+    records = records.filter((r) => r.decision === f);
+  } else if (f === 'YOUTUBE') {
+    records = records.filter((r) => r.youtubeUploaded);
+  } else if (f === 'HIT') {
+    records = records.filter((r) => r.outcomeCode === 'HIT');
+  } else if (f === 'MISS') {
+    records = records.filter((r) => r.outcomeCode === 'MISS');
+  }
+
+  if (!records.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center; padding:22px;">표시할 기록이 없습니다.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = records.map((r) => {
+    const retCls = dirClass(r.returnPct);
+    const decCls = r.decision === '매수' ? 'obs-badge-grade-a' : r.decision === '제외' ? 'obs-badge-keep' : 'obs-badge-upgrade';
+    const outCls = r.outcomeCode === 'HIT' ? 'obs-outcome-hit' : r.outcomeCode === 'MISS' ? 'obs-outcome-miss' : 'obs-outcome-pending';
+    return `
+      <tr>
+        <td class="mono small">
+          <div>${esc(r.date)}</div>
+          <div class="muted">+${r.daysElapsed ?? 0}일</div>
+        </td>
+        <td>
+          <a href="#" class="obs-rec-jump" data-obs-code="${esc(r.code)}"><strong>${esc(r.name)}</strong></a>
+          <div class="small muted">${esc(r.code)} · ${esc(r.themeName || '-')}</div>
+        </td>
+        <td><span class="obs-badge ${decCls}">${esc(r.decision)}</span></td>
+        <td class="right mono small">
+          <div>${fmtNum(r.recordedPrice)}원 → <strong>${fmtNum(r.currentPrice)}원</strong></div>
+          ${r.stopLossBroken ? '<div class="up">⚠️ 손절 참고가 이탈</div>' : ''}
+        </td>
+        <td class="right mono ${retCls}">
+          <strong>${fmtPct(r.returnPct)}</strong>
+          <div class="small">${fmtSigned(r.priceDiff)}원</div>
+        </td>
+        <td><span class="obs-outcome-badge ${outCls}">${esc(r.outcome || '-')}</span></td>
+        <td class="small">
+          ${r.youtubeUploaded
+            ? `<span class="obs-badge obs-badge-new" title="${esc(r.youtubeTitle || '')}">🎬 올림</span>`
+            : '<span class="muted">미업로드</span>'}
+        </td>
+        <td class="small" style="max-width:220px; word-break:keep-all;">
+          <div>${esc(r.reason || '-')}</div>
+          ${r.youtubeTitle ? `<div class="muted" style="margin-top:2px;">🎬 ${esc(r.youtubeTitle)}</div>` : ''}
+        </td>
+        <td>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn btn-ghost btn-sm obs-rec-edit-btn" data-rec-id="${esc(r.id)}">수정</button>
+            <button type="button" class="btn btn-ghost btn-sm obs-rec-del-btn" data-rec-id="${esc(r.id)}">삭제</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function bindDailyObservationEvents() {
+  // 기준 날짜 변경
+  $('#obsDateSelect')?.addEventListener('change', (e) => {
+    state.dailyObsDate = e.target.value || 'today';
+    state.dailyObsThemeFilter = 'ALL';
+    loadDailyObservation(false, false);
+  });
+
+  // 실시간 재집계
+  $('#obsRefreshBtn')?.addEventListener('click', () => {
+    state.dailyObsDate = 'today';
+    loadDailyObservation(false, true);
+  });
+
+  // 전체 주도 테마 보기
+  $('#obsResetThemeBtn')?.addEventListener('click', () => {
+    state.dailyObsThemeFilter = 'ALL';
+    renderDailyObservation();
+  });
+
+  // 상단 주도 테마 카드 클릭 -> 테마 필터 토글
+  $('#obsLeadingThemesGrid')?.addEventListener('click', (e) => {
+    const card = e.target.closest('.obs-theme-card[data-obs-theme]');
+    if (!card) return;
+    const themeName = card.dataset.obsTheme;
+    state.dailyObsThemeFilter = state.dailyObsThemeFilter === themeName ? 'ALL' : themeName;
+    renderDailyObservation();
+  });
+
+  // 중단 상태 필터 (전체 / 신규 / 교집합 / B→A)
+  $('#obsStatusFilterGroup')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-obs-filter]');
+    if (!btn) return;
+    $$('#obsStatusFilterGroup [data-obs-filter]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.dailyObsStatusFilter = btn.dataset.obsFilter;
+    renderDailyObservationTable();
+  });
+
+  // 검색 및 정렬
+  $('#obsSearchInput')?.addEventListener('input', (e) => {
+    state.dailyObsQuery = e.target.value || '';
+    renderDailyObservationTable();
+  });
+  $('#obsSortSelect')?.addEventListener('change', (e) => {
+    state.dailyObsSort = e.target.value || 'priority';
+    renderDailyObservationTable();
+  });
+
+  // 중단 테이블 행 클릭 -> 하단 종목 분석 카드 열기
+  $('#obsTableBody')?.addEventListener('click', (e) => {
+    const rowOrBtn = e.target.closest('[data-obs-code]');
+    if (!rowOrBtn) return;
+    selectDailyObservationStock(rowOrBtn.dataset.obsCode, state.dailyObsTf || 'day', true);
+  });
+
+  // 등급 변화 / 이탈 종목 클릭 -> 하단 분석 카드 열기
+  $('#obsGradeChangesBox')?.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-obs-code]');
+    if (row) selectDailyObservationStock(row.dataset.obsCode, state.dailyObsTf || 'day', true);
+  });
+  $('#obsDroppedBox')?.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-obs-code]');
+    if (row) selectDailyObservationStock(row.dataset.obsCode, state.dailyObsTf || 'day', true);
+  });
+
+  // 차트 주기 전환 (일봉 / 주봉 / 60분봉)
+  $$('[data-obs-tf]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!state.dailyObsSelectedCode) return;
+      selectDailyObservationStock(state.dailyObsSelectedCode, btn.dataset.obsTf, false);
+    });
+  });
+
+  // 종목 심층 분석 열기
+  $('#obsOpenDeepStockBtn')?.addEventListener('click', () => {
+    const code = $('#obsOpenDeepStockBtn')?.dataset?.code || state.dailyObsSelectedCode;
+    if (code) openStockAnalyzer(code);
+  });
+
+  // 유튜브 변환 버튼 & 복사 버튼들
+  $('#obsOpenYoutubeBtn')?.addEventListener('click', () => {
+    if (!state.dailyObsDetail) {
+      showToast('먼저 분석할 종목을 선택해주세요.');
+      return;
+    }
+    const card = $('#obsYoutubeCard');
+    if (card) {
+      card.classList.remove('hidden');
+      renderDailyObservationYoutube(state.dailyObsDetail);
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+  $('#obsCloseYoutubeBtn')?.addEventListener('click', () => {
+    $('#obsYoutubeCard')?.classList.add('hidden');
+  });
+  $('#obsYoutubeTitlesList')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.obs-copy-title-btn[data-copy-idx]');
+    if (!btn || !state.dailyObsDetail?.youtubePack) return;
+    const idx = Number(btn.dataset.copyIdx);
+    const title = state.dailyObsDetail.youtubePack.titles?.[idx];
+    if (title) copyTextToClipboard(title, `제목 후보 #${idx + 1}`);
+  });
+  $('#obsCopyTitlesBtn')?.addEventListener('click', () => {
+    const titles = state.dailyObsDetail?.youtubePack?.titles || [];
+    if (titles.length) copyTextToClipboard(titles.map((t, i) => `${i + 1}. ${t}`).join('\n'), '제목 후보 전체');
+  });
+  $('#obsCopyLongBtn')?.addEventListener('click', () => {
+    const text = $('#obsYoutubeLongText')?.value || '';
+    if (text) copyTextToClipboard(text, '롱폼 대본 개요');
+  });
+  $('#obsCopyShortsBtn')?.addEventListener('click', () => {
+    const text = $('#obsYoutubeShortsText')?.value || '';
+    if (text) copyTextToClipboard(text, '45초 쇼츠 대본');
+  });
+  $('#obsCopyAllYoutubeBtn')?.addEventListener('click', () => {
+    const yt = state.dailyObsDetail?.youtubePack;
+    if (!yt) return;
+    const combined = [
+      '=== 영상 제목 후보 ===',
+      ...(yt.titles || []).map((t, i) => `${i + 1}. ${t}`),
+      '',
+      '=== 롱폼 대본 개요 ===',
+      yt.longFormOutline || '',
+      '',
+      '=== 45초 쇼츠 대본 ===',
+      yt.shorts45s || ''
+    ].join('\n');
+    copyTextToClipboard(combined, '유튜브 전체 패키지');
+  });
+
+  // 판단 선택 버튼 (매수 / 관망 / 제외)
+  $$('#obsRecordForm .obs-decision-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setObsDecision(btn.dataset.decision));
+  });
+
+  // 수정 취소
+  $('#obsRecordCancelEditBtn')?.addEventListener('click', () => resetObsRecordForm());
+
+  // 기록 저장 폼 제출
+  $('#obsRecordForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = ($('#obsRecordEditId')?.value || '').trim();
+    const editingRec = editId ? (state.dailyObsRecordsData?.records || []).find((r) => r.id === editId) : null;
+    const detail = state.dailyObsDetail;
+
+    if (!editingRec && !detail) {
+      showToast('먼저 위 목록에서 기록할 종목을 선택해주세요.');
+      return;
+    }
+
+    const payload = editingRec
+      ? {
+        id: editingRec.id,
+        code: editingRec.code,
+        name: editingRec.name,
+        themeName: editingRec.themeName,
+        gradeAtRecord: editingRec.gradeAtRecord,
+        recordedPrice: editingRec.recordedPrice,
+        supportPrice: editingRec.supportPrice,
+        stopLossRef: editingRec.stopLossRef,
+        pullbackStatus: editingRec.pullbackStatus,
+        sourceMenus: editingRec.sourceMenus,
+        isIntersection: editingRec.isIntersection,
+        decision: state.dailyObsDecision,
+        reason: ($('#obsRecordReason')?.value || '').trim(),
+        youtubeUploaded: Boolean($('#obsRecordYoutubeCheck')?.checked),
+        youtubeTitle: ($('#obsRecordYoutubeTitle')?.value || '').trim()
+      }
+      : {
+        code: detail.code,
+        name: detail.name,
+        themeName: detail.themeName,
+        gradeAtRecord: detail.grade || 'A',
+        recordedPrice: detail.price,
+        supportPrice: detail.downsideLevels?.support1 || null,
+        stopLossRef: detail.downsideLevels?.stopLossRef || null,
+        pullbackStatus: detail.pullbackAnalysis?.status || '',
+        sourceMenus: (detail.observation?.sources || []).map((s) => s.label),
+        isIntersection: Boolean(detail.observation?.isIntersection),
+        decision: state.dailyObsDecision,
+        reason: ($('#obsRecordReason')?.value || '').trim(),
+        youtubeUploaded: Boolean($('#obsRecordYoutubeCheck')?.checked),
+        youtubeTitle: ($('#obsRecordYoutubeTitle')?.value || '').trim()
+      };
+
+    const saveBtn = $('#obsRecordSaveBtn');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = '저장 중...';
+    }
+    try {
+      const res = await apiPost('/api/daily-observation/records', payload);
+      if (res.tracking) {
+        state.dailyObsRecordsData = res.tracking;
+        renderDailyObservationRecords();
+        if (state.dailyObsData) renderDailyObservation();
+      }
+      resetObsRecordForm();
+      showToast(`${payload.name} (${payload.decision}) 판단 기록이 저장되었습니다.`);
+    } catch (err) {
+      showToast(`기록 저장 실패: ${err.message}`);
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '💾 판단 기록 저장';
+      }
+    }
+  });
+
+  // 성적표 실시간 수익률 갱신 & 필터
+  $('#obsRefreshRecordsBtn')?.addEventListener('click', () => loadDailyObservationRecords(false));
+  $('#obsRecordFilterGroup')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rec-filter]');
+    if (!btn) return;
+    $$('#obsRecordFilterGroup [data-rec-filter]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.dailyObsRecordFilter = btn.dataset.recFilter;
+    renderDailyObservationRecords();
+  });
+
+  // 성적표 테이블 내 종목 클릭 / 수정 / 삭제
+  $('#obsRecordsTableBody')?.addEventListener('click', async (e) => {
+    const jump = e.target.closest('.obs-rec-jump[data-obs-code]');
+    if (jump) {
+      e.preventDefault();
+      selectDailyObservationStock(jump.dataset.obsCode, state.dailyObsTf || 'day', true);
+      return;
+    }
+
+    const editBtn = e.target.closest('.obs-rec-edit-btn[data-rec-id]');
+    if (editBtn) {
+      const rec = (state.dailyObsRecordsData?.records || []).find((r) => r.id === editBtn.dataset.recId);
+      if (!rec) return;
+      $('#obsRecordEditId').value = rec.id;
+      $('#obsRecordStockLabel').className = '';
+      $('#obsRecordStockLabel').textContent = `[수정] ${rec.name} (${rec.code}) · ${rec.date} 기록가 ${fmtNum(rec.recordedPrice)}원`;
+      setObsDecision(rec.decision);
+      $('#obsRecordReason').value = rec.reason || '';
+      $('#obsRecordYoutubeCheck').checked = Boolean(rec.youtubeUploaded);
+      $('#obsRecordYoutubeTitle').value = rec.youtubeTitle || '';
+      $('#obsRecordCancelEditBtn')?.classList.remove('hidden');
+      $('#obsRecordSaveBtn').textContent = '💾 수정 내용 저장';
+      $('#obsRecordForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const delBtn = e.target.closest('.obs-rec-del-btn[data-rec-id]');
+    if (delBtn) {
+      const id = delBtn.dataset.recId;
+      if (!confirm('이 관찰 기록을 삭제하시겠습니까?')) return;
+      try {
+        const res = await apiPost('/api/daily-observation/records/delete', { id });
+        if (res.tracking) {
+          state.dailyObsRecordsData = res.tracking;
+          renderDailyObservationRecords();
+          if (state.dailyObsData) renderDailyObservation();
+        }
+        showToast('기록이 삭제되었습니다.');
+      } catch (err) {
+        showToast(`삭제 실패: ${err.message}`);
+      }
+    }
+  });
 }
 
 boot();

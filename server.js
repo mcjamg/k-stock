@@ -51,6 +51,14 @@ import {
   clearMacroIssuesCache,
   runMacroIssuesEngine
 } from './lib/macroIssuesAnalyzer.js';
+import {
+  clearDailyObservationCache,
+  deleteObservationRecord,
+  getDailyObservationDetail,
+  getObservationRecordsWithTracking,
+  runDailyObservationEngine,
+  saveObservationRecord
+} from './lib/dailyObservationAnalyzer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -296,6 +304,10 @@ const triggeredToday = new Set();
 const MACRO_REFRESH_SLOTS = ['08:30', '15:45', '20:00'];
 const macroTriggeredToday = new Set();
 
+// Daily Observation A-grade snapshot schedule (08:40 / 15:50 / 20:10 KST)
+const OBSERVATION_REFRESH_SLOTS = ['08:40', '15:50', '20:10'];
+const observationTriggeredToday = new Set();
+
 function checkSchedule() {
   const cfg = loadConfig();
   const nowKst = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
@@ -314,6 +326,17 @@ function checkSchedule() {
       runMacroIssuesEngine({ date: 'today', forceRefresh: true })
         .then(() => console.log(`[MacroIssues Scheduler] Refreshed cache for ${hm} KST`))
         .catch((err) => console.error('[MacroIssues Scheduler Error]', err.message));
+    }
+  }
+
+  if (OBSERVATION_REFRESH_SLOTS.includes(hm)) {
+    const obsRunKey = `${dateKey}_obs_${hm}`;
+    if (!observationTriggeredToday.has(obsRunKey)) {
+      observationTriggeredToday.add(obsRunKey);
+      clearDailyObservationCache();
+      runDailyObservationEngine({ date: 'today', forceRefresh: true })
+        .then(() => console.log(`[DailyObservation Scheduler] Saved A-grade snapshot for ${hm} KST`))
+        .catch((err) => console.error('[DailyObservation Scheduler Error]', err.message));
     }
   }
 
@@ -408,6 +431,42 @@ const server = http.createServer(async (req, res) => {
         const dateParam = urlObj.searchParams.get('date') === 'yesterday' ? 'yesterday' : 'today';
         const forceRefresh = urlObj.searchParams.get('refresh') === '1';
         const data = await runMacroIssuesEngine({ date: dateParam, forceRefresh });
+        return sendJson(res, 200, data);
+      }
+
+      if (pathname === '/api/daily-observation' && req.method === 'GET') {
+        const dateParam = urlObj.searchParams.get('date') || 'today';
+        const forceRefresh = urlObj.searchParams.get('refresh') === '1';
+        const data = await runDailyObservationEngine({ date: dateParam, forceRefresh });
+        return sendJson(res, 200, data);
+      }
+
+      if (pathname === '/api/daily-observation/records' && req.method === 'GET') {
+        const data = await getObservationRecordsWithTracking();
+        return sendJson(res, 200, data);
+      }
+
+      if (pathname === '/api/daily-observation/records' && req.method === 'POST') {
+        const body = await readBody(req);
+        const saved = saveObservationRecord(body);
+        const tracking = await getObservationRecordsWithTracking();
+        return sendJson(res, 200, { ok: true, saved, tracking });
+      }
+
+      if (pathname === '/api/daily-observation/records/delete' && req.method === 'POST') {
+        const body = await readBody(req);
+        const result = deleteObservationRecord(body.id);
+        const tracking = await getObservationRecordsWithTracking();
+        return sendJson(res, 200, { ok: true, result, tracking });
+      }
+
+      if (pathname.startsWith('/api/daily-observation/stock/') && req.method === 'GET') {
+        const code = pathname.split('/')[4];
+        const tf = urlObj.searchParams.get('tf') || 'day';
+        if (!/^[A-Za-z0-9]{5,8}$/.test(code)) {
+          return sendJson(res, 400, { error: '유효한 종목코드(6자리)를 입력해주세요.' });
+        }
+        const data = await getDailyObservationDetail(code, tf);
         return sendJson(res, 200, data);
       }
 
@@ -581,6 +640,7 @@ const server = http.createServer(async (req, res) => {
         clearCache();
         clearBuyCandidateCache();
         clearMacroIssuesCache();
+        clearDailyObservationCache();
         return sendJson(res, 200, { ok: true, message: '실시간 캐시가 초기화되었습니다.' });
       }
 

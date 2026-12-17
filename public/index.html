@@ -120,6 +120,11 @@
             <span>오늘의 매크로·이슈·테마</span>
             <span id="navMacroIssuesBadge" class="nav-badge">TOP 5</span>
           </button>
+          <button class="nav-item" data-tab="daily-observation">
+            <span class="nav-icon">👁️</span>
+            <span>오늘의 관찰 종목</span>
+            <span id="navDailyObsBadge" class="nav-badge">A·20</span>
+          </button>
           <button class="nav-item" data-tab="buy-candidates">
             <span class="nav-icon">💎</span>
             <span>매수 후보 종목 발굴</span>
@@ -222,7 +227,8 @@
               <p id="overviewTimestamp" class="muted">실시간 연동 데이터 로딩 중...</p>
             </div>
             <div class="header-actions">
-              <button class="btn btn-primary btn-sm" data-go="macro-issues">🧭 오늘의 매크로·이슈·테마</button>
+              <button class="btn btn-primary btn-sm" data-go="daily-observation">👁️ 오늘의 관찰 종목</button>
+              <button class="btn btn-outline btn-sm" data-go="macro-issues">🧭 오늘의 매크로·이슈·테마</button>
               <button class="btn btn-outline btn-sm" data-go="report">📋 오늘의 데일리 리포트 보기</button>
             </div>
           </div>
@@ -354,6 +360,318 @@
               </div>
               <div id="overviewForeignSummary" class="stack-sm">
                 <div class="muted small">외국인 순매수 데이터 불러오는 중...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: TODAY'S DAILY OBSERVATION (오늘의 관찰 종목 — 주도 테마 A등급 20개 · 변화감지 · 분석카드 · 기록/성적표 · 유튜브 변환) -->
+        <section id="tab-daily-observation" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h1>👁️ 오늘의 관찰 종목 <span class="pill pill-analysis">차트 분석 공부 · 기록 · 유튜브 제작</span></h1>
+              <p id="obsHeaderMeta" class="muted">주도 테마 안의 A등급 종목 최대 20개 · 어제 대비 신규/이탈/등급변화(B→A) 감지 · 교집합 우선 정렬</p>
+            </div>
+            <div class="header-actions obs-header-controls">
+              <label class="obs-date-picker-label">
+                <span class="small muted">기준 날짜</span>
+                <select id="obsDateSelect" class="obs-select" title="저장된 날짜별 A등급 20개 목록 조회">
+                  <option value="today">오늘 (실시간)</option>
+                </select>
+              </label>
+              <button id="obsRefreshBtn" class="btn btn-primary btn-sm">↻ 실시간 재집계</button>
+            </div>
+          </div>
+
+          <div class="obs-disclaimer-box" role="note">
+            <span class="pill pill-disclaimer">⚠️ 투자 유의</span>
+            <span>본 화면은 차트 분석 공부와 기록이 목적이며, <strong>종목 추천이 아니며 투자 판단과 책임은 본인에게 있습니다.</strong></span>
+          </div>
+
+          <!-- 상단: 오늘 주도 테마와 강도 -->
+          <div class="card obs-section-card" id="obsTopSection">
+            <div class="card-header">
+              <div>
+                <h2>🔥 상단 · 오늘 주도 테마와 강도 <span id="obsComparedBadge" class="pill pill-fact">비교 기준 확인 중</span></h2>
+                <p class="muted small">1단계: 오늘의 매크로·이슈·테마에서 정한 주도 테마와 강도를 먼저 확인하고, 카드를 누르면 해당 테마의 A등급 종목만 모아볼 수 있습니다.</p>
+              </div>
+              <button id="obsResetThemeBtn" class="btn btn-outline btn-sm">전체 주도 테마 보기</button>
+            </div>
+
+            <div id="obsSummaryKpi" class="obs-kpi-strip">
+              <div class="obs-kpi-item"><span class="muted small">불러오는 중...</span></div>
+            </div>
+
+            <div id="obsLeadingThemesGrid" class="obs-themes-grid">
+              <div class="loading-box"><div class="spinner"></div>주도 테마 및 네 메뉴 A등급 종목을 통합 분석 중입니다...</div>
+            </div>
+          </div>
+
+          <!-- 중단: A등급 관찰 20개 목록 (신규 / 이탈 / 교집합 / 등급변화) -->
+          <div class="card obs-section-card" id="obsMiddleSection">
+            <div class="card-header">
+              <div>
+                <h2>🎯 중단 · 주도 테마 내 A등급 관찰 목록 <span id="obsListCountPill" class="pill pill-analysis">최대 20개</span></h2>
+                <p class="muted small">네 메뉴(매수 후보 · 장전 후보 · 수출·성장섹터 · 외국인 순매수) 통합 · 두 곳 이상 교집합 우선 · B등급 전체 제외 (단, B→A 승격은 신규 진입 표시)</p>
+              </div>
+              <div id="obsSourceStatusRow" class="obs-source-status-row"></div>
+            </div>
+
+            <div class="obs-toolbar">
+              <div class="btn-group" id="obsStatusFilterGroup">
+                <button class="btn btn-sm active" data-obs-filter="ALL">전체 A등급</button>
+                <button class="btn btn-sm" data-obs-filter="NEW">🆕 신규 진입</button>
+                <button class="btn btn-sm" data-obs-filter="INTERSECTION">🔗 교집합 (2+)</button>
+                <button class="btn btn-sm" data-obs-filter="B_TO_A">⬆️ B→A 승격</button>
+              </div>
+              <div class="obs-toolbar-right">
+                <input id="obsSearchInput" type="text" class="obs-input" placeholder="종목명·코드·테마 검색..." />
+                <select id="obsSortSelect" class="obs-select">
+                  <option value="priority">교집합 · 우선순위순</option>
+                  <option value="new">신규 진입 우선</option>
+                  <option value="changeRate">등락률 높은순</option>
+                  <option value="themeStrength">주도 테마 강도순</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table obs-table">
+                <thead>
+                  <tr>
+                    <th style="width:48px;">순위</th>
+                    <th>종목명 · 코드</th>
+                    <th>주도 테마 (강도)</th>
+                    <th>등급 · 변화</th>
+                    <th class="right">현재가 · 등락률</th>
+                    <th>선정 메뉴 · 교집합</th>
+                    <th>내 기록</th>
+                    <th style="width:92px;">분석 카드</th>
+                  </tr>
+                </thead>
+                <tbody id="obsTableBody">
+                  <tr><td colspan="8" class="muted" style="text-align:center; padding:28px;">오늘의 관찰 종목을 불러오는 중입니다...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 변화 감지: 등급 변화(B→A, A→B) & 오늘 이탈 종목 -->
+            <div class="grid-2 obs-diff-grid">
+              <div class="obs-subpanel">
+                <div class="obs-subpanel-head">
+                  <h3>🔄 등급 변화 종목 (B→A 승격 · A→B 하락)</h3>
+                  <span id="obsGradeChangeCount" class="pill pill-forecast">0건</span>
+                </div>
+                <div id="obsGradeChangesBox" class="stack-sm">
+                  <div class="muted small">어제 저장 기록과 비교한 등급 변화가 표시됩니다.</div>
+                </div>
+              </div>
+              <div class="obs-subpanel">
+                <div class="obs-subpanel-head">
+                  <h3>📉 오늘 A등급 목록 이탈 종목</h3>
+                  <span id="obsDroppedCount" class="pill pill-warn">0건</span>
+                </div>
+                <div id="obsDroppedBox" class="stack-sm">
+                  <div class="muted small">어제 A등급 20개에 있었으나 오늘 빠진 종목이 기록됩니다.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 하단: 선택한 종목 분석 카드 + 유튜브 변환 + 나의 판단 기록 & 투명 성적표 -->
+          <div id="obsBottomSection" class="stack-lg">
+            <!-- 1) 선택한 종목 분석 카드 -->
+            <div class="card obs-section-card" id="obsDetailCard">
+              <div class="card-header obs-detail-header">
+                <div>
+                  <div class="obs-detail-title-row">
+                    <h2 id="obsDetailTitle">📊 하단 · 종목 분석 카드</h2>
+                    <span id="obsDetailCodeBadge" class="mono muted">종목을 선택하세요</span>
+                    <span id="obsDetailGradePill" class="pill pill-fact hidden">A등급</span>
+                    <span id="obsDetailThemePill" class="pill pill-analysis hidden"></span>
+                    <span id="obsDetailChangePill" class="pill pill-forecast hidden"></span>
+                  </div>
+                  <div id="obsDetailPriceBar" class="obs-detail-price-bar muted small">위 목록에서 종목을 클릭하면 차트, 눌림목 판정, 지지선·손절 참고가, 거래량, 수급을 한 화면에 보여줍니다.</div>
+                </div>
+                <div class="header-actions">
+                  <button id="obsOpenYoutubeBtn" class="btn btn-primary btn-sm" disabled>🎬 유튜브 변환</button>
+                  <button id="obsOpenDeepStockBtn" class="btn btn-outline btn-sm" disabled>📈 심층 분석 열기</button>
+                  <a id="obsNaverLink" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm hidden">네이버 ↗</a>
+                  <a id="obsDartLink" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm hidden">DART ↗</a>
+                </div>
+              </div>
+
+              <div id="obsDetailEmpty" class="obs-empty-detail">
+                위 <strong>A등급 관찰 20개 목록</strong>에서 관심 있는 종목을 클릭하면,<br />
+                캔들차트·이동평균선·거래량·RSI, 눌림목 판정, 하락 가능 지점(지지선·손절 참고가), 수급 분석과<br />
+                <strong>판단 기록 및 유튜브 대본 변환</strong>이 이 화면에 바로 열립니다.
+              </div>
+
+              <div id="obsDetailContent" class="hidden stack-md">
+                <!-- 선정 출처 & 교집합 -->
+                <div id="obsDetailSources" class="obs-detail-sources"></div>
+
+                <!-- 캔들차트 + 이동평균선 + 거래량 + RSI -->
+                <div class="obs-chart-box">
+                  <div class="obs-chart-head">
+                    <div>
+                      <h3>📈 캔들차트 · 이동평균선(5·20·60·120) · 거래량 · RSI(14)</h3>
+                      <div id="obsDetailChartLegend" class="chart-legend small"></div>
+                    </div>
+                    <div class="btn-group">
+                      <button class="btn btn-sm active" data-obs-tf="day">일봉</button>
+                      <button class="btn btn-sm" data-obs-tf="week">주봉</button>
+                      <button class="btn btn-sm" data-obs-tf="min60">60분봉</button>
+                    </div>
+                  </div>
+                  <div id="obsDetailChartHover" class="chart-hover-bar mono small muted">차트에 마우스를 올리면 캔들·이동평균선·거래량·RSI 수치가 표시됩니다.</div>
+                  <div class="chart-canvas-wrap" style="position:relative; width:100%; border-radius:10px; overflow:hidden; border:1px solid var(--border);">
+                    <canvas id="obsDetailChartCanvas"></canvas>
+                  </div>
+                </div>
+
+                <!-- 4대 핵심 분석 카드 -->
+                <div class="obs-analysis-grid">
+                  <div class="obs-analysis-panel" id="obsDetailPullback"></div>
+                  <div class="obs-analysis-panel" id="obsDetailDownside"></div>
+                  <div class="obs-analysis-panel" id="obsDetailVolume"></div>
+                  <div class="obs-analysis-panel" id="obsDetailFlow"></div>
+                </div>
+
+                <div class="obs-inline-disclaimer" role="note">
+                  ⚠️ 차트와 지표는 객관적 관찰 참고 자료이며, <strong>종목 추천이 아니며 투자 판단과 책임은 본인에게 있습니다.</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2) 유튜브 변환 패널 -->
+            <div class="card obs-section-card hidden" id="obsYoutubeCard">
+              <div class="card-header">
+                <div>
+                  <h2>🎬 유튜브 콘텐츠 변환 <span id="obsYoutubeStockTag" class="pill pill-analysis"></span> <span id="obsYoutubeSafetyBadge" class="pill pill-fact">추천 표현 차단 검증됨</span></h2>
+                  <p class="muted small">"사라" 같은 추천 표현 없이 "눌림목으로 보인다", "이 지점을 깨면 하락할 수 있다" 같은 분석 표현만 사용해 제목·롱폼 개요·45초 쇼츠 대본을 만듭니다.</p>
+                </div>
+                <div class="header-actions">
+                  <button id="obsCopyAllYoutubeBtn" class="btn btn-primary btn-sm">📋 전체 대본 복사</button>
+                  <button id="obsCloseYoutubeBtn" class="btn btn-outline btn-sm">접기</button>
+                </div>
+              </div>
+
+              <div class="stack-md">
+                <div class="obs-yt-block">
+                  <div class="obs-yt-head">
+                    <h3>1) 영상 제목 후보 (5개)</h3>
+                    <button id="obsCopyTitlesBtn" class="btn btn-ghost btn-sm">제목 전체 복사</button>
+                  </div>
+                  <div id="obsYoutubeTitlesList" class="obs-yt-titles"></div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="obs-yt-block">
+                    <div class="obs-yt-head">
+                      <h3>2) 롱폼 대본 개요</h3>
+                      <button id="obsCopyLongBtn" class="btn btn-outline btn-sm">📋 롱폼 복사</button>
+                    </div>
+                    <textarea id="obsYoutubeLongText" class="obs-yt-textarea" rows="15" readonly></textarea>
+                  </div>
+                  <div class="obs-yt-block">
+                    <div class="obs-yt-head">
+                      <h3>3) 45초 쇼츠 대본</h3>
+                      <button id="obsCopyShortsBtn" class="btn btn-outline btn-sm">📋 쇼츠 복사</button>
+                    </div>
+                    <textarea id="obsYoutubeShortsText" class="obs-yt-textarea" rows="15" readonly></textarea>
+                  </div>
+                </div>
+
+                <div class="obs-inline-disclaimer" role="note">
+                  ⚠️ 생성된 모든 제목과 대본은 분석 공부·기록용이며, <strong>종목 추천이 아니며 투자 판단과 책임은 본인에게 있습니다.</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3) 나의 판단 기록 & 투명 결과 추적 성적표 -->
+            <div class="card obs-section-card" id="obsJournalCard">
+              <div class="card-header">
+                <div>
+                  <h2>📝 나의 판단 기록 &amp; 투명 성적표 <span class="pill pill-forecast">맞음·틀림 숨김없이 공개</span></h2>
+                  <p class="muted small">매수/관망/제외 판단과 이유, 유튜브 업로드 여부를 기록하면 기록 가격 대비 이후 등락률을 실시간으로 자동 추적해 성적표로 보여줍니다.</p>
+                </div>
+                <button id="obsRefreshRecordsBtn" class="btn btn-outline btn-sm">↻ 실시간 수익률 갱신</button>
+              </div>
+
+              <!-- 기록 입력 폼 -->
+              <form id="obsRecordForm" class="obs-record-form">
+                <input type="hidden" id="obsRecordEditId" value="" />
+                <div class="obs-form-row">
+                  <div class="obs-form-target" id="obsRecordTargetSummary">
+                    선택 종목: <strong id="obsRecordStockLabel" class="muted">위 목록에서 종목을 선택해주세요</strong>
+                  </div>
+                  <div class="obs-decision-group" role="radiogroup" aria-label="내 판단 선택">
+                    <button type="button" class="obs-decision-btn" data-decision="매수">🟢 매수</button>
+                    <button type="button" class="obs-decision-btn active" data-decision="관망">🟡 관망</button>
+                    <button type="button" class="obs-decision-btn" data-decision="제외">⚪ 제외</button>
+                  </div>
+                </div>
+
+                <div class="obs-form-grid">
+                  <label class="obs-field-col">
+                    <span class="small muted">판단 이유 (차트 자리, 지지선, 수급 등 분석 근거)</span>
+                    <textarea id="obsRecordReason" rows="2" placeholder="예: 20일선 눌림목 지지 구간으로 보이고 외국인 3일 연속 순매수 확인. 45,200원 이탈 시 하락 주의."></textarea>
+                  </label>
+                  <div class="obs-field-col obs-yt-check-box">
+                    <label class="checkbox-label" style="cursor:pointer;">
+                      <input type="checkbox" id="obsRecordYoutubeCheck" />
+                      <span>🎬 유튜브 콘텐츠로 업로드함</span>
+                    </label>
+                    <input type="text" id="obsRecordYoutubeTitle" class="obs-input" placeholder="업로드 영상 제목 또는 메모 (선택)" />
+                    <div class="obs-form-actions">
+                      <button type="submit" id="obsRecordSaveBtn" class="btn btn-primary btn-sm">💾 판단 기록 저장</button>
+                      <button type="button" id="obsRecordCancelEditBtn" class="btn btn-ghost btn-sm hidden">수정 취소</button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <!-- 성적표 요약 KPI -->
+              <div id="obsScorecardSummary" class="obs-scorecard-grid"></div>
+
+              <!-- 기록 필터 & 투명 추적 테이블 -->
+              <div class="obs-toolbar" style="margin-top:12px;">
+                <div class="btn-group" id="obsRecordFilterGroup">
+                  <button class="btn btn-sm active" data-rec-filter="ALL">전체 기록</button>
+                  <button class="btn btn-sm" data-rec-filter="매수">매수</button>
+                  <button class="btn btn-sm" data-rec-filter="관망">관망</button>
+                  <button class="btn btn-sm" data-rec-filter="제외">제외</button>
+                  <button class="btn btn-sm" data-rec-filter="YOUTUBE">🎬 유튜브</button>
+                  <button class="btn btn-sm" data-rec-filter="HIT">✅ 맞음</button>
+                  <button class="btn btn-sm" data-rec-filter="MISS">❌ 틀림</button>
+                </div>
+                <span id="obsRecordsUpdatedText" class="small muted"></span>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table obs-records-table">
+                  <thead>
+                    <tr>
+                      <th>기록일</th>
+                      <th>종목 · 테마</th>
+                      <th>내 판단</th>
+                      <th class="right">기록가 → 현재가</th>
+                      <th class="right">기록 대비 등락</th>
+                      <th>결과 판정</th>
+                      <th>유튜브</th>
+                      <th>판단 이유</th>
+                      <th style="width:94px;">관리</th>
+                    </tr>
+                  </thead>
+                  <tbody id="obsRecordsTableBody">
+                    <tr><td colspan="9" class="muted" style="text-align:center; padding:22px;">아직 저장된 관찰 기록이 없습니다. 종목을 선택해 첫 판단을 기록해보세요.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="obs-inline-disclaimer" role="note">
+                ⚠️ 성적표는 복기와 차트 분석 공부를 위한 개인 기록이며, <strong>종목 추천이 아니며 투자 판단과 책임은 본인에게 있습니다.</strong>
               </div>
             </div>
           </div>
@@ -1703,9 +2021,9 @@
                 <thead>
                   <tr>
                     <th style="width: 30%;">관련 이슈</th>
-                    <th style="width: 17%;">움직인 테마명</th>
+                    <th style="width: 19%;">움직인 테마 · 연관 테마</th>
                     <th style="width: 11%; text-align:right;">테마 평균 등락률</th>
-                    <th style="width: 42%;">오늘 반응한 대표 종목 3~5개 (종목명 · 등락률 · 거래대금)</th>
+                    <th style="width: 40%;">오늘 반응한 대표 종목 3~5개 (종목명 · 등락률 · 거래대금)</th>
                   </tr>
                 </thead>
                 <tbody id="macroLinkTableBody">
@@ -1714,6 +2032,20 @@
                   </tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <!-- [3.5단] 하단 [오늘 강세 테마 순위 TOP 10] — 상단 이슈·유사 테마 양방향 연결 -->
+          <div id="macroStrongThemesSection" class="card">
+            <div class="card-header macro-link-header">
+              <div>
+                <h2>🔥 오늘 강세 테마 순위 <span class="pill pill-up">TOP 10 · 이슈 연동</span></h2>
+                <p class="muted small">당일 강세 테마 순위와 상단 이슈 TOP 5가 양방향 연결됩니다. 대장주가 겹치며 같은 재료로 동반 상승한 테마는 <strong>공통 이슈 · 연관 테마</strong> 배지로 묶어 표시합니다.</p>
+              </div>
+              <span id="macroStrongThemesMeta" class="mono muted small">강세 테마 역추적 연동</span>
+            </div>
+            <div id="macroStrongThemesGrid" class="macro-strong-themes-grid">
+              <div class="muted small">오늘 강세 테마 순위와 유사·연관 테마 매칭 정보를 불러오는 중입니다...</div>
             </div>
           </div>
 
