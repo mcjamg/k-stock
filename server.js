@@ -460,13 +460,16 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { ok: true, result, tracking });
       }
 
-      if (pathname.startsWith('/api/daily-observation/stock/') && req.method === 'GET') {
+      if (pathname.startsWith('/api/daily-observation/stock/') && (req.method === 'GET' || req.method === 'POST')) {
         const code = pathname.split('/')[4];
-        const tf = urlObj.searchParams.get('tf') || 'day';
         if (!/^[A-Za-z0-9]{5,8}$/.test(code)) {
           return sendJson(res, 400, { error: '유효한 종목코드(6자리)를 입력해주세요.' });
         }
-        const data = await getDailyObservationDetail(code, tf);
+        const body = req.method === 'POST' ? await readBody(req) : {};
+        const tf = body.tf || urlObj.searchParams.get('tf') || 'day';
+        const date = body.date || urlObj.searchParams.get('date') || 'today';
+        const listItem = body.item || null;
+        const data = await getDailyObservationDetail(code, tf, { date, listItem });
         return sendJson(res, 200, data);
       }
 
@@ -538,13 +541,15 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, data);
       }
 
-      if (pathname.startsWith('/api/buy-candidates/')) {
+      if (pathname.startsWith('/api/buy-candidates/') && (req.method === 'GET' || req.method === 'POST')) {
         const code = pathname.split('/')[3];
-        const tf = urlObj.searchParams.get('tf') || 'day';
         if (!/^[A-Za-z0-9]{5,8}$/.test(code)) {
           return sendJson(res, 400, { error: '유효한 종목코드(6자리)를 입력해주세요.' });
         }
-        const data = await getBuyCandidateDetail(code, tf);
+        const body = req.method === 'POST' ? await readBody(req) : {};
+        const tf = body.tf || urlObj.searchParams.get('tf') || 'day';
+        const listItem = body.item || null;
+        const data = await getBuyCandidateDetail(code, tf, { listItem });
         return sendJson(res, 200, data);
       }
 

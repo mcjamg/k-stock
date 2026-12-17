@@ -7164,6 +7164,36 @@ function closeBuyCandidateModal() {
   document.body.style.overflow = '';
 }
 
+function mergeBuyCandidateItem(serverCandidate, listItem) {
+  if (!listItem) return serverCandidate;
+  if (!serverCandidate) return listItem;
+
+  // 목록에 이미 계산된 점수·테마(scoreBreakdown)가 있으면 단일 원본으로 보존하고,
+  // 서버 응답의 차트·공시·뉴스 등 누락 보조 필드만 안전하게 병합한다.
+  if (listItem.scoreBreakdown) {
+    return {
+      ...serverCandidate,
+      ...listItem,
+      recentDisclosures7d: listItem.recentDisclosures7d?.length
+        ? listItem.recentDisclosures7d
+        : (serverCandidate.recentDisclosures7d || []),
+      recentNews7d: listItem.recentNews7d?.length
+        ? listItem.recentNews7d
+        : (serverCandidate.recentNews7d || []),
+      themes: listItem.themes?.length ? listItem.themes : (serverCandidate.themes || []),
+      themePeers: listItem.themePeers?.length ? listItem.themePeers : (serverCandidate.themePeers || []),
+      vol60m: listItem.vol60m?.available ? listItem.vol60m : (serverCandidate.vol60m || listItem.vol60m)
+    };
+  }
+
+  // 무윗꼬리 목록 등 scoreBreakdown이 없는 항목이라도 테마 정보가 있으면 보존
+  return {
+    ...serverCandidate,
+    themes: listItem.themes?.length ? listItem.themes : (serverCandidate.themes || []),
+    themePeers: listItem.themePeers?.length ? listItem.themePeers : (serverCandidate.themePeers || [])
+  };
+}
+
 async function openBuyCandidateModal(code, tf = 'day') {
   const modal = $('#buyCandidateModal');
   if (!modal) return;
@@ -7175,7 +7205,7 @@ async function openBuyCandidateModal(code, tf = 'day') {
 
   $$('[data-buy-modal-tf]').forEach((b) => b.classList.toggle('active', b.dataset.buyModalTf === tf));
 
-  // 캐시된 후보(발굴 후보 또는 무윗꼬리 목록)로 헤더 즉시 표시
+  // 캐시된 후보(발굴 후보 우선, 없으면 무윗꼬리 목록)로 헤더 즉시 표시
   const cachedItem =
     state.buyCandidatesData?.candidates?.find((c) => c.code === code) ||
     state.buyCandidatesData?.noUpperShadowVolumeStocks?.find((c) => c.code === code) ||
@@ -7188,9 +7218,12 @@ async function openBuyCandidateModal(code, tf = 'day') {
   }
 
   try {
-    const detail = await apiGet(`/api/buy-candidates/${encodeURIComponent(code)}?tf=${encodeURIComponent(tf)}`);
+    const detail = await apiPost(`/api/buy-candidates/${encodeURIComponent(code)}`, {
+      tf,
+      item: cachedItem?.scoreBreakdown ? cachedItem : null
+    });
     if (state.buyModalCode !== code) return; // 닫혔거나 다른 종목 열림
-    const item = detail.candidate || cachedItem;
+    const item = mergeBuyCandidateItem(detail.candidate, cachedItem);
     if (item) renderBuyModalMeta(item);
 
     // 일목균형표(구름대)·거래량(20봉 이평)·RSI(9)·MACD(6·13·4) 통합 차트 렌더링
@@ -7221,6 +7254,10 @@ function renderBuyModalMeta(item) {
     : '상세 분석';
 
   const v60 = item.vol60m || {};
+  const primaryTheme = item.themes?.[0] || null;
+  const themeChip = primaryTheme
+    ? `<span class="pill pill-analysis">#${esc(primaryTheme.themeName)} ${esc(primaryTheme.role || (primaryTheme.isLeader ? '대장' : ''))}</span>`
+    : `<span class="pill">개별/미소속</span>`;
   const shadowChip = item.trend?.isPerfectNoUpperShadow
     ? `<span class="shadow-badge perfect">🔥 완전 무윗꼬리</span>`
     : item.trend?.isNoUpperShadow
@@ -7230,6 +7267,7 @@ function renderBuyModalMeta(item) {
   $('#buyModalPriceRow').innerHTML = `
     <strong class="mono" style="font-size:17px;">${fmtNum(item.price)}원</strong>
     <span class="mono ${dirClass(item.changeRate)}" style="font-weight:700;">${fmtPct(item.changeRate)}</span>
+    ${themeChip}
     <span class="muted small">일봉 거래대금 20일 대비 <strong>${item.tradingValue?.projectedRatioPct ?? 0}%</strong> (${fmtNum(item.tradingValue?.projectedEok ?? 0)}억)</span>
     ${v60.available ? `<span class="vol60-pill ${v60.pass150 ? 'pass' : 'fail'}">${v60.pass150 ? '⚡' : '•'} ${esc(v60.label)}</span>` : ''}
     ${shadowChip}
@@ -7296,7 +7334,6 @@ function renderBuyModalMeta(item) {
     : `<div class="muted small">최근 7일 내 확인된 공시·뉴스가 없습니다. (수급·차트 지표 중심)</div>`;
 
   // 같은 테마 비교표
-  const primaryTheme = item.themes?.[0];
   const peers = item.themePeers || [];
   $('#buyModalPeersTitle').textContent = primaryTheme
     ? `🔥 같은 테마 비교표 — #${primaryTheme.themeName} (테마 ${fmtPct(primaryTheme.themeChangeRate)})`
@@ -8531,15 +8568,22 @@ function renderDailyObservation() {
   }
 
   // 3) 상단: 오늘 주도 테마와 강도 카드
+  // 테마 카드 A등급 종목 수는 최종 관찰 목록(중복 합침 완료된 itemsAll)의 대표 themeName 기준으로만 집계
+  // -> 모든 테마 카드 A등급 수 합계 === 최종 목록 개수 100% 일치 보장
   const themesGrid = $('#obsLeadingThemesGrid');
   const themes = data.leadingThemes || [];
   const itemsAll = data.items || [];
+  const themeCountMap = new Map();
+  for (const it of itemsAll) {
+    if (!it?.themeName) continue;
+    themeCountMap.set(it.themeName, (themeCountMap.get(it.themeName) || 0) + 1);
+  }
   if (themesGrid) {
     if (!themes.length) {
       themesGrid.innerHTML = '<div class="muted small" style="padding:14px;">오늘 주도 테마 데이터가 아직 없습니다. 실시간 재집계를 눌러주세요.</div>';
     } else {
       themesGrid.innerHTML = themes.map((th) => {
-        const aCount = itemsAll.filter((it) => it.themeName === th.name || (it.matchedThemes || []).some((m) => m.themeName === th.name)).length;
+        const aCount = themeCountMap.get(th.name) || 0;
         const isActive = state.dailyObsThemeFilter === th.name;
         const rateCls = dirClass(th.changeRate);
         const strengthBadgeCls = th.strengthScore >= 80 ? 'obs-badge-new' : th.strengthScore >= 65 ? 'obs-badge-upgrade' : 'obs-badge-keep';
@@ -8591,10 +8635,7 @@ function renderDailyObservationTable() {
   let list = [...(data.items || [])];
 
   if (state.dailyObsThemeFilter && state.dailyObsThemeFilter !== 'ALL') {
-    list = list.filter((it) =>
-      it.themeName === state.dailyObsThemeFilter ||
-      (it.matchedThemes || []).some((m) => m.themeName === state.dailyObsThemeFilter)
-    );
+    list = list.filter((it) => it.themeName === state.dailyObsThemeFilter);
   }
   if (state.dailyObsStatusFilter === 'NEW') {
     list = list.filter((it) => it.isNew);
@@ -8768,6 +8809,38 @@ function renderDailyObservationDiffPanels() {
   }
 }
 
+function findDailyObsListItem(code) {
+  const clean = String(code || '').replace(/^A/i, '').trim();
+  return (state.dailyObsData?.items || []).find((x) => x.code === clean) || null;
+}
+
+function mergeObsListItemIntoDetail(detail, listItem) {
+  if (!detail) return detail;
+  if (!listItem) return detail;
+
+  // 목록 항목이 이미 갖고 있는 테마·등급·선정메뉴·교집합 정보를 단일 원본으로 그대로 유지 (덮어쓰기 금지)
+  const sources = Array.isArray(listItem.sources) ? listItem.sources : (detail.observation?.sources || []);
+  const sourceCount = typeof listItem.sourceCount === 'number' ? listItem.sourceCount : sources.length;
+  const isIntersection = typeof listItem.isIntersection === 'boolean' ? listItem.isIntersection : sourceCount >= 2;
+
+  return {
+    ...detail,
+    name: listItem.name || detail.name,
+    themeName: listItem.themeName || detail.themeName,
+    grade: listItem.grade || detail.grade,
+    observation: {
+      ...(detail.observation || {}),
+      ...listItem,
+      themeName: listItem.themeName || detail.themeName,
+      grade: listItem.grade || detail.grade,
+      sources,
+      sourceKeys: Array.isArray(listItem.sourceKeys) ? listItem.sourceKeys : sources.map((s) => s.key),
+      sourceCount,
+      isIntersection
+    }
+  };
+}
+
 async function selectDailyObservationStock(code, tf = 'day', scrollToCard = true) {
   if (!code) return;
   state.dailyObsSelectedCode = code;
@@ -8784,15 +8857,23 @@ async function selectDailyObservationStock(code, tf = 'day', scrollToCard = true
   if (emptyEl) emptyEl.classList.add('hidden');
   if (contentEl) contentEl.classList.remove('hidden');
 
-  $('#obsDetailTitle').textContent = `📊 분석 카드 불러오는 중... (${code})`;
+  const listItem = findDailyObsListItem(code);
+  $('#obsDetailTitle').textContent = listItem
+    ? `${listItem.name} (차트·수급 불러오는 중...)`
+    : `📊 분석 카드 불러오는 중... (${code})`;
 
   if (scrollToCard) {
     $('#obsDetailCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   try {
-    const detail = await apiGet(`/api/daily-observation/stock/${encodeURIComponent(code)}?tf=${encodeURIComponent(tf)}`);
+    const rawDetail = await apiPost(`/api/daily-observation/stock/${encodeURIComponent(code)}`, {
+      tf,
+      date: state.dailyObsDate || 'today',
+      item: listItem
+    });
     if (state.dailyObsSelectedCode !== code) return;
+    const detail = mergeObsListItemIntoDetail(rawDetail, listItem);
     state.dailyObsDetail = detail;
     renderDailyObservationDetail(detail);
     renderDailyObservationYoutube(detail);
@@ -8818,7 +8899,8 @@ function renderDailyObservationDetail(detail) {
 
   const themePill = $('#obsDetailThemePill');
   if (themePill) {
-    themePill.textContent = `주도 테마: ${detail.themeName || '-'}${obs.themeStrengthScore ? ` (강도 ${obs.themeStrengthScore})` : ''}`;
+    const interText = obs.isIntersection ? ` · 🔗 교집합 ${obs.sourceCount}/4` : '';
+    themePill.textContent = `주도 테마: ${detail.themeName || '-'}${obs.themeStrengthScore ? ` (강도 ${obs.themeStrengthScore})` : ''}${interText}`;
     themePill.classList.remove('hidden');
   }
 
