@@ -4622,9 +4622,278 @@ a:hover { text-decoration: underline; }
   border: 1px solid var(--border);
 }
 
+/* 지난 순위 보기 · 순위 변화 · 종목별 추이 */
+.obs-date-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.obs-history-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 13px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+}
+
+.obs-history-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.obs-quick-date-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.obs-date-chip {
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  font-size: 11.5px;
+  font-family: var(--mono);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+
+.obs-date-chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.obs-date-chip.active {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.18);
+  color: #fff;
+}
+
+.obs-date-chip.browser-only {
+  border-style: dashed;
+}
+
+.obs-historical-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: var(--text);
+}
+
+.obs-historical-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.obs-rank-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+}
+
+.obs-rank-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.obs-rank-delta {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.obs-rank-delta-up {
+  background: rgba(240, 68, 82, 0.18);
+  color: #fb7185;
+  border: 1px solid rgba(240, 68, 82, 0.4);
+}
+
+.obs-rank-delta-down {
+  background: rgba(49, 130, 246, 0.18);
+  color: #60a5fa;
+  border: 1px solid rgba(49, 130, 246, 0.4);
+}
+
+.obs-rank-delta-same {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+
+.obs-rank-delta-new {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.obs-rank-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.obs-rank-trail-inline {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+}
+
+.obs-vs-today-panel {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.obs-vs-today-kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.obs-vs-today-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* 종목별 최근 순위 변화 추이 매트릭스 테이블 */
+.obs-rh-table th,
+.obs-rh-table td {
+  vertical-align: middle;
+}
+
+.obs-rh-date-col {
+  text-align: center !important;
+  min-width: 66px;
+  white-space: nowrap;
+}
+
+.obs-rh-date-col.is-today {
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--accent);
+}
+
+.obs-rh-cell-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.36);
+}
+
+.obs-rh-cell-pill.top3 {
+  background: rgba(240, 68, 82, 0.18);
+  color: #fb7185;
+  border-color: rgba(240, 68, 82, 0.42);
+}
+
+.obs-rh-cell-empty {
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+/* 하단 분석 카드 내 종목별 순위 변화 타임라인 */
+.obs-detail-rank-history {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.obs-detail-rh-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.obs-detail-rh-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.obs-detail-rh-timeline {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.obs-rh-day-card {
+  min-width: 96px;
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+}
+
+.obs-rh-day-card.in-list {
+  border-color: rgba(16, 185, 129, 0.42);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.obs-rh-day-card.is-today {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+
+.obs-rh-day-card.out-list {
+  opacity: 0.6;
+}
+
 @media (max-width: 980px) {
   .obs-analysis-grid,
-  .obs-form-grid {
+  .obs-form-grid,
+  .obs-vs-today-grid {
     grid-template-columns: 1fr;
   }
   .obs-level-grid {

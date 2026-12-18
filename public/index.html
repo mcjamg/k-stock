@@ -373,14 +373,38 @@
               <p id="obsHeaderMeta" class="muted">주도 테마 안의 A등급 종목 최대 20개 · 어제 대비 신규/이탈/등급변화(B→A) 감지 · 교집합 우선 정렬</p>
             </div>
             <div class="header-actions obs-header-controls">
-              <label class="obs-date-picker-label">
-                <span class="small muted">기준 날짜</span>
-                <select id="obsDateSelect" class="obs-select" title="저장된 날짜별 A등급 20개 목록 조회">
-                  <option value="today">오늘 (실시간)</option>
-                </select>
-              </label>
+              <div class="obs-date-nav-group" aria-label="지난 순위 날짜 이동">
+                <button type="button" id="obsPrevDateBtn" class="btn btn-outline btn-sm" title="이전 저장 날짜 보기">◀ 이전</button>
+                <label class="obs-date-picker-label">
+                  <span class="small muted">기준 날짜</span>
+                  <select id="obsDateSelect" class="obs-select" title="저장된 날짜별 A등급 20개 목록 조회">
+                    <option value="today">오늘 (실시간)</option>
+                  </select>
+                </label>
+                <button type="button" id="obsNextDateBtn" class="btn btn-outline btn-sm" title="다음 저장 날짜 보기">다음 ▶</button>
+                <button type="button" id="obsGoTodayBtn" class="btn btn-ghost btn-sm hidden" title="오늘 실시간 순위로 돌아가기">오늘로</button>
+              </div>
               <button id="obsRefreshBtn" class="btn btn-primary btn-sm">↻ 실시간 재집계</button>
             </div>
+          </div>
+
+          <!-- 지난 순위 빠른 선택 & 저장소 상태 바 -->
+          <div id="obsHistoryBar" class="obs-history-bar">
+            <div class="obs-history-bar-left">
+              <span id="obsStorageBadge" class="obs-badge obs-badge-keep">🗄️ 서버 DB 연결 확인 중</span>
+              <span class="small muted">지난 날짜 순위 바로 보기:</span>
+              <div id="obsQuickDateChips" class="obs-quick-date-chips"></div>
+            </div>
+            <span id="obsHistoryRangeText" class="small muted mono"></span>
+          </div>
+
+          <!-- 과거 날짜 조회 중 안내 & 오늘 비교 배너 -->
+          <div id="obsHistoricalBanner" class="obs-historical-banner hidden" role="status">
+            <div class="obs-historical-banner-text">
+              <strong id="obsHistoricalBannerTitle">📅 지난 순위 보기 중</strong>
+              <span id="obsHistoricalBannerSub" class="small"></span>
+            </div>
+            <button type="button" id="obsBannerGoTodayBtn" class="btn btn-primary btn-sm">오늘 실시간 순위 보기</button>
           </div>
 
           <div class="obs-disclaimer-box" role="note">
@@ -421,6 +445,8 @@
               <div class="btn-group" id="obsStatusFilterGroup">
                 <button class="btn btn-sm active" data-obs-filter="ALL">전체 A등급</button>
                 <button class="btn btn-sm" data-obs-filter="NEW">🆕 신규 진입</button>
+                <button class="btn btn-sm" data-obs-filter="RANK_UP">📈 순위 상승</button>
+                <button class="btn btn-sm" data-obs-filter="RANK_DOWN">📉 순위 하락</button>
                 <button class="btn btn-sm" data-obs-filter="INTERSECTION">🔗 교집합 (2+)</button>
                 <button class="btn btn-sm" data-obs-filter="B_TO_A">⬆️ B→A 승격</button>
               </div>
@@ -428,6 +454,7 @@
                 <input id="obsSearchInput" type="text" class="obs-input" placeholder="종목명·코드·테마 검색..." />
                 <select id="obsSortSelect" class="obs-select">
                   <option value="priority">교집합 · 우선순위순</option>
+                  <option value="rankDelta">순위 상승 큰순</option>
                   <option value="new">신규 진입 우선</option>
                   <option value="changeRate">등락률 높은순</option>
                   <option value="themeStrength">주도 테마 강도순</option>
@@ -439,10 +466,10 @@
               <table class="data-table obs-table">
                 <thead>
                   <tr>
-                    <th style="width:48px;">순위</th>
+                    <th style="width:94px;">순위 · 변화</th>
                     <th>종목명 · 코드</th>
                     <th>주도 테마 (강도)</th>
-                    <th>등급 · 변화</th>
+                    <th>등급 · 순위 추이</th>
                     <th class="right">현재가 · 등락률</th>
                     <th>선정 메뉴 · 교집합</th>
                     <th>내 기록</th>
@@ -455,11 +482,43 @@
               </table>
             </div>
 
+            <!-- 과거 날짜 선택 시: 선택한 날짜 vs 오늘 목록 직접 비교 패널 -->
+            <div id="obsVsTodayPanel" class="obs-vs-today-panel hidden">
+              <div class="obs-subpanel-head">
+                <h3 id="obsVsTodayTitle">🔍 선택한 날짜 vs 오늘 목록 비교</h3>
+                <span id="obsVsTodaySummaryBadge" class="pill pill-analysis">비교 요약</span>
+              </div>
+              <div id="obsVsTodayKpi" class="obs-vs-today-kpi"></div>
+              <div class="obs-vs-today-grid">
+                <div class="obs-subpanel">
+                  <div class="obs-subpanel-head">
+                    <h3>🆕 선택일 이후 오늘 신규 진입</h3>
+                    <span id="obsVsTodayNewCount" class="pill pill-fact">0건</span>
+                  </div>
+                  <div id="obsVsTodayNewBox" class="stack-sm"></div>
+                </div>
+                <div class="obs-subpanel">
+                  <div class="obs-subpanel-head">
+                    <h3>📉 선택일 대비 오늘 이탈</h3>
+                    <span id="obsVsTodayDropCount" class="pill pill-warn">0건</span>
+                  </div>
+                  <div id="obsVsTodayDropBox" class="stack-sm"></div>
+                </div>
+                <div class="obs-subpanel">
+                  <div class="obs-subpanel-head">
+                    <h3>↕️ 오늘까지 유지 종목 순위 변화</h3>
+                    <span id="obsVsTodayMoveCount" class="pill pill-forecast">0건</span>
+                  </div>
+                  <div id="obsVsTodayMoveBox" class="stack-sm"></div>
+                </div>
+              </div>
+            </div>
+
             <!-- 변화 감지: 등급 변화(B→A, A→B) & 오늘 이탈 종목 -->
             <div class="grid-2 obs-diff-grid">
               <div class="obs-subpanel">
                 <div class="obs-subpanel-head">
-                  <h3>🔄 등급 변화 종목 (B→A 승격 · A→B 하락)</h3>
+                  <h3 id="obsGradeChangesTitle">🔄 등급 변화 종목 (B→A 승격 · A→B 하락)</h3>
                   <span id="obsGradeChangeCount" class="pill pill-forecast">0건</span>
                 </div>
                 <div id="obsGradeChangesBox" class="stack-sm">
@@ -468,13 +527,40 @@
               </div>
               <div class="obs-subpanel">
                 <div class="obs-subpanel-head">
-                  <h3>📉 오늘 A등급 목록 이탈 종목</h3>
+                  <h3 id="obsDroppedTitle">📉 오늘 A등급 목록 이탈 종목</h3>
                   <span id="obsDroppedCount" class="pill pill-warn">0건</span>
                 </div>
                 <div id="obsDroppedBox" class="stack-sm">
                   <div class="muted small">어제 A등급 20개에 있었으나 오늘 빠진 종목이 기록됩니다.</div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- 종목별 지난 며칠간 순위 변화 추이 카드 -->
+          <div class="card obs-section-card" id="obsRankHistoryCard">
+            <div class="card-header">
+              <div>
+                <h2>📅 종목별 최근 순위 변화 추이 <span id="obsRankHistoryRangePill" class="pill pill-fact">최근 7일</span></h2>
+                <p class="muted small">저장된 날짜별 A등급 순위 변화를 종목별로 비교합니다 (예: 삼성전기 어제 2위 → 오늘 1위). 종목을 누르면 하단 분석 카드가 열립니다.</p>
+              </div>
+              <div class="obs-toolbar-right">
+                <div class="btn-group" id="obsRankHistoryFilterGroup">
+                  <button type="button" class="btn btn-sm active" data-rh-filter="ALL">전체</button>
+                  <button type="button" class="btn btn-sm" data-rh-filter="UP">📈 순위 상승</button>
+                  <button type="button" class="btn btn-sm" data-rh-filter="DOWN">📉 순위 하락</button>
+                  <button type="button" class="btn btn-sm" data-rh-filter="NEW">🆕 신규 진입</button>
+                  <button type="button" class="btn btn-sm" data-rh-filter="DROPPED">📉 이탈</button>
+                  <button type="button" class="btn btn-sm" data-rh-filter="STREAK">🔥 연속 유지</button>
+                </div>
+                <select id="obsRankHistoryDaysSelect" class="obs-select" title="조회 기간 선택">
+                  <option value="7">최근 7일</option>
+                  <option value="14">최근 14일</option>
+                </select>
+              </div>
+            </div>
+            <div id="obsRankHistoryBody" class="table-wrap">
+              <div class="muted small" style="padding:14px;">날짜별 순위 변화 데이터를 불러오는 중입니다...</div>
             </div>
           </div>
 
@@ -510,6 +596,9 @@
               <div id="obsDetailContent" class="hidden stack-md">
                 <!-- 선정 출처 & 교집합 -->
                 <div id="obsDetailSources" class="obs-detail-sources"></div>
+
+                <!-- 종목별 최근 순위 변화 타임라인 -->
+                <div id="obsDetailRankHistory" class="obs-detail-rank-history"></div>
 
                 <!-- 캔들차트 + 이동평균선 + 거래량 + RSI -->
                 <div class="obs-chart-box">

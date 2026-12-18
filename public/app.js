@@ -93,6 +93,9 @@ const state = {
   dailyObsRecordsData: null,
   dailyObsRecordFilter: 'ALL',
   dailyObsDecision: '관망',
+  dailyObsRankHistoryFilter: 'ALL',
+  dailyObsRankHistoryDays: 7,
+  dailyObsRankHistoryData: null,
   // Buy Candidate Screener (매수 후보 종목 발굴 + 거래량 상위 무윗꼬리 정리)
   buyCandidatesData: null,
   buyPreset: 'recommended',
@@ -8411,6 +8414,78 @@ const OBS_SOURCE_LABELS = {
   foreign_buy: '외인수급'
 };
 
+const OBS_LOCAL_BACKUP_KEY = 'kstock_daily_obs_backup_v1';
+
+function loadObsLocalBackupMap() {
+  try {
+    const raw = localStorage.getItem(OBS_LOCAL_BACKUP_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveObsSnapshotToLocalBackup(payload) {
+  if (!payload || payload.ok === false || !payload.date || !Array.isArray(payload.items)) return;
+  try {
+    const map = loadObsLocalBackupMap();
+    map[payload.date] = {
+      date: payload.date,
+      updatedAt: payload.updatedAt,
+      updatedAtKst: payload.updatedAtKst,
+      leadingThemes: payload.leadingThemes || [],
+      sourceStats: payload.sourceStats || {},
+      summary: payload.summary || {},
+      items: payload.items || [],
+      droppedItems: payload.droppedItems || [],
+      gradeChanges: payload.gradeChanges || { upgradedBtoA: [], downgradedAtoB: [], totalCount: 0 }
+    };
+    const dates = Object.keys(map).sort();
+    while (dates.length > 30) {
+      delete map[dates.shift()];
+    }
+    localStorage.setItem(OBS_LOCAL_BACKUP_KEY, JSON.stringify(map));
+  } catch {
+    // 브라우저 저장 용량 초과/차단 시 무시 (서버 DB가 기본 저장소)
+  }
+}
+
+function getObsNavigableDates(data) {
+  const todayDate = data?.todayDate || null;
+  const serverDates = Array.isArray(data?.availableDates) ? data.availableDates : [];
+  const pastServerDates = serverDates.filter((d) => d && d !== todayDate);
+  const localMap = loadObsLocalBackupMap();
+  const browserOnlyDates = Object.keys(localMap)
+    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d !== todayDate && !serverDates.includes(d))
+    .sort()
+    .reverse();
+
+  return {
+    todayDate,
+    orderedValues: ['today', ...pastServerDates, ...browserOnlyDates],
+    pastServerDates,
+    browserOnlyDates
+  };
+}
+
+function fmtShortDateMd(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string' || dateStr.length < 10) return dateStr || '-';
+  return `${dateStr.slice(5, 7)}/${dateStr.slice(8, 10)}`;
+}
+
+async function loadDailyObservationHistoryMatrix(days = 7) {
+  try {
+    const res = await apiGet(`/api/daily-observation/history?days=${encodeURIComponent(days)}`);
+    if (res?.ok) {
+      state.dailyObsRankHistoryData = res;
+      renderDailyObservationRankHistory();
+    }
+  } catch (err) {
+    console.error('[DailyObs History Error]', err);
+  }
+}
+
 async function copyTextToClipboard(text, label = '내용') {
   try {
     if (navigator.clipboard && window.isSecureContext) {
@@ -8454,19 +8529,43 @@ async function loadDailyObservation(silent = false, forceRefresh = false) {
   }
 
   try {
-    const qs = new URLSearchParams({ date: state.dailyObsDate || 'today' });
+    const requestedDate = state.dailyObsDate || 'today';
+    const qs = new URLSearchParams({ date: requestedDate });
     if (forceRefresh) qs.set('refresh', '1');
     const [obsRes] = await Promise.all([
       apiGet(`/api/daily-observation?${qs.toString()}`),
       state.dailyObsRecordsData ? Promise.resolve(null) : loadDailyObservationRecords(true)
     ]);
 
-    state.dailyObsData = obsRes;
+    let finalObs = obsRes;
+    if (obsRes && obsRes.ok === false && requestedDate !== 'today') {
+      const backup = loadObsLocalBackupMap()[requestedDate];
+      if (backup) {
+        finalObs = {
+          ...obsRes,
+          ...backup,
+          ok: true,
+          isHistorical: true,
+          fromBrowserBackup: true
+        };
+      }
+    } else if (obsRes && obsRes.ok !== false) {
+      saveObsSnapshotToLocalBackup(obsRes);
+    }
+
+    state.dailyObsData = finalObs;
+    if (state.dailyObsRankHistoryDays === 7) {
+      state.dailyObsRankHistoryData = null;
+    }
     state.lastLoadedAt['daily-observation'] = Date.now();
     renderDailyObservation();
 
+    if (state.dailyObsRankHistoryDays > 7) {
+      loadDailyObservationHistoryMatrix(state.dailyObsRankHistoryDays);
+    }
+
     // 선택된 종목이 없으면 첫 번째 종목을 자동 열어 바로 분석 카드를 확인 가능하게 함
-    const items = obsRes.items || [];
+    const items = finalObs.items || [];
     if (items.length > 0) {
       const keepSelected = state.dailyObsSelectedCode && items.some((x) => x.code === state.dailyObsSelectedCode);
       const targetCode = keepSelected ? state.dailyObsSelectedCode : items[0].code;
@@ -8476,7 +8575,7 @@ async function loadDailyObservation(silent = false, forceRefresh = false) {
     }
 
     if (forceRefresh && !silent) {
-      showToast(`오늘의 관찰 종목이 최신 기준으로 재집계되었습니다 (${obsRes.updatedAtKst || ''}).`);
+      showToast(`오늘의 관찰 종목이 최신 기준으로 재집계되었습니다 (${finalObs.updatedAtKst || ''}).`);
     }
   } catch (err) {
     console.error('[DailyObservation Error]', err);
@@ -8499,15 +8598,33 @@ function renderDailyObservation() {
   const data = state.dailyObsData;
   if (!data) return;
 
-  // 1) 헤더 & 날짜 선택기
+  // 1) 헤더 & 지난 순위 날짜 선택기
+  const isHist = Boolean(data.isHistorical);
+  const todayDate = data.todayDate || data.date;
+  const nav = getObsNavigableDates(data);
+  const summaryByDate = new Map((data.snapshotDates || []).map((x) => [x.date, x]));
+  const curVal = state.dailyObsDate || 'today';
+  const normalizedVal = curVal === todayDate ? 'today' : curVal;
+
   const metaEl = $('#obsHeaderMeta');
   if (metaEl) {
-    metaEl.textContent = `${data.date} 기준 (${data.updatedAtKst || '-'}) · 주도 테마 내 A등급 최대 20개 관찰 · ${data.comparedDate ? `비교 기준: ${data.comparedDate}` : '첫 저장일 (내일부터 신규/이탈/등급변화 비교)'}`;
+    if (isHist) {
+      const vsText = data.vsToday?.available
+        ? `오늘(${data.vsToday.todayDate}) 비교: 유지 ${data.vsToday.summary.retainedCount} · 신규 ${data.vsToday.summary.newInTodayCount} · 이탈 ${data.vsToday.summary.droppedByTodayCount}`
+        : (data.comparedDate ? `직전 비교 기준: ${data.comparedDate}` : '단독 저장 스냅샷');
+      metaEl.textContent = `[지난 순위 조회] ${data.date} 저장 스냅샷 (${data.updatedAtKst || '-'}) · ${vsText}`;
+    } else {
+      metaEl.textContent = `${data.date} 기준 (${data.updatedAtKst || '-'}) · 주도 테마 내 A등급 최대 20개 관찰 · ${data.comparedDate ? `비교 기준: ${data.comparedDate}` : '첫 저장일 (다음 거래일부터 신규/이탈/순위 변화 비교)'}`;
+    }
   }
 
   const cmpBadge = $('#obsComparedBadge');
   if (cmpBadge) {
-    cmpBadge.textContent = data.comparedDate ? `${data.comparedDate} 대비 변화 감지` : '첫 기록일 (기준 스냅샷 저장됨)';
+    if (isHist && data.vsToday?.available) {
+      cmpBadge.textContent = `${data.date} 스냅샷 · 오늘(${data.vsToday.todayDate})과 비교`;
+    } else {
+      cmpBadge.textContent = data.comparedDate ? `${data.comparedDate} 대비 변화 감지` : '첫 기록일 (기준 스냅샷 저장됨)';
+    }
   }
 
   const navBadge = $('#navDailyObsBadge');
@@ -8518,34 +8635,112 @@ function renderDailyObservation() {
   }
 
   const dateSelect = $('#obsDateSelect');
-  if (dateSelect && Array.isArray(data.availableDates)) {
-    const curVal = state.dailyObsDate || 'today';
-    const opts = ['<option value="today">오늘 (실시간)</option>'];
-    for (const d of data.availableDates) {
-      opts.push(`<option value="${esc(d)}">${esc(d)} 저장 기록</option>`);
+  if (dateSelect) {
+    const opts = [`<option value="today">오늘 (${esc(todayDate || '실시간')} · 실시간)</option>`];
+    for (const d of nav.pastServerDates) {
+      const info = summaryByDate.get(d);
+      const cntTxt = info ? ` · ${info.itemCount}종목` : '';
+      opts.push(`<option value="${esc(d)}">${esc(d)} 저장 순위${cntTxt}</option>`);
+    }
+    for (const d of nav.browserOnlyDates) {
+      opts.push(`<option value="${esc(d)}">${esc(d)} (이 브라우저 백업)</option>`);
     }
     dateSelect.innerHTML = opts.join('');
-    dateSelect.value = curVal;
+    dateSelect.value = nav.orderedValues.includes(normalizedVal) ? normalizedVal : 'today';
+  }
+
+  // 이전/다음 날짜 버튼 상태
+  const curIdx = nav.orderedValues.indexOf(normalizedVal);
+  const prevBtn = $('#obsPrevDateBtn');
+  const nextBtn = $('#obsNextDateBtn');
+  const goTodayBtn = $('#obsGoTodayBtn');
+  if (prevBtn) prevBtn.disabled = curIdx < 0 || curIdx >= nav.orderedValues.length - 1;
+  if (nextBtn) nextBtn.disabled = curIdx <= 0;
+  if (goTodayBtn) goTodayBtn.classList.toggle('hidden', !isHist);
+
+  // 저장소 상태 & 빠른 날짜 칩 바
+  const storageBadge = $('#obsStorageBadge');
+  if (storageBadge) {
+    const st = data.storageInfo || {};
+    if (data.fromBrowserBackup) {
+      storageBadge.textContent = '💾 브라우저 백업 조회 중';
+      storageBadge.className = 'obs-badge obs-badge-upgrade';
+    } else {
+      storageBadge.textContent = `🗄️ ${st.label || '서버 DB'} · ${st.totalDates ?? nav.orderedValues.length}일 보관 (어디서나 공유)`;
+      storageBadge.className = 'obs-badge obs-badge-grade-a';
+    }
+  }
+
+  const rangeEl = $('#obsHistoryRangeText');
+  if (rangeEl) {
+    const st = data.storageInfo || {};
+    rangeEl.textContent = st.oldestDate && st.latestDate
+      ? `저장 구간: ${st.oldestDate} ~ ${st.latestDate} (최대 ${st.maxKeepDays || 180}일)`
+      : '';
+  }
+
+  const quickChipsEl = $('#obsQuickDateChips');
+  if (quickChipsEl) {
+    const chipItems = nav.orderedValues.slice(0, 8);
+    quickChipsEl.innerHTML = chipItems.map((val) => {
+      const active = val === normalizedVal;
+      if (val === 'today') {
+        const todayInfo = summaryByDate.get(todayDate);
+        const cnt = todayInfo ? todayInfo.itemCount : (!isHist ? (data.items?.length ?? 0) : null);
+        return `<button type="button" class="obs-date-chip ${active ? 'active' : ''}" data-obs-quick-date="today">오늘(${esc(fmtShortDateMd(todayDate))})${cnt != null ? ` · ${cnt}` : ''}</button>`;
+      }
+      const info = summaryByDate.get(val);
+      const isBrowserOnly = nav.browserOnlyDates.includes(val);
+      const cntTxt = info ? ` · ${info.itemCount}` : '';
+      return `<button type="button" class="obs-date-chip ${active ? 'active' : ''} ${isBrowserOnly ? 'browser-only' : ''}" data-obs-quick-date="${esc(val)}" title="${esc(val)}${isBrowserOnly ? ' (이 브라우저 백업)' : ' 서버 저장 순위'}">${esc(fmtShortDateMd(val))}${cntTxt}</button>`;
+    }).join('');
+  }
+
+  // 과거 날짜 조회 배너
+  const histBanner = $('#obsHistoricalBanner');
+  if (histBanner) {
+    if (isHist) {
+      histBanner.classList.remove('hidden');
+      const titleEl = $('#obsHistoricalBannerTitle');
+      const subEl = $('#obsHistoricalBannerSub');
+      if (titleEl) {
+        titleEl.textContent = `📅 지난 순위 보기 중: ${data.date} 저장 스냅샷 (${data.updatedAtKst || '-'})${data.fromBrowserBackup ? ' [브라우저 백업]' : ''}`;
+      }
+      if (subEl) {
+        if (data.vsToday?.available) {
+          const vs = data.vsToday.summary;
+          subEl.textContent = `오늘(${data.vsToday.todayDate}) 목록과 비교: 유지 ${vs.retainedCount}종목 (순위상승 ${vs.rankUpCount} · 하락 ${vs.rankDownCount} · 동일 ${vs.rankSameCount}) · 오늘 신규 진입 ${vs.newInTodayCount}종목 · 오늘 이탈 ${vs.droppedByTodayCount}종목`;
+        } else {
+          subEl.textContent = '오늘 실시간 목록을 한 번 집계하면 선택한 날짜와 오늘 순위를 바로 비교할 수 있습니다.';
+        }
+      }
+    } else {
+      histBanner.classList.add('hidden');
+    }
   }
 
   // 2) 상단 KPI 요약 스트립
   const s = data.summary || {};
   const sc = state.dailyObsRecordsData?.scorecard || {};
+  const dayWord = isHist ? fmtShortDateMd(data.date) : '오늘';
   const kpiEl = $('#obsSummaryKpi');
   if (kpiEl) {
+    const rankSub = data.comparedDate
+      ? `상승 ${s.rankUpCount ?? 0} · 하락 ${s.rankDownCount ?? 0} · 유지 ${s.rankSameCount ?? 0}`
+      : 'B등급 전체 제외';
     kpiEl.innerHTML = `
       <div class="obs-kpi-item">
-        <span class="obs-kpi-label">오늘 주도 테마</span>
+        <span class="obs-kpi-label">${esc(dayWord)} 주도 테마</span>
         <span class="obs-kpi-value">${s.leadingThemeCount ?? 0}개</span>
         <span class="obs-kpi-sub">1위: ${esc(s.topThemeName || '-')}</span>
       </div>
       <div class="obs-kpi-item">
         <span class="obs-kpi-label">A등급 관찰 대상</span>
         <span class="obs-kpi-value up">${s.totalCount ?? 0} <span class="small muted">/ 20</span></span>
-        <span class="obs-kpi-sub">B등급 전체 제외</span>
+        <span class="obs-kpi-sub">${esc(rankSub)}</span>
       </div>
       <div class="obs-kpi-item">
-        <span class="obs-kpi-label">🆕 오늘 신규 진입</span>
+        <span class="obs-kpi-label">🆕 ${esc(dayWord)} 신규 진입</span>
         <span class="obs-kpi-value up">${s.newCount ?? 0}개</span>
         <span class="obs-kpi-sub">B→A 승격 ${s.upgradedBtoACount ?? 0}개 포함</span>
       </div>
@@ -8555,7 +8750,7 @@ function renderDailyObservation() {
         <span class="obs-kpi-sub">우선순위 상단 배치</span>
       </div>
       <div class="obs-kpi-item">
-        <span class="obs-kpi-label">📉 오늘 이탈 / A→B</span>
+        <span class="obs-kpi-label">📉 ${esc(dayWord)} 이탈 / A→B</span>
         <span class="obs-kpi-value down">${s.droppedCount ?? 0}개</span>
         <span class="obs-kpi-sub">등급 하락 A→B ${s.downgradedAtoBCount ?? 0}개</span>
       </div>
@@ -8623,8 +8818,14 @@ function renderDailyObservation() {
   // 5) 중단: A등급 관찰 목록 테이블 렌더링
   renderDailyObservationTable();
 
-  // 6) 등급 변화 (B→A / A→B) & 이탈 종목
+  // 6) 과거 날짜 선택 시 오늘 목록과 직접 비교 패널
+  renderDailyObservationVsTodayPanel();
+
+  // 7) 등급 변화 (B→A / A→B) & 이탈 종목
   renderDailyObservationDiffPanels();
+
+  // 8) 종목별 지난 며칠간 순위 변화 추이 표
+  renderDailyObservationRankHistory();
 }
 
 function renderDailyObservationTable() {
@@ -8632,6 +8833,7 @@ function renderDailyObservationTable() {
   const tbody = $('#obsTableBody');
   if (!data || !tbody) return;
 
+  const isHist = Boolean(data.isHistorical);
   let list = [...(data.items || [])];
 
   if (state.dailyObsThemeFilter && state.dailyObsThemeFilter !== 'ALL') {
@@ -8639,6 +8841,10 @@ function renderDailyObservationTable() {
   }
   if (state.dailyObsStatusFilter === 'NEW') {
     list = list.filter((it) => it.isNew);
+  } else if (state.dailyObsStatusFilter === 'RANK_UP') {
+    list = list.filter((it) => (isHist && it.todayCompare ? it.todayCompare.status === 'UP' : it.rankChangeType === 'UP'));
+  } else if (state.dailyObsStatusFilter === 'RANK_DOWN') {
+    list = list.filter((it) => (isHist && it.todayCompare ? it.todayCompare.status === 'DOWN' : it.rankChangeType === 'DOWN'));
   } else if (state.dailyObsStatusFilter === 'INTERSECTION') {
     list = list.filter((it) => it.isIntersection);
   } else if (state.dailyObsStatusFilter === 'B_TO_A') {
@@ -8654,7 +8860,10 @@ function renderDailyObservationTable() {
     );
   }
 
-  if (state.dailyObsSort === 'new') {
+  if (state.dailyObsSort === 'rankDelta') {
+    const getDelta = (x) => (isHist && x.todayCompare ? (x.todayCompare.rankDelta ?? -99) : (x.rankDelta ?? -99));
+    list.sort((a, b) => getDelta(b) - getDelta(a) || (a.rank || 99) - (b.rank || 99));
+  } else if (state.dailyObsSort === 'new') {
     list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (b.priorityScore || 0) - (a.priorityScore || 0));
   } else if (state.dailyObsSort === 'changeRate') {
     list.sort((a, b) => (b.changeRate ?? -999) - (a.changeRate ?? -999));
@@ -8667,7 +8876,8 @@ function renderDailyObservationTable() {
   const countPill = $('#obsListCountPill');
   if (countPill) {
     const themeTag = state.dailyObsThemeFilter !== 'ALL' ? ` · ${state.dailyObsThemeFilter}` : '';
-    countPill.textContent = `${list.length} / 20개${themeTag}`;
+    const dateTag = isHist ? ` · ${data.date}` : '';
+    countPill.textContent = `${list.length} / 20개${dateTag}${themeTag}`;
   }
 
   if (!list.length) {
@@ -8676,11 +8886,46 @@ function renderDailyObservationTable() {
   }
 
   const recMap = getLatestRecordMapByCode();
+  const prevDateShort = data.comparedDate ? fmtShortDateMd(data.comparedDate) : '';
 
   tbody.innerHTML = list.map((it) => {
     const isSel = state.dailyObsSelectedCode === it.code;
     const rateCls = dirClass(it.changeRate);
     const rec = recMap.get(it.code) || null;
+
+    // 순위 변화 배지 구성
+    let rankBadgeHtml = '';
+    let rankSubHtml = '';
+    if (isHist && it.todayCompare) {
+      const tc = it.todayCompare;
+      if (tc.status === 'UP') {
+        rankBadgeHtml = `<span class="obs-rank-delta obs-rank-delta-up" title="${esc(tc.text)}">▲${tc.rankDelta}</span>`;
+        rankSubHtml = `<span class="obs-rank-sub up">오늘 #${tc.todayRank}</span>`;
+      } else if (tc.status === 'DOWN') {
+        rankBadgeHtml = `<span class="obs-rank-delta obs-rank-delta-down" title="${esc(tc.text)}">▼${Math.abs(tc.rankDelta)}</span>`;
+        rankSubHtml = `<span class="obs-rank-sub down">오늘 #${tc.todayRank}</span>`;
+      } else if (tc.status === 'SAME') {
+        rankBadgeHtml = `<span class="obs-rank-delta obs-rank-delta-same" title="${esc(tc.text)}">유지</span>`;
+        rankSubHtml = `<span class="obs-rank-sub">오늘 #${tc.todayRank}</span>`;
+      } else {
+        rankBadgeHtml = `<span class="obs-rank-delta obs-rank-delta-down" title="${esc(tc.text)}">이탈</span>`;
+        rankSubHtml = `<span class="obs-rank-sub">오늘 제외</span>`;
+      }
+    } else if (it.rankChangeType === 'UP') {
+      rankBadgeHtml = `<span class="obs-rank-delta obs-rank-delta-up" title="${esc(it.rankComparisonText || '')}">▲${it.rankDelta}</span>`;
+      rankSubHtml = `<span class="obs-rank-sub">${esc(prevDateShort)} #${it.prevRank}</span>`;
+    } else if (it.rankChangeType === 'DOWN') {
+      rankBadgeHtml = `<span class="obs-rank-delta obs-rank-delta-down" title="${esc(it.rankComparisonText || '')}">▼${Math.abs(it.rankDelta)}</span>`;
+      rankSubHtml = `<span class="obs-rank-sub">${esc(prevDateShort)} #${it.prevRank}</span>`;
+    } else if (it.rankChangeType === 'SAME') {
+      rankBadgeHtml = `<span class="obs-rank-delta obs-rank-delta-same" title="${esc(it.rankComparisonText || '')}">—</span>`;
+      rankSubHtml = `<span class="obs-rank-sub">${esc(prevDateShort)} #${it.prevRank}</span>`;
+    } else if (it.rankChangeType === 'NEW') {
+      rankBadgeHtml = `<span class="obs-rank-delta obs-rank-delta-new" title="${esc(it.rankComparisonText || '')}">신규</span>`;
+      rankSubHtml = `<span class="obs-rank-sub">${esc(prevDateShort)} 없음</span>`;
+    } else {
+      rankSubHtml = `<span class="obs-rank-sub">첫 기록</span>`;
+    }
 
     const statusBadges = [];
     statusBadges.push(`<span class="obs-badge obs-badge-grade-a">A등급</span>`);
@@ -8689,8 +8934,12 @@ function renderDailyObservationTable() {
     } else if (it.isNew) {
       statusBadges.push(`<span class="obs-badge obs-badge-new">🆕 신규</span>`);
     } else if (it.changeStatus === '연속 관찰') {
-      statusBadges.push(`<span class="obs-badge obs-badge-keep">유지</span>`);
+      statusBadges.push(`<span class="obs-badge obs-badge-keep">유지${it.consecutiveDays >= 2 ? ` ${it.consecutiveDays}일` : ''}</span>`);
     }
+
+    const trailLine = isHist && it.todayCompare?.text
+      ? it.todayCompare.text
+      : (it.rankTrailText || it.rankComparisonText || '');
 
     const menuChips = (it.sources || []).map((src) =>
       `<span class="obs-menu-chip" title="${esc(src.reason || '')}">${esc(src.shortLabel || OBS_SOURCE_LABELS[src.key] || src.key)} <b>${esc(src.grade)}</b></span>`
@@ -8709,7 +8958,12 @@ function renderDailyObservationTable() {
 
     return `
       <tr class="${isSel ? 'obs-row-selected' : ''}" data-obs-code="${esc(it.code)}">
-        <td class="mono"><strong>#${it.rank}</strong></td>
+        <td class="mono">
+          <div class="obs-rank-cell">
+            <div class="obs-rank-main"><strong>#${it.rank}</strong>${rankBadgeHtml}</div>
+            ${rankSubHtml}
+          </div>
+        </td>
         <td>
           <div><strong>${esc(it.name)}</strong></div>
           <div class="mono small muted">${esc(it.code)} · ${esc(it.market || 'KRX')}</div>
@@ -8720,6 +8974,7 @@ function renderDailyObservationTable() {
         </td>
         <td>
           <div class="obs-menu-chips">${statusBadges.join('')}</div>
+          ${trailLine ? `<div class="obs-rank-trail-inline">${esc(trailLine)}</div>` : ''}
           ${it.promotedByIntersection ? '<div class="small muted" style="margin-top:2px;">교집합 시너지 A</div>' : ''}
         </td>
         <td class="right mono">
@@ -8738,9 +8993,220 @@ function renderDailyObservationTable() {
   }).join('');
 }
 
+function renderDailyObservationVsTodayPanel() {
+  const data = state.dailyObsData;
+  const panel = $('#obsVsTodayPanel');
+  if (!panel) return;
+
+  const vs = data?.vsToday;
+  if (!data?.isHistorical || !vs?.available) {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  panel.classList.remove('hidden');
+  const s = vs.summary || {};
+
+  const titleEl = $('#obsVsTodayTitle');
+  if (titleEl) {
+    titleEl.textContent = `🔍 ${vs.baseDate} (${vs.baseLabel}) vs ${vs.todayDate} (${vs.todayLabel}) 목록 비교`;
+  }
+  const badgeEl = $('#obsVsTodaySummaryBadge');
+  if (badgeEl) {
+    badgeEl.textContent = `유지 ${s.retainedCount ?? 0} · 신규 ${s.newInTodayCount ?? 0} · 이탈 ${s.droppedByTodayCount ?? 0}`;
+  }
+
+  const kpiEl = $('#obsVsTodayKpi');
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">유지 종목</span>
+        <span class="obs-kpi-value">${s.retainedCount ?? 0}종목</span>
+        <span class="obs-kpi-sub">선택일 ${s.baseCount ?? 0} → ${esc(vs.todayLabel)} ${s.todayCount ?? 0}</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">↕️ 순위 변화</span>
+        <span class="obs-kpi-value up">▲${s.rankUpCount ?? 0} <span class="down">▼${s.rankDownCount ?? 0}</span></span>
+        <span class="obs-kpi-sub">순위 동일 ${s.rankSameCount ?? 0}종목</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">🆕 ${esc(vs.todayLabel)} 신규 진입</span>
+        <span class="obs-kpi-value up">${s.newInTodayCount ?? 0}종목</span>
+        <span class="obs-kpi-sub">${esc(vs.baseLabel)} 목록에 없던 종목</span>
+      </div>
+      <div class="obs-kpi-item">
+        <span class="obs-kpi-label">📉 ${esc(vs.todayLabel)} 이탈</span>
+        <span class="obs-kpi-value down">${s.droppedByTodayCount ?? 0}종목</span>
+        <span class="obs-kpi-sub">${esc(vs.baseLabel)} 목록에서 빠진 종목</span>
+      </div>
+    `;
+  }
+
+  const newList = vs.newInTodayItems || [];
+  const dropList = vs.droppedByTodayItems || [];
+  const moveList = vs.rankMovers || [];
+
+  if ($('#obsVsTodayNewCount')) $('#obsVsTodayNewCount').textContent = `${newList.length}건`;
+  if ($('#obsVsTodayDropCount')) $('#obsVsTodayDropCount').textContent = `${dropList.length}건`;
+  if ($('#obsVsTodayMoveCount')) $('#obsVsTodayMoveCount').textContent = `${moveList.length}건`;
+
+  const newBox = $('#obsVsTodayNewBox');
+  if (newBox) {
+    newBox.innerHTML = newList.length
+      ? newList.map((x) => `
+          <div class="obs-diff-row clickable" data-obs-code="${esc(x.code)}">
+            <div>
+              <span class="obs-badge obs-badge-new">${esc(vs.todayLabel)} #${x.todayRank}</span>
+              <strong style="margin-left:5px;">${esc(x.name)}</strong>
+              <span class="small muted">· ${esc(x.themeName || '-')}</span>
+            </div>
+            <div class="mono small ${dirClass(x.changeRate)}">${x.price ? `${fmtNum(x.price)}원` : '-'} (${fmtPct(x.changeRate)})</div>
+          </div>
+        `).join('')
+      : `<div class="muted small">${esc(vs.baseLabel)} 이후 새로 진입한 종목이 없습니다.</div>`;
+  }
+
+  const dropBox = $('#obsVsTodayDropBox');
+  if (dropBox) {
+    dropBox.innerHTML = dropList.length
+      ? dropList.map((x) => `
+          <div class="obs-diff-row clickable" data-obs-code="${esc(x.code)}">
+            <div>
+              <span class="obs-badge obs-badge-downgrade">${esc(vs.baseLabel)} #${x.prevRank}</span>
+              <strong style="margin-left:5px;">${esc(x.name)}</strong>
+              <span class="small muted">· ${esc(x.dropReason || '-')}</span>
+            </div>
+            <div class="mono small muted">${esc(vs.todayLabel)} ${esc(x.currentGrade || '이탈')}</div>
+          </div>
+        `).join('')
+      : `<div class="muted small">${esc(vs.baseLabel)} 목록에서 이탈한 종목이 없습니다.</div>`;
+  }
+
+  const moveBox = $('#obsVsTodayMoveBox');
+  if (moveBox) {
+    moveBox.innerHTML = moveList.length
+      ? moveList.map((x) => {
+          const dCls = x.rankDelta > 0 ? 'obs-rank-delta-up' : x.rankDelta < 0 ? 'obs-rank-delta-down' : 'obs-rank-delta-same';
+          const dLbl = x.rankDelta > 0 ? `▲${x.rankDelta}` : x.rankDelta < 0 ? `▼${Math.abs(x.rankDelta)}` : '유지';
+          return `
+            <div class="obs-diff-row clickable" data-obs-code="${esc(x.code)}">
+              <div>
+                <span class="obs-rank-delta ${dCls}">${dLbl}</span>
+                <strong style="margin-left:5px;">${esc(x.name)}</strong>
+              </div>
+              <div class="mono small muted">${esc(x.summaryText)}</div>
+            </div>
+          `;
+        }).join('')
+      : `<div class="muted small">공통으로 유지된 종목이 없습니다.</div>`;
+  }
+}
+
+function renderDailyObservationRankHistory() {
+  const container = $('#obsRankHistoryBody');
+  if (!container) return;
+
+  const matrix = state.dailyObsRankHistoryData?.matrix || state.dailyObsData?.rankHistoryMatrix;
+  const pill = $('#obsRankHistoryRangePill');
+  if (pill) {
+    const dayCnt = matrix?.dates?.length ?? 0;
+    pill.textContent = dayCnt > 0 ? `저장된 최근 ${dayCnt}일 비교` : `최근 ${state.dailyObsRankHistoryDays}일`;
+  }
+
+  if (!matrix || !Array.isArray(matrix.dates) || !matrix.dates.length) {
+    container.innerHTML = '<div class="muted small" style="padding:14px;">저장된 날짜별 스냅샷이 쌓이면 종목별 순위 변화 추이가 자동으로 표시됩니다.</div>';
+    return;
+  }
+
+  const filter = state.dailyObsRankHistoryFilter || 'ALL';
+  let rows = [...(matrix.rows || [])];
+  if (filter === 'UP') rows = rows.filter((r) => r.status === 'UP');
+  else if (filter === 'DOWN') rows = rows.filter((r) => r.status === 'DOWN');
+  else if (filter === 'NEW') rows = rows.filter((r) => r.status === 'NEW');
+  else if (filter === 'DROPPED') rows = rows.filter((r) => r.status === 'DROPPED');
+  else if (filter === 'STREAK') rows = rows.filter((r) => (r.consecutiveDays || 0) >= 2);
+
+  if (!rows.length) {
+    container.innerHTML = `<div class="muted small" style="padding:16px; text-align:center;">선택한 조건(${esc(filter)})에 해당하는 종목이 없습니다.</div>`;
+    return;
+  }
+
+  const dateHeadersHtml = matrix.dates.map((d) => `
+    <th class="obs-rh-date-col ${d.isToday ? 'is-today' : ''}" title="${esc(d.date)}">
+      <div>${esc(d.relativeLabel)}</div>
+      <div class="small muted mono" style="font-weight:400;">${esc(d.shortDate)}</div>
+    </th>
+  `).join('');
+
+  const rowsHtml = rows.slice(0, 40).map((r) => {
+    let badgeHtml = '';
+    if (r.status === 'UP') badgeHtml = `<span class="obs-rank-delta obs-rank-delta-up">▲${r.rankDelta}</span>`;
+    else if (r.status === 'DOWN') badgeHtml = `<span class="obs-rank-delta obs-rank-delta-down">▼${Math.abs(r.rankDelta)}</span>`;
+    else if (r.status === 'NEW') badgeHtml = `<span class="obs-rank-delta obs-rank-delta-new">신규</span>`;
+    else if (r.status === 'DROPPED') badgeHtml = `<span class="obs-rank-delta obs-rank-delta-down">이탈</span>`;
+    else if (r.status === 'SAME') badgeHtml = `<span class="obs-rank-delta obs-rank-delta-same">유지</span>`;
+    else if (r.status === 'FIRST') badgeHtml = `<span class="obs-rank-delta obs-rank-delta-same">첫 기록</span>`;
+
+    const cellsHtml = (r.cells || []).map((c) => {
+      if (c.rank != null) {
+        return `<td class="obs-rh-date-col"><span class="obs-rh-cell-pill ${c.rank <= 3 ? 'top3' : ''}" title="${esc(c.date)} · ${c.rank}위 (${c.price ? `${fmtNum(c.price)}원` : '-'})">#${c.rank}</span></td>`;
+      }
+      return `<td class="obs-rh-date-col"><span class="obs-rh-cell-empty">—</span></td>`;
+    }).join('');
+
+    return `
+      <tr class="clickable" data-obs-code="${esc(r.code)}">
+        <td>
+          <div><strong>${esc(r.name)}</strong> <span class="mono small muted">${esc(r.code)}</span></div>
+          <div class="small muted">${esc(r.themeName || '-')}</div>
+        </td>
+        <td>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            ${badgeHtml}
+            <span class="mono small">${esc(r.summaryText || '-')}</span>
+          </div>
+        </td>
+        <td class="mono small">
+          <div>${r.consecutiveDays > 0 ? `연속 ${r.consecutiveDays}일` : `포착 ${r.appearDays}일`}</div>
+          <div class="muted">최고 ${r.bestRank ? `#${r.bestRank}` : '-'}</div>
+        </td>
+        ${cellsHtml}
+      </tr>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <table class="data-table obs-table obs-rh-table">
+      <thead>
+        <tr>
+          <th style="min-width:160px;">종목명 · 테마</th>
+          <th style="min-width:210px;">최근 순위 변화</th>
+          <th style="width:90px;">연속 · 최고</th>
+          ${dateHeadersHtml}
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
+}
+
 function renderDailyObservationDiffPanels() {
   const data = state.dailyObsData;
   if (!data) return;
+
+  const isHist = Boolean(data.isHistorical);
+  const gcTitle = $('#obsGradeChangesTitle');
+  const dropTitle = $('#obsDroppedTitle');
+  if (gcTitle) {
+    gcTitle.textContent = isHist
+      ? `🔄 ${data.date} 등급 변화 (직전일 대비)`
+      : '🔄 등급 변화 종목 (B→A 승격 · A→B 하락)';
+  }
+  if (dropTitle) {
+    dropTitle.textContent = isHist
+      ? `📉 ${data.date} 목록 이탈 종목 (직전일 대비)`
+      : '📉 오늘 A등급 목록 이탈 종목';
+  }
 
   const gc = data.gradeChanges || { upgradedBtoA: [], downgradedAtoB: [], totalCount: 0 };
   const gcCount = $('#obsGradeChangeCount');
@@ -8801,7 +9267,7 @@ function renderDailyObservationDiffPanels() {
             <span class="small muted">· ${esc(d.dropReason || '-')}</span>
           </div>
           <div class="small muted mono">
-            전일 #${d.prevRank || '-'} → 현재 ${esc(d.currentGrade || '-')}
+            ${esc(d.rankComparisonText || `전일 #${d.prevRank || '-'} → 이탈`)} · ${esc(d.currentGrade || '-')}
           </div>
         </div>
       `).join('');
@@ -8968,6 +9434,61 @@ function renderDailyObservationDetail(detail) {
         </div>
       `;
     }).join('');
+  }
+
+  // 종목별 최근 며칠간 순위 변화 타임라인
+  const rhEl = $('#obsDetailRankHistory');
+  if (rhEl) {
+    const rh = detail.rankHistory;
+    if (!rh || !Array.isArray(rh.timeline) || !rh.timeline.length) {
+      rhEl.innerHTML = `
+        <div class="obs-detail-rh-head">
+          <h3>📅 이 종목의 최근 순위 변화</h3>
+          <span class="small muted">날짜별 스냅샷이 누적되면 순위 추이가 표시됩니다.</span>
+        </div>
+      `;
+    } else {
+      const deltaBadge = rh.rankDelta > 0
+        ? `<span class="obs-rank-delta obs-rank-delta-up">▲${rh.rankDelta}</span>`
+        : rh.rankDelta < 0
+          ? `<span class="obs-rank-delta obs-rank-delta-down">▼${Math.abs(rh.rankDelta)}</span>`
+          : '';
+      const cardsHtml = rh.timeline.map((t) => {
+        const cls = ['obs-rh-day-card', t.inList ? 'in-list' : 'out-list', t.isToday ? 'is-today' : ''].join(' ');
+        if (!t.inList) {
+          return `
+            <div class="${cls}" title="${esc(t.date)} 목록 미포함">
+              <div class="mono small muted">${esc(t.relativeLabel)} (${esc(t.shortDate)})</div>
+              <div class="mono muted"><strong>목록 밖</strong></div>
+              <div class="small muted">—</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="${cls}" title="${esc(t.date)} · ${t.rank}위 · ${esc(t.themeName || '')}">
+            <div class="mono small muted">${esc(t.relativeLabel)} (${esc(t.shortDate)})</div>
+            <div class="mono" style="font-size:14px;"><strong>#${t.rank}위</strong> <span class="small muted">${esc(t.grade || 'A')}</span></div>
+            <div class="mono small ${dirClass(t.changeRate)}">${t.price ? `${fmtNum(t.price)}원` : '-'} ${t.changeRate != null ? fmtPct(t.changeRate) : ''}</div>
+          </div>
+        `;
+      }).join('');
+
+      rhEl.innerHTML = `
+        <div class="obs-detail-rh-head">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h3>📅 ${esc(detail.name)} 최근 순위 변화</h3>
+            ${deltaBadge}
+            <span class="mono small" style="color:var(--text);"><strong>${esc(rh.summaryText || '-')}</strong></span>
+          </div>
+          <div class="obs-menu-chips">
+            <span class="obs-badge obs-badge-keep">최근 ${rh.totalTrackedDays}일 중 ${rh.appearDays}일 포착</span>
+            ${rh.consecutiveDays >= 2 ? `<span class="obs-badge obs-badge-grade-a">🔥 ${rh.consecutiveDays}일 연속</span>` : ''}
+            ${rh.bestRank ? `<span class="obs-badge obs-badge-inter">최고 #${rh.bestRank}위</span>` : ''}
+          </div>
+        </div>
+        <div class="obs-detail-rh-timeline">${cardsHtml}</div>
+      `;
+    }
   }
 
   // 차트 렌더링 (캔들 + 5/20/60/120 이동평균선 + 거래량 + RSI 14)
@@ -9285,11 +9806,68 @@ function renderDailyObservationRecords() {
 }
 
 function bindDailyObservationEvents() {
-  // 기준 날짜 변경
-  $('#obsDateSelect')?.addEventListener('change', (e) => {
-    state.dailyObsDate = e.target.value || 'today';
+  // 기준 날짜 변경 (드롭다운 / 이전·다음 / 빠른 칩 / 오늘로 돌아가기)
+  const switchObsDate = (targetDate) => {
+    state.dailyObsDate = targetDate || 'today';
     state.dailyObsThemeFilter = 'ALL';
     loadDailyObservation(false, false);
+  };
+
+  $('#obsDateSelect')?.addEventListener('change', (e) => {
+    switchObsDate(e.target.value || 'today');
+  });
+
+  $('#obsPrevDateBtn')?.addEventListener('click', () => {
+    const nav = getObsNavigableDates(state.dailyObsData);
+    const curVal = state.dailyObsDate === nav.todayDate ? 'today' : (state.dailyObsDate || 'today');
+    const idx = nav.orderedValues.indexOf(curVal);
+    if (idx >= 0 && idx < nav.orderedValues.length - 1) {
+      switchObsDate(nav.orderedValues[idx + 1]);
+    }
+  });
+
+  $('#obsNextDateBtn')?.addEventListener('click', () => {
+    const nav = getObsNavigableDates(state.dailyObsData);
+    const curVal = state.dailyObsDate === nav.todayDate ? 'today' : (state.dailyObsDate || 'today');
+    const idx = nav.orderedValues.indexOf(curVal);
+    if (idx > 0) {
+      switchObsDate(nav.orderedValues[idx - 1]);
+    }
+  });
+
+  $('#obsGoTodayBtn')?.addEventListener('click', () => switchObsDate('today'));
+  $('#obsBannerGoTodayBtn')?.addEventListener('click', () => switchObsDate('today'));
+
+  $('#obsQuickDateChips')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-obs-quick-date]');
+    if (!chip) return;
+    switchObsDate(chip.dataset.obsQuickDate || 'today');
+  });
+
+  // 오늘 비교 패널 & 종목별 순위 추이 표 클릭 -> 하단 분석 카드 열기
+  $('#obsVsTodayPanel')?.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-obs-code]');
+    if (row) selectDailyObservationStock(row.dataset.obsCode, state.dailyObsTf || 'day', true);
+  });
+
+  $('#obsRankHistoryFilterGroup')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rh-filter]');
+    if (!btn) return;
+    $$('#obsRankHistoryFilterGroup [data-rh-filter]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.dailyObsRankHistoryFilter = btn.dataset.rhFilter || 'ALL';
+    renderDailyObservationRankHistory();
+  });
+
+  $('#obsRankHistoryDaysSelect')?.addEventListener('change', (e) => {
+    const days = Number(e.target.value) || 7;
+    state.dailyObsRankHistoryDays = days;
+    loadDailyObservationHistoryMatrix(days);
+  });
+
+  $('#obsRankHistoryBody')?.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-obs-code]');
+    if (row) selectDailyObservationStock(row.dataset.obsCode, state.dailyObsTf || 'day', true);
   });
 
   // 실시간 재집계

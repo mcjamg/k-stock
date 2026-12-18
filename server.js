@@ -55,6 +55,8 @@ import {
   clearDailyObservationCache,
   deleteObservationRecord,
   getDailyObservationDetail,
+  getDailyObservationHistory,
+  getDailyObservationStockRankHistory,
   getObservationRecordsWithTracking,
   runDailyObservationEngine,
   saveObservationRecord
@@ -438,6 +440,23 @@ const server = http.createServer(async (req, res) => {
         const dateParam = urlObj.searchParams.get('date') || 'today';
         const forceRefresh = urlObj.searchParams.get('refresh') === '1';
         const data = await runDailyObservationEngine({ date: dateParam, forceRefresh });
+        return sendJson(res, 200, data);
+      }
+
+      if (pathname === '/api/daily-observation/history' && req.method === 'GET') {
+        const days = Number(urlObj.searchParams.get('days')) || 7;
+        const upToDate = urlObj.searchParams.get('upToDate') || null;
+        const data = getDailyObservationHistory({ days, upToDate });
+        return sendJson(res, 200, data);
+      }
+
+      if (pathname.startsWith('/api/daily-observation/rank-history/') && req.method === 'GET') {
+        const code = pathname.split('/')[4];
+        if (!/^[A-Za-z0-9]{5,8}$/.test(code)) {
+          return sendJson(res, 400, { error: '유효한 종목코드(6자리)를 입력해주세요.' });
+        }
+        const days = Number(urlObj.searchParams.get('days')) || 30;
+        const data = getDailyObservationStockRankHistory(code, { days });
         return sendJson(res, 200, data);
       }
 

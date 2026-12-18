@@ -9,6 +9,9 @@ data/aftermarket_history.json
 data/macro_issues_snapshot.json
 data/daily_observation_history.json
 data/daily_observation_records.json
+data/daily_observation.db
+data/daily_observation.db-shm
+data/daily_observation.db-wal
 
 # Logs & OS files
 *.log
