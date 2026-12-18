@@ -73,6 +73,8 @@ const state = {
   semiMatrixWindow: '5d',
   semiOppositeActor: 'foreign',
   semiFocusStock: 'samsung',
+  semiLastSlotKey: null,
+  semiSlotTimer: null,
   // Today's Macro · Issues · Themes Integrated Dashboard
   macroIssuesData: null,
   macroIssuesDateMode: 'today',
@@ -4889,13 +4891,49 @@ function fmtEokSigned(v) {
   return `${sign}${abs.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}억`;
 }
 
-async function loadSemiLongShort(silent = false) {
+function getSemiCurrentSupplySlotKey() {
+  const kstStr = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' });
+  const [datePart, timePart] = kstStr.split(' ');
+  const [hh, mm] = (timePart || '00:00').split(':').map(Number);
+  const hhmm = (hh || 0) * 100 + (mm || 0);
+  const slots = [
+    { key: '18:10', v: 1810 },
+    { key: '16:10', v: 1610 },
+    { key: '15:40', v: 1540 },
+    { key: '14:30', v: 1430 },
+    { key: '13:20', v: 1320 },
+    { key: '11:20', v: 1120 },
+    { key: '10:00', v: 1000 },
+    { key: '09:30', v: 930 }
+  ];
+  const matched = slots.find((s) => hhmm >= s.v);
+  return `${datePart}_${matched ? matched.key : 'pre'}`;
+}
+
+function ensureSemiSupplySlotWatcher() {
+  if (state.semiSlotTimer) return;
+  state.semiLastSlotKey = getSemiCurrentSupplySlotKey();
+  state.semiSlotTimer = setInterval(() => {
+    const nowKey = getSemiCurrentSupplySlotKey();
+    if (nowKey !== state.semiLastSlotKey) {
+      state.semiLastSlotKey = nowKey;
+      if (state.semiLsData || state.activeTab === 'semi-longshort') {
+        loadSemiLongShort(true, true);
+      }
+    }
+  }, 30_000);
+}
+
+async function loadSemiLongShort(silent = false, forceRefresh = false) {
+  ensureSemiSupplySlotWatcher();
   if (!silent && $('#semiTopKpiGrid')) {
     $('#semiTopKpiGrid').innerHTML = `<div class="loading-box" style="grid-column:1/-1"><div class="spinner"></div>삼성전자 · SK하이닉스 본주/인버스/레버리지 수급 및 지수 롱/숏 사이클 분석 중...</div>`;
   }
   try {
-    const data = await apiGet('/api/semi-longshort?days=65');
+    const qs = forceRefresh ? 'days=65&refresh=1' : 'days=65';
+    const data = await apiGet(`/api/semi-longshort?${qs}`);
     state.semiLsData = data;
+    state.semiLastSlotKey = getSemiCurrentSupplySlotKey();
     state.lastLoadedAt['semi-longshort'] = Date.now();
     renderOverviewSemiLongShort(data);
     renderSemiLongShort(data);
@@ -4987,6 +5025,71 @@ function renderSemiLongShort(data) {
     $('#semiMatrixWindowPill').textContent = state.semiMatrixWindow === '1d'
       ? `당일(1일 · ${sam?.matrix1d?.date || '-'}) 기준`
       : '최근 5거래일 누적 기준';
+  }
+
+  // 0) 가집계 / 장 마감 확정치 기준 시각 대형 배너
+  const clockBanner = $('#semiSupplyClockBanner');
+  if (clockBanner) {
+    const sch = data.supplySchedule;
+    if (sch) {
+      const bannerStateCls = sch.mode === 'CONFIRMED'
+        ? 'is-confirmed'
+        : (sch.mode === 'PROVISIONAL' || sch.mode === 'CLOSING_PENDING')
+          ? 'is-provisional'
+          : '';
+      const badgeCls = sch.mode === 'CONFIRMED'
+        ? 'is-confirmed'
+        : (sch.mode === 'PROVISIONAL' || sch.mode === 'CLOSING_PENDING')
+          ? 'is-provisional'
+          : 'is-waiting';
+      const badgeIcon = sch.mode === 'CONFIRMED' ? '✅' : sch.mode === 'PROVISIONAL' ? '⏱️' : '🕒';
+
+      const renderSlotChips = (actorInfo) => {
+        const curSlot = actorInfo?.currentSlot;
+        const isConf = Boolean(actorInfo?.isConfirmed);
+        const curHhmm = Number(String(sch.checkedTimeHm || '00:00').replace(':', '')) || 0;
+        const chips = (actorInfo?.slots || []).map((slot) => {
+          const sHhmm = Number(slot.replace(':', '')) || 0;
+          const isCur = !isConf && curSlot === slot;
+          const isPassed = isConf || curHhmm >= sHhmm;
+          const cls = isCur ? 'current' : isPassed ? 'passed' : '';
+          return `<span class="semi-slot-chip ${cls}">${esc(slot)}</span>`;
+        });
+        chips.push(`<span class="semi-slot-chip ${isConf ? 'confirmed' : ''}">마감 확정</span>`);
+        return chips.join('');
+      };
+
+      const metaParts = [
+        `조회 시각 ${sch.checkedTimeHm || '-'} KST`,
+        sch.intradayKospiTime ? `코스피 장중 ${sch.intradayKospiTime} 반영` : null,
+        sch.intradayFutTime ? `선물 장중 ${sch.intradayFutTime} 반영` : null,
+        `본주 일별 수급 ${sch.latestSpotDate || '-'}${sch.spotIsToday ? ' (당일 반영)' : ' (직전 확정치)'}`,
+        sch.nextRefreshAt ? `다음 자동 갱신 ${sch.nextRefreshAt}` : '최종 확정치 반영 완료'
+      ].filter(Boolean);
+
+      clockBanner.className = `semi-supply-clock-banner ${bannerStateCls}`;
+      clockBanner.innerHTML = `
+        <div class="semi-clock-main">
+          <div class="semi-clock-title-row">
+            <span class="semi-clock-badge ${badgeCls}">${badgeIcon} ${esc(sch.badgeLabel)}</span>
+            <strong class="semi-clock-headline">${esc(sch.headlineTime)}</strong>
+          </div>
+          <div class="semi-clock-sub mono">
+            ${metaParts.map((p) => `<span>• ${esc(p)}</span>`).join('')}
+          </div>
+        </div>
+        <div class="semi-clock-slots-wrap">
+          <div class="semi-clock-slot-row">
+            <span class="semi-clock-slot-label">🌏 외국인</span>
+            ${renderSlotChips(sch.foreign)}
+          </div>
+          <div class="semi-clock-slot-row">
+            <span class="semi-clock-slot-label">🏛️ 기관</span>
+            ${renderSlotChips(sch.inst)}
+          </div>
+        </div>
+      `;
+    }
   }
 
   // 1) Top 4 KPI Cards
@@ -5084,6 +5187,25 @@ function renderSemiLongShort(data) {
       `;
     };
 
+    const ol = m?.oneLineSummary;
+    const oneLineHtml = ol ? (() => {
+      const empCls = ol.empiricalNextDayPct !== null && ol.empiricalNextDayPct !== undefined
+        ? dirClass(ol.empiricalNextDayPct)
+        : 'muted';
+      const empTitle = ol.empiricalSampleDays > 0
+        ? `최근 ${ol.empiricalWindowDays || 60}거래일 중 ${ol.empiricalBasis || '이 패턴'} ${ol.empiricalSampleDays}회 실측 평균`
+        : '최근 60거래일 실측 기준';
+      return `
+        <div class="semi-oneline-box tone-${esc(ol.tone || 'neutral')}">
+          <div class="semi-oneline-left">
+            <span class="semi-oneline-tag">💬 ${esc(ol.tag)}</span>
+            <span class="semi-oneline-text">${esc(ol.headline)}</span>
+          </div>
+          ${ol.empiricalNote ? `<span class="semi-oneline-empirical ${empCls}" title="${esc(empTitle)}">${esc(ol.empiricalNote)}${ol.empiricalSampleDays ? ` (${ol.empiricalSampleDays}회)` : ''}</span>` : ''}
+        </div>
+      `;
+    })() : '';
+
     return `
       <div class="semi-matrix-stock-card">
         <div class="semi-matrix-head">
@@ -5094,6 +5216,7 @@ function renderSemiLongShort(data) {
           </div>
           <button class="btn btn-ghost btn-sm semi-open-deep-btn" data-code="${esc(st.code)}">심층분석 →</button>
         </div>
+        ${oneLineHtml}
         ${renderActor('🌏 외국인 동시 포지션', m.foreign)}
         ${renderActor('🏛️ 기관 동시 포지션', m.inst)}
       </div>
@@ -6322,8 +6445,7 @@ function bindEvents() {
   });
 
   $('#semiLsRefreshBtn')?.addEventListener('click', async () => {
-    await apiPost('/api/refresh').catch(() => {});
-    loadSemiLongShort(false);
+    loadSemiLongShort(false, true);
   });
 
   $('#semiPositionMatrixBody')?.addEventListener('click', (e) => {

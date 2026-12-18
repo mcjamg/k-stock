@@ -1759,6 +1759,207 @@ a:hover { text-decoration: underline; }
 }
 
 /* Samsung / SK Hynix & Index Long/Short Analysis Tab */
+.semi-supply-clock-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 15px 18px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.92));
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+.semi-supply-clock-banner.is-provisional {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.94));
+  border-color: rgba(245, 158, 11, 0.58);
+}
+.semi-supply-clock-banner.is-confirmed {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.94));
+  border-color: rgba(16, 185, 129, 0.52);
+}
+.semi-clock-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 360px;
+}
+.semi-clock-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.semi-clock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+.semi-clock-badge.is-provisional {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.65);
+}
+.semi-clock-badge.is-confirmed {
+  background: rgba(16, 185, 129, 0.24);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.6);
+}
+.semi-clock-badge.is-waiting {
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+}
+.semi-clock-headline {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  font-family: var(--mono);
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+}
+.semi-clock-sub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.semi-clock-slots-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 280px;
+}
+.semi-clock-slot-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+}
+.semi-clock-slot-label {
+  min-width: 48px;
+  font-weight: 700;
+  color: var(--text);
+}
+.semi-slot-chip {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.semi-slot-chip.passed {
+  color: var(--text-dim);
+  border-color: rgba(148, 163, 184, 0.38);
+}
+.semi-slot-chip.current {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: rgba(245, 158, 11, 0.75);
+  color: #fef3c7;
+  font-weight: 800;
+}
+.semi-slot-chip.confirmed {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.65);
+  color: #a7f3d0;
+  font-weight: 800;
+}
+
+/* 카드 맨 위 "한마디 분석" 배너 */
+.semi-oneline-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-light);
+  background: rgba(15, 23, 42, 0.78);
+}
+.semi-oneline-box.tone-bull {
+  background: rgba(240, 68, 82, 0.11);
+  border-color: rgba(240, 68, 82, 0.45);
+}
+.semi-oneline-box.tone-bear {
+  background: rgba(49, 130, 246, 0.12);
+  border-color: rgba(49, 130, 246, 0.48);
+}
+.semi-oneline-box.tone-split {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.48);
+}
+.semi-oneline-box.tone-neutral {
+  background: rgba(148, 163, 184, 0.09);
+  border-color: rgba(148, 163, 184, 0.32);
+}
+.semi-oneline-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+.semi-oneline-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.semi-oneline-box.tone-bull .semi-oneline-tag {
+  background: rgba(240, 68, 82, 0.22);
+  color: #fda4af;
+  border: 1px solid rgba(240, 68, 82, 0.5);
+}
+.semi-oneline-box.tone-bear .semi-oneline-tag {
+  background: rgba(49, 130, 246, 0.22);
+  color: #93c5fd;
+  border: 1px solid rgba(49, 130, 246, 0.5);
+}
+.semi-oneline-box.tone-split .semi-oneline-tag {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+}
+.semi-oneline-box.tone-neutral .semi-oneline-tag {
+  background: rgba(148, 163, 184, 0.2);
+  color: var(--text-dim);
+  border: 1px solid var(--border-light);
+}
+.semi-oneline-text {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.45;
+}
+.semi-oneline-empirical {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(11, 15, 23, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  white-space: nowrap;
+}
+
 .semi-matrix-stock-card {
   background: var(--bg-elev);
   border: 1px solid var(--border);

@@ -40,7 +40,7 @@ import {
   getUpperLimitPullbackMonitor,
   removePullbackWatchStock
 } from './lib/marketTools.js';
-import { runSemiLongShortEngine } from './lib/semiFlowAnalyzer.js';
+import { runSemiLongShortEngine, SEMI_SUPPLY_REFRESH_SLOTS } from './lib/semiFlowAnalyzer.js';
 import { runAfterMarketSurgeEngine } from './lib/afterMarketAnalyzer.js';
 import {
   clearBuyCandidateCache,
@@ -310,6 +310,9 @@ const macroTriggeredToday = new Set();
 const OBSERVATION_REFRESH_SLOTS = ['08:40', '15:50', '20:10'];
 const observationTriggeredToday = new Set();
 
+// Foreign/Inst intraday provisional (09:30 / 10:00 / 11:20 / 13:20 / 14:30) & market-close confirmed (15:40 / 16:10 / 18:10) refresh schedule
+const semiSupplyTriggeredToday = new Set();
+
 function checkSchedule() {
   const cfg = loadConfig();
   const nowKst = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
@@ -339,6 +342,16 @@ function checkSchedule() {
       runDailyObservationEngine({ date: 'today', forceRefresh: true })
         .then(() => console.log(`[DailyObservation Scheduler] Saved A-grade snapshot for ${hm} KST`))
         .catch((err) => console.error('[DailyObservation Scheduler Error]', err.message));
+    }
+  }
+
+  if (SEMI_SUPPLY_REFRESH_SLOTS.includes(hm)) {
+    const semiRunKey = `${dateKey}_semi_${hm}`;
+    if (!semiSupplyTriggeredToday.has(semiRunKey)) {
+      semiSupplyTriggeredToday.add(semiRunKey);
+      runSemiLongShortEngine({ days: 65, forceRefresh: true })
+        .then(() => console.log(`[SemiFlow Scheduler] Refreshed provisional/confirmed supply for ${hm} KST`))
+        .catch((err) => console.error('[SemiFlow Scheduler Error]', err.message));
     }
   }
 
@@ -537,7 +550,8 @@ const server = http.createServer(async (req, res) => {
 
       if (pathname === '/api/semi-longshort') {
         const days = Number(urlObj.searchParams.get('days')) || 65;
-        const data = await runSemiLongShortEngine({ days });
+        const forceRefresh = urlObj.searchParams.get('refresh') === '1';
+        const data = await runSemiLongShortEngine({ days, forceRefresh });
         return sendJson(res, 200, data);
       }
 
